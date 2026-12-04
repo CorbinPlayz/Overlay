@@ -16,3 +16,12 @@ Stream overlay with a web control panel.
 - **Help:** Setup guide, Requests
 
 Setup steps are in the panel under **Setup guide**.
+
+## Clips
+- Accepts YouTube, TikTok and Instagram links from Twitch chat. Nothing plays until Play is pressed.
+- The control panel and clip player must be open in the same browser.
+- Instagram needs a click in the player to start, and does not close on its own.
+- To catch up on missed chat, the panel asks recent-messages.robotty.de (a third-party service).
+
+## Sounds
+`sounds/` holds the control panel sounds (see `sounds/LICENSE.txt`). Stream sounds are generated in code.
