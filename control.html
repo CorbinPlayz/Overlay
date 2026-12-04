@@ -457,24 +457,22 @@ db.ref('.info/connected').on('value', s => { $('led').classList.toggle('ok', !!s
 
 /* ---------- control panel sounds (clicks, hovers, tabs) ---------- */
 const UIS = (() => {
-  let c, g, on = store.get('uisnd') !== '0';
-  const ctx = () => { if (!c) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; c = new C(); g = c.createGain(); g.gain.value = .5; g.connect(c.destination); } if (c.state === 'suspended') c.resume(); return c; };
-  const tone = (type, f0, f1, d, v, at) => { const x = ctx(); if (!x) return; const t = x.currentTime + (at || 0), o = x.createOscillator(), e = x.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + d); e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(v, t + .008); e.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(e); e.connect(g); o.start(t); o.stop(t + d + .02); };
-  const S = {
-    click: () => { tone('sine', 1100, 700, .07, .12); tone('square', 2200, 1800, .03, .02); },
-    hover: () => tone('sine', 2600, 2600, .03, .02),
-    tab: () => { tone('sine', 500, 1000, .12, .12); tone('triangle', 1000, 1500, .1, .06, .05); },
-    on: () => { tone('sine', 700, 700, .08, .12); tone('sine', 1050, 1050, .12, .12, .07); },
-    off: () => { tone('sine', 1050, 1050, .08, .12); tone('sine', 700, 700, .12, .12, .07); },
-    ok: () => [880, 1110, 1320].forEach((f, i) => tone('triangle', f, f, .16, .12, i * .07)),
-    err: () => { tone('sawtooth', 160, 120, .22, .1); tone('square', 120, 100, .22, .06, .08); },
-    open: () => tone('sine', 400, 1300, .18, .1),
-    thunk: () => { tone('sine', 110, 35, .32, .45); tone('square', 70, 40, .18, .12); tone('sawtooth', 120, 118, .5, .035, .05); },
-    siren: () => { tone('sawtooth', 450, 950, .45, .09); tone('sawtooth', 950, 450, .45, .09, .45); },
-    power: () => { tone('sine', 120, 900, .8, .15); tone('triangle', 60, 300, .8, .1); },
-    granted: () => [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, .35, .12, i * .1))
-  };
-  return { play: n => { if (on && S[n]) S[n](); }, get on() { return on; }, set: v => { on = v; store.set('uisnd', v ? '1' : '0'); } };
+  // Recorded sounds from the sounds/ folder (see sounds/LICENSE.txt)
+  const VOL = { click:.5, hover:.15, tab:.5, on:.45, off:.45, ok:.5, err:.5, open:.45, thunk:.45, siren:.4, power:.5, granted:.55 };
+  let c, on = store.get('uisnd') !== '0';
+  const buf = {}, data = {};
+  Object.keys(VOL).forEach(n => data[n] = fetch('sounds/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
+  const ctx = () => { if (!c) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; c = new C(); } if (c.state === 'suspended') c.resume(); return c; };
+  function play(n) {
+    if (!on || !VOL[n]) return; const x = ctx(); if (!x) return;
+    const asked = Date.now();
+    buf[n] = buf[n] || data[n].then(d => d && x.decodeAudioData(d)).catch(() => null);
+    buf[n].then(b => {
+      if (!b || Date.now() - asked > 600) return;   // never play a sound late
+      const s = x.createBufferSource(), g = x.createGain(); s.buffer = b; g.gain.value = VOL[n]; s.connect(g); g.connect(x.destination); s.start();
+    });
+  }
+  return { play, get on() { return on; }, set: v => { on = v; store.set('uisnd', v ? '1' : '0'); } };
 })();
 function toggleUiSound() { UIS.set(!UIS.on); $('uiSndBtn').classList.toggle('on', UIS.on); if (UIS.on) UIS.play('on'); }
 function toast(t, kind) {
