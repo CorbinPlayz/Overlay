@@ -338,9 +338,12 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
 
       <section class="pane needs" data-pane="clips">
         <div class="panel"><h2>Viewer clips <small id="clipSt">off</small></h2>
-          <button class="pri" onclick="clipPlayerOpen()">Open clip player</button><span class="badge" id="clipPl">Player closed</span> <button class="clipon" data-snd="toggle" onclick="save({clipOn:!state.clipOn,clip:null})">Clips on</button><button class="clipall" data-snd="toggle" onclick="save({clipAll:!state.clipAll})">Accept from everyone</button><button class="danger" onclick="save({clip:null})">Stop video</button>
-          <p class="hint">YouTube, TikTok and Instagram links from chat (for Instagram, click the video in the player to start it, then press Stop video when done) wait here until you press Play. Mods and the streamer only, unless you accept from everyone. Keep this page open. Uses the Twitch channel from the Goal tab.</p>
-          <div id="clipList"></div></div>
+          <button class="clipon" data-snd="toggle" onclick="save({clipOn:!state.clipOn,clip:null})">Clips on</button><button class="pri" onclick="clipPlayerOpen()">Open clip player</button><span class="badge" id="clipPl">Player closed</span>
+          <p class="hint">Keep this page open. Uses the Twitch channel from the Goal tab.</p></div>
+        <div class="panel"><h2>Now playing</h2><p id="clipNow" class="hint" style="margin:0 0 10px">Nothing is playing.</p><button class="danger big-btn" onclick="save({clip:null})">STOP VIDEO</button></div>
+        <div class="panel"><h2>Waiting <small id="clipN"></small></h2><div id="clipList"></div><button class="sm" onclick="clipClear()">Clear list</button></div>
+        <div class="panel"><h2>Player look</h2><div class="fld"><span>Video size</span><div><button data-ck="clipSize" data-cv="100" onclick="save({clipSize:'100'})">Full</button><button data-ck="clipSize" data-cv="85" onclick="save({clipSize:'85'})">Large</button><button data-ck="clipSize" data-cv="70" onclick="save({clipSize:'70'})">Medium</button></div></div><div class="fld"><span>Frame</span><div><button data-ck="clipFrame" data-cv="none" onclick="save({clipFrame:'none'})">None</button><button data-ck="clipFrame" data-cv="line" onclick="save({clipFrame:'line'})">Thin line</button><button data-ck="clipFrame" data-cv="glow" onclick="save({clipFrame:'glow'})">Neon glow</button></div></div><div class="fld"><span>Pop in</span><div><button data-ck="clipAnim" data-cv="zoom" onclick="save({clipAnim:'zoom'})">Zoom</button><button data-ck="clipAnim" data-cv="slide" onclick="save({clipAnim:'slide'})">Slide up</button><button data-ck="clipAnim" data-cv="none" onclick="save({clipAnim:'none'})">None</button></div></div><div class="fld"><span>Name tag</span><div><button data-ck="clipTag" data-cv="on" onclick="save({clipTag:'on'})">Show who sent it</button><button data-ck="clipTag" data-cv="off" onclick="save({clipTag:'off'})">Hide</button></div></div><p class="hint">The frame and name tag use the accent color from the Style tab. No sounds are added.</p></div>
+        <div class="panel"><h2>Rules</h2><button class="clipall" data-snd="toggle" onclick="save({clipAll:!state.clipAll})">Accept from everyone</button><span class="hint"> Off means mods and streamer only.</span><div class="fld"><span>Stop long clips after</span><div><button data-ck="clipMax" data-cv="0" onclick="save({clipMax:'0'})">No limit</button><button data-ck="clipMax" data-cv="30" onclick="save({clipMax:'30'})">30 sec</button><button data-ck="clipMax" data-cv="60" onclick="save({clipMax:'60'})">1 min</button><button data-ck="clipMax" data-cv="180" onclick="save({clipMax:'180'})">3 min</button></div></div><div class="fld"><span>Waiting clips per viewer</span><div><button data-ck="clipPer" data-cv="1" onclick="save({clipPer:'1'})">1</button><button data-ck="clipPer" data-cv="2" onclick="save({clipPer:'2'})">2</button><button data-ck="clipPer" data-cv="3" onclick="save({clipPer:'3'})">3</button></div></div><div class="fld"><span>Blocked viewers (tap to unblock)</span><div id="clipBlocked"></div></div></div>
       </section>
 
       <section class="pane needs" data-pane="game">
@@ -942,7 +945,7 @@ $('rqList').addEventListener('click', e => {
 async function sha(pin) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ADMIN_UID + ':' + pin)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 let pinTries = 0, pinLock = 0, NOTES = {}, bootDirty = false;
 const STATES = [['boot', 'Startup boot'], ['out', 'Sign-in screen'], ['granted', 'Access granted and start menu'], ['pending', 'Waiting for approval'], ['paused', 'Access paused'], ['maint', 'Maintenance'], ['denied', 'Access denied (red)'], ['restricted', 'Admin area restricted (red)']];
-const TPL_SKIP = ['scoreA', 'scoreB', 'tRun', 'tStart', 'tBase', 'tInit', 'gTrig', 'gTrigN', 'gWinTrig', 'rTrig', 'rSimTrig', 'rSimName', 'rSimCount', 'gCur', 'gChan', 'gAuto', 'rAuto', 'rName', 'rCount', 'gOn', 'lowOn', 'page', 'clip', 'clipOn', 'clipAll'];
+const TPL_SKIP = ['scoreA', 'scoreB', 'tRun', 'tStart', 'tBase', 'tInit', 'gTrig', 'gTrigN', 'gWinTrig', 'rTrig', 'rSimTrig', 'rSimName', 'rSimCount', 'gCur', 'gChan', 'gAuto', 'rAuto', 'rName', 'rCount', 'gOn', 'lowOn', 'page', 'clip', 'clipOn', 'clipAll', 'clipBlock'];
 const newBoardData = () => Object.assign({}, TPL || {}, { page:'score', scoreA:0, scoreB:0 });
 function askPin(msg) {
   return new Promise(res => {
@@ -1302,7 +1305,7 @@ function clipPlayerShow(text) {
 function clipPing() {
   if (clipBCId !== BID) {
     if (clipBC) clipBC.close(); clipBC = null; clipBCId = BID; clipSeen = 0;
-    if (BID) { clipBC = new BroadcastChannel('clipplayer_' + BID); clipBC.onmessage = e => { clipSeen = e.data === 'ready' ? Date.now() : 0; clipPlayerShow(e.data === 'ready' ? 'Player open' : 'Click inside the player'); }; }
+    if (BID) { clipBC = new BroadcastChannel('clipplayer_' + BID); clipBC.onmessage = e => { if (String(e.data).indexOf('done:') === 0) { if (state.clip && String(state.clip.at) === e.data.slice(5)) save({ clip:null }); return; } clipSeen = e.data === 'ready' ? Date.now() : 0; clipPlayerShow(e.data === 'ready' ? 'Player open' : 'Click inside the player'); }; }
   }
   if (!clipPlayerOk()) clipPlayerShow('Player closed');
   if (clipBC) clipBC.postMessage('ping');
@@ -1315,8 +1318,21 @@ function clipPlayerOpen() {
   try { if (w.location.href !== url) w.location.href = url; } catch (e) { w.location.href = url; }
   w.focus();
 }
+const CLIP_DEF = { clipSize:'100', clipFrame:'glow', clipAnim:'zoom', clipTag:'on', clipMax:'0', clipPer:'1' };
+const clipBlocks = () => String(state.clipBlock || '').split(',').filter(Boolean);
+function clipBlockUser(login) {
+  if (!confirm('Block ' + login + ' from sending clips?')) return;
+  save({ clipBlock:clipBlocks().concat(login).join(',') }); clipQ = clipQ.filter(q => q.login !== login); clipDraw();
+}
+function clipClear() { clipQ.forEach(c => clipDone[c.msg] = Date.now()); clipQ = []; clipDraw(); }
+function clipUI() {
+  $$('[data-ck]').forEach(b => b.classList.toggle('on', String(state[b.dataset.ck] || CLIP_DEF[b.dataset.ck]) === b.dataset.cv));
+  const c = state.clip; $('clipNow').textContent = c ? c.site + ' clip' + (c.user ? ' from ' + c.user : '') : 'Nothing is playing.';
+  const el = $('clipBlocked'); el.textContent = clipBlocks().length ? '' : 'Nobody is blocked.';
+  clipBlocks().forEach(n => { const b = document.createElement('button'); b.className = 'sm'; b.textContent = n; b.onclick = () => save({ clipBlock:clipBlocks().filter(x => x !== n).join(',') }); el.append(b); });
+}
 function clipDraw() {
-  clipPrune(); clipStore();
+  clipPrune(); clipStore(); $('clipN').textContent = clipQ.length || '';
   const el = $('clipList'); el.textContent = clipQ.length ? '' : 'Nothing waiting.';
   clipQ.forEach(c => {
     const d = document.createElement('div'), m = document.createElement('div'), a = document.createElement('a');
@@ -1325,8 +1341,9 @@ function clipDraw() {
     m.append(c.user + ': ', a); d.append(m);
     [['Play ' + (c.tall ? 'tall' : 'wide'), c.tall], ['Play ' + (c.tall ? 'wide' : 'tall'), !c.tall], ['Reject', null]].forEach(([label, tall]) => {
       const b = document.createElement('button'); b.className = 'sm'; b.textContent = label; if (tall !== null) { b.dataset.play = 1; b.disabled = !clipPlayerOk(); }
-      b.onclick = () => { clipDone[c.msg] = Date.now(); if (tall !== null) save({ clip:{ site:c.site, id:c.id, tall, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw(); }; d.append(b);
+      b.onclick = () => { clipDone[c.msg] = Date.now(); if (tall !== null) save({ clip:{ site:c.site, id:c.id, tall, user:c.user, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw(); }; d.append(b);
     });
+    const x = document.createElement('button'); x.className = 'sm danger'; x.textContent = 'Block'; x.onclick = () => clipBlockUser(c.login); d.append(x);
     el.append(d);
   });
 }
@@ -1339,9 +1356,9 @@ function clipLine(l) {
   const t = {}; m[1].split(';').forEach(p => { const i = p.indexOf('='); t[p.slice(0, i)] = p.slice(i + 1); });
   const at = +t['tmi-sent-ts'] || Date.now(); if (!clipFresh(at) || clipDone[t.id]) return;
   const trusted = t.mod === '1' || /(^|,)broadcaster\//.test(t.badges || ''), login = m[2];
-  if (!trusted && !state.clipAll) return;
+  if (!trusted && (!state.clipAll || clipBlocks().includes(login))) return;
   const c = m[3].split(/\s+/).map(clipParse).find(Boolean);
-  if (!c || clipQ.length >= 20 || clipQ.some(q => q.id === c.id || (!trusted && q.login === login))) return;
+  if (!c || clipQ.length >= 20 || clipQ.some(q => q.id === c.id || (!trusted && q.login === login && clipQ.filter(x => x.login === login).length >= (+state.clipPer || 1)))) return;
   clipQ.push(Object.assign(c, { login, user:t['display-name'] || login, msg:t.id, at })); clipDraw();
 }
 function clipClose() { clearTimeout(clipT); if (clipWS) { clipWS.onclose = null; clipWS.close(); clipWS = null; } clipCh = ''; }
@@ -1354,6 +1371,7 @@ function clipOpen(ch) {
   ws.onclose = () => { $('clipSt').textContent = 'reconnecting'; clipT = setTimeout(() => clipOpen(ch), 5000); };
 }
 function clipSync() {
+  clipUI();
   $$('.clipon').forEach(b => b.classList.toggle('on', !!state.clipOn)); $$('.clipall').forEach(b => b.classList.toggle('on', !!state.clipAll));
   const ch = state.clipOn ? String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, '') : '';
   if (!ch) { clipReset(); $('clipSt').textContent = state.clipOn ? 'set the channel in the Goal tab' : 'off'; return; }

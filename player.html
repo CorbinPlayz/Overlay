@@ -6,10 +6,18 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eaf9ff;font:24px 'Segoe UI',Arial,sans-serif}
 body{display:flex;align-items:center;justify-content:center}
-iframe{border:0;width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16))}
-iframe.tall{width:min(100vw,calc(100vh * 9 / 16));height:min(100vh,calc(100vw * 16 / 9))}
+iframe{border:0;width:min(var(--w),calc(var(--h) * 16 / 9));height:min(var(--h),calc(var(--w) * 9 / 16))}
+iframe.tall{width:min(var(--w),calc(var(--h) * 9 / 16));height:min(var(--h),calc(var(--w) * 16 / 9))}
+:root{--w:94vw;--h:86vh;--acc:#19e3ff}
 /* Instagram: show only the video area of their embed. These numbers are estimates:
    IG_W embed width, IG_TOP header height, IG_H video height. */
+#box{display:flex;flex-direction:column;align-items:center;gap:1vh}
+#box iframe,.crop{box-sizing:border-box}
+.line>iframe,.line>.crop{outline:3px solid var(--acc)}
+.glow>iframe,.glow>.crop{outline:3px solid var(--acc);box-shadow:0 0 28px 6px var(--acc)}
+#tag{padding:.2em 1em;border-bottom:3px solid var(--acc);background:#060a18;font-weight:700}
+.zoom{animation:zoom .6s cubic-bezier(.2,1.4,.4,1) both}.slide{animation:slide .5s ease-out both}
+@keyframes zoom{from{opacity:0;transform:scale(.2)}}@keyframes slide{from{opacity:0;transform:translateY(60vh)}}
 .crop{position:relative;overflow:hidden;flex:none}
 .crop iframe,.crop iframe.tall{position:absolute;left:0;top:0;transform-origin:0 0}
 #start{position:fixed;inset:0;z-index:2;border:0;background:#050914;color:inherit;font:inherit;cursor:pointer}
@@ -37,6 +45,9 @@ let ready = false, clipAt;
 const bc = new BroadcastChannel('clipplayer_' + BID);
 bc.onmessage = e => { if (e.data === 'ping') bc.postMessage(ready ? 'ready' : 'waiting'); };
 start.onclick = () => { ready = true; start.remove(); bc.postMessage('ready'); };
+let maxT;
+// removes the video and tells the control panel it is over
+function finish() { clearTimeout(maxT); box.replaceChildren(); bc.postMessage('done:' + clipAt); }
 // Remove the video as soon as it finishes. Both players report "ended" as state 0.
 addEventListener('message', e => {
   const f = box.querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
@@ -44,12 +55,12 @@ addEventListener('message', e => {
   if (!m) return;
   const yt = e.origin === 'https://www.youtube.com' && ((m.event === 'onStateChange' && m.info === 0) || (m.info && m.info.playerState === 0));
   const tt = e.origin === 'https://www.tiktok.com' && m.type === 'onStateChange' && m.value === 0;
-  if (yt || tt) box.replaceChildren();
+  if (yt || tt) finish();
 });
 const IG_W = 400, IG_TOP = 54, IG_H = 711;
 function fitCrop() {
   const wrap = box.querySelector('.crop'); if (!wrap) return;
-  const k = Math.min(innerWidth / IG_W, innerHeight / IG_H), f = wrap.firstChild;
+  const z = (+box.dataset.size || 100) / 100, k = Math.min(innerWidth * .94 * z / IG_W, innerHeight * .86 * z / IG_H), f = wrap.firstChild;
   wrap.style.width = IG_W * k + 'px'; wrap.style.height = IG_H * k + 'px';
   f.style.width = IG_W + 'px'; f.style.height = IG_TOP + IG_H + 200 + 'px';
   f.style.transform = 'scale(' + k + ') translateY(' + -IG_TOP + 'px)';
@@ -63,7 +74,11 @@ if (BID) firebase.database().ref('boards/' + BID).on('value', snap => {
   const d = snap.val() || {}, c = d.clipOn && d.clip, at = c ? c.at : 0, first = clipAt === undefined;
   if (at === clipAt) return; clipAt = at;
   const ok = !first && ready && c && (c.site === 'YouTube' ? /^[\w-]{11}$/ : c.site === 'TikTok' ? /^\d+$/ : c.site === 'Instagram' ? /^[\w-]{5,40}$/ : /^$/).test(c.id);
-  box.replaceChildren(); if (!ok) return;
+  clearTimeout(maxT); box.replaceChildren(); box.className = ''; if (!ok) return;
+  const z = Math.min(100, Math.max(50, +d.clipSize || 100)) / 100, root = document.documentElement.style;
+  root.setProperty('--w', 94 * z + 'vw'); root.setProperty('--h', 86 * z + 'vh'); root.setProperty('--acc', d.cAcc || '#19e3ff'); box.dataset.size = z * 100;
+  void box.offsetWidth; box.className = (d.clipFrame || 'glow') + ' ' + (d.clipAnim || 'zoom');
+  if (+d.clipMax > 0) maxT = setTimeout(finish, +d.clipMax * 1000);
   const f = document.createElement('iframe');
   if (c.site === 'TikTok' || c.tall) f.className = 'tall';
   f.allow = 'autoplay; encrypted-media';
@@ -71,6 +86,7 @@ if (BID) firebase.database().ref('boards/' + BID).on('value', snap => {
   // YouTube only reports its state after the page says it is listening
   if (c.site === 'YouTube') f.onload = () => f.contentWindow.postMessage(JSON.stringify({ event:'listening', id:'clip', channel:'widget' }), 'https://www.youtube.com');
   if (c.site === 'Instagram') cropInstagram(f); else box.append(f);
+  if (d.clipTag !== 'off' && c.user) { const t = document.createElement('div'); t.id = 'tag'; t.textContent = 'Clip from ' + c.user; box.append(t); }
 });
 </script>
 </body>
