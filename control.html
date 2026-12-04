@@ -1273,8 +1273,26 @@ function clipParse(word) {
   else if (host === 'tiktok.com') { m = /^\/@[\w.-]+\/video\/(\d+)\/?$/.exec(p); return m ? { site:'TikTok', id:m[1], tall:true } : null; }
   return id && /^[\w-]{11}$/.test(id) ? { site:'YouTube', id, tall:p.indexOf('/shorts/') === 0 } : null;
 }
-let clipWS = null, clipCh = '', clipT, clipQ = [];
+let clipWS = null, clipCh = '', clipT, clipQ = [], clipDone = {};
+// Waiting links are kept for one hour, separately for each board and channel.
+const CLIP_TTL = 3600000, clipKey = () => 'clipq_' + BID + '_' + clipCh, clipFresh = at => Date.now() - at < CLIP_TTL;
+function clipStore() { if (clipCh) store.set(clipKey(), JSON.stringify({ q:clipQ, done:clipDone })); }
+function clipPrune() {
+  clipQ = clipQ.filter(c => clipFresh(c.at));
+  Object.keys(clipDone).forEach(k => { if (!clipFresh(clipDone[k])) delete clipDone[k]; });
+}
+function clipLoad() {
+  let o = {}; try { o = JSON.parse(store.get(clipKey())) || {}; } catch (e) {}
+  clipQ = o.q || []; clipDone = o.done || {}; clipPrune(); clipDraw();
+}
+// Picks up messages sent while this page was closed or paused.
+function clipCatchUp() {
+  const ch = clipCh, board = BID; if (!ch) return;
+  fetch('https://recent-messages.robotty.de/api/v2/recent-messages/' + ch + '?limit=800&after=' + (Date.now() - CLIP_TTL))
+    .then(r => r.json()).then(j => { if (ch === clipCh && board === BID) (j.messages || []).forEach(clipLine); }).catch(() => {});
+}
 function clipDraw() {
+  clipPrune(); clipStore();
   const el = $('clipList'); el.textContent = clipQ.length ? '' : 'Nothing waiting.';
   clipQ.forEach(c => {
     const d = document.createElement('div'), m = document.createElement('div'), a = document.createElement('a');
@@ -1283,7 +1301,7 @@ function clipDraw() {
     m.append(c.user + ': ', a); d.append(m);
     [['Play ' + (c.tall ? 'tall' : 'wide'), c.tall], ['Play ' + (c.tall ? 'wide' : 'tall'), !c.tall], ['Reject', null]].forEach(([label, tall]) => {
       const b = document.createElement('button'); b.className = 'sm'; b.textContent = label;
-      b.onclick = () => { if (tall !== null) save({ clip:{ site:c.site, id:c.id, tall, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw(); }; d.append(b);
+      b.onclick = () => { clipDone[c.msg] = Date.now(); if (tall !== null) save({ clip:{ site:c.site, id:c.id, tall, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw(); }; d.append(b);
     });
     el.append(d);
   });
@@ -1291,22 +1309,23 @@ function clipDraw() {
 function clipLine(l) {
   let m = /target-msg-id=([^; ]+).* CLEARMSG /.exec(l);
   if (m) { clipQ = clipQ.filter(q => q.msg !== m[1]); return clipDraw(); }
-  m = / CLEARCHAT #\w+ :(\w+)/.exec(l);
+  m = / CLEARCHAT #\w+ :?(\w+)/.exec(l);
   if (m) { clipQ = clipQ.filter(q => q.login !== m[1]); return clipDraw(); }
-  m = /^@(\S+) :(\w+)!\S+ PRIVMSG #\w+ :(.*)$/.exec(l); if (!m) return;
+  m = /^@(\S+) :(\w+)!\S+ PRIVMSG #\w+ :?(.*)$/.exec(l); if (!m) return;
   const t = {}; m[1].split(';').forEach(p => { const i = p.indexOf('='); t[p.slice(0, i)] = p.slice(i + 1); });
+  const at = +t['tmi-sent-ts'] || Date.now(); if (!clipFresh(at) || clipDone[t.id]) return;
   const trusted = t.mod === '1' || /(^|,)broadcaster\//.test(t.badges || ''), login = m[2];
   if (!trusted && !state.clipAll) return;
   const c = m[3].split(/\s+/).map(clipParse).find(Boolean);
   if (!c || clipQ.length >= 20 || clipQ.some(q => q.id === c.id || (!trusted && q.login === login))) return;
-  clipQ.push(Object.assign(c, { login, user:t['display-name'] || login, msg:t.id })); clipDraw();
+  clipQ.push(Object.assign(c, { login, user:t['display-name'] || login, msg:t.id, at })); clipDraw();
 }
 function clipClose() { clearTimeout(clipT); if (clipWS) { clipWS.onclose = null; clipWS.close(); clipWS = null; } clipCh = ''; }
-function clipReset() { clipClose(); clipQ = []; clipDraw(); }
+function clipReset() { clipClose(); clipQ = []; clipDone = {}; clipDraw(); }
 function clipOpen(ch) {
-  clipClose(); clipCh = ch;
+  clipClose(); clipCh = ch; clipLoad();
   const ws = clipWS = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
-  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + ch); $('clipSt').textContent = 'listening to #' + ch; };
+  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + ch); $('clipSt').textContent = 'listening to #' + ch; clipCatchUp(); };
   ws.onmessage = e => String(e.data).split('\r\n').forEach(l => { if (l.indexOf('PING') === 0) return ws.send('PONG :tmi.twitch.tv'); clipLine(l); });
   ws.onclose = () => { $('clipSt').textContent = 'reconnecting'; clipT = setTimeout(() => clipOpen(ch), 5000); };
 }
@@ -1317,6 +1336,8 @@ function clipSync() {
   if (ch !== clipCh) { $('clipSt').textContent = 'connecting'; clipOpen(ch); }
 }
 clipDraw();
+// phones pause background tabs, so reconnect on return
+document.addEventListener('visibilitychange', () => { if (!document.hidden && clipCh) clipOpen(clipCh); });
 
 showGate('load');
 </script>
