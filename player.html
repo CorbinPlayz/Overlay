@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clip Player</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eaf9ff;font:24px 'Segoe UI',Arial,sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+iframe{border:0;width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16))}
+iframe.tall{width:min(100vw,calc(100vh * 9 / 16));height:min(100vh,calc(100vw * 16 / 9))}
+#start{position:fixed;inset:0;z-index:2;border:0;background:#050914;color:inherit;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="box"></div>
+<button id="start">Click once to turn on sound</button>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyBKUIKlJFekXZBqGFDJPSbB26uyUc2erB4",
+  authDomain: "scoreboard-64131.firebaseapp.com",
+  databaseURL: "https://scoreboard-64131-default-rtdb.firebaseio.com",
+  projectId: "scoreboard-64131",
+  storageBucket: "scoreboard-64131.firebasestorage.app",
+  messagingSenderId: "898885184342",
+  appId: "1:898885184342:web:1434e53e5af35b18d4c4f7"
+});
+const BID = (new URLSearchParams(location.search).get('id') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+const box = document.getElementById('box'), start = document.getElementById('start');
+let ready = false, clipAt;
+// The control panel asks whether this window is open and ready.
+const bc = new BroadcastChannel('clipplayer_' + BID);
+bc.onmessage = e => { if (e.data === 'ping') bc.postMessage(ready ? 'ready' : 'waiting'); };
+start.onclick = () => { ready = true; start.remove(); bc.postMessage('ready'); };
+if (BID) firebase.database().ref('boards/' + BID).on('value', snap => {
+  const d = snap.val() || {}, c = d.clipOn && d.clip, at = c ? c.at : 0, first = clipAt === undefined;
+  if (at === clipAt) return; clipAt = at;
+  const ok = !first && ready && c && (c.site === 'YouTube' ? /^[\w-]{11}$/ : c.site === 'TikTok' ? /^\d+$/ : /^$/).test(c.id);
+  box.replaceChildren(); if (!ok) return;
+  const f = document.createElement('iframe');
+  if (c.site === 'TikTok' || c.tall) f.className = 'tall';
+  f.allow = 'autoplay; encrypted-media';
+  f.src = (c.site === 'TikTok' ? 'https://www.tiktok.com/player/v1/' : 'https://www.youtube.com/embed/') + c.id + '?autoplay=1';
+  box.append(f);
+});
+</script>
+</body>
+</html>

@@ -338,7 +338,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
 
       <section class="pane needs" data-pane="clips">
         <div class="panel"><h2>Viewer clips <small id="clipSt">off</small></h2>
-          <button class="clipon" data-snd="toggle" onclick="save({clipOn:!state.clipOn,clip:null})">Clips on</button><button class="clipall" data-snd="toggle" onclick="save({clipAll:!state.clipAll})">Accept from everyone</button><button class="danger" onclick="save({clip:null})">Stop video</button>
+          <button class="pri" onclick="clipPlayerOpen()">Open clip player</button><span class="badge" id="clipPl">Player closed</span> <button class="clipon" data-snd="toggle" onclick="save({clipOn:!state.clipOn,clip:null})">Clips on</button><button class="clipall" data-snd="toggle" onclick="save({clipAll:!state.clipAll})">Accept from everyone</button><button class="danger" onclick="save({clip:null})">Stop video</button>
           <p class="hint">YouTube and TikTok links from chat wait here until you press Play. Mods and the streamer only, unless you accept from everyone. Keep this page open. Uses the Twitch channel from the Goal tab.</p>
           <div id="clipList"></div></div>
       </section>
@@ -1291,6 +1291,29 @@ function clipCatchUp() {
   fetch('https://recent-messages.robotty.de/api/v2/recent-messages/' + ch + '?limit=800&after=' + (Date.now() - CLIP_TTL))
     .then(r => r.json()).then(j => { if (ch === clipCh && board === BID) (j.messages || []).forEach(clipLine); }).catch(() => {});
 }
+// The player must be open in this same browser before Play works.
+let clipBC = null, clipBCId = null, clipSeen = 0;
+const clipPlayerOk = () => Date.now() - clipSeen < 3000;
+function clipPlayerShow(text) {
+  $('clipPl').textContent = text; $('clipPl').classList.toggle('done', clipPlayerOk());
+  $$('#clipList [data-play]').forEach(b => b.disabled = !clipPlayerOk());
+}
+function clipPing() {
+  if (clipBCId !== BID) {
+    if (clipBC) clipBC.close(); clipBC = null; clipBCId = BID; clipSeen = 0;
+    if (BID) { clipBC = new BroadcastChannel('clipplayer_' + BID); clipBC.onmessage = e => { clipSeen = e.data === 'ready' ? Date.now() : 0; clipPlayerShow(e.data === 'ready' ? 'Player open' : 'Click inside the player'); }; }
+  }
+  if (!clipPlayerOk()) clipPlayerShow('Player closed');
+  if (clipBC) clipBC.postMessage('ping');
+}
+setInterval(clipPing, 1000);
+function clipPlayerOpen() {
+  if (!BID) return toast('Pick a board first.', 'err');
+  const url = SITE + 'player.html?id=' + BID, w = window.open('', 'clipPlayer', 'popup,width=1280,height=720');
+  if (!w) return toast('Allow pop-ups for this site, then try again.', 'err');
+  try { if (w.location.href !== url) w.location.href = url; } catch (e) { w.location.href = url; }
+  w.focus();
+}
 function clipDraw() {
   clipPrune(); clipStore();
   const el = $('clipList'); el.textContent = clipQ.length ? '' : 'Nothing waiting.';
@@ -1300,7 +1323,7 @@ function clipDraw() {
     a.href = c.site === 'YouTube' ? 'https://www.youtube.com/watch?v=' + c.id : 'https://www.tiktok.com/@_/video/' + c.id; a.textContent = c.site + ' ' + c.id;
     m.append(c.user + ': ', a); d.append(m);
     [['Play ' + (c.tall ? 'tall' : 'wide'), c.tall], ['Play ' + (c.tall ? 'wide' : 'tall'), !c.tall], ['Reject', null]].forEach(([label, tall]) => {
-      const b = document.createElement('button'); b.className = 'sm'; b.textContent = label;
+      const b = document.createElement('button'); b.className = 'sm'; b.textContent = label; if (tall !== null) { b.dataset.play = 1; b.disabled = !clipPlayerOk(); }
       b.onclick = () => { clipDone[c.msg] = Date.now(); if (tall !== null) save({ clip:{ site:c.site, id:c.id, tall, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw(); }; d.append(b);
     });
     el.append(d);
