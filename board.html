@@ -232,6 +232,7 @@
 
 <div id="gmBox" class="gm"><div class="gm-top"><span id="gmCat"></span><span id="gmRnd"></span></div><div class="gm-hint" id="gmHint"></div><div class="gm-word" id="gmWord"></div><div class="gm-bar"><b id="gmBarF"></b></div><div class="gm-foot" id="gmFoot"></div></div>
 <div id="glBox" class="gm"><div class="gl-h">LEADERBOARD</div><ol id="glList"></ol></div>
+<div id="clipBox" style="display:none;position:absolute;z-index:40;right:40px;top:210px;background:#000"></div>
 <div id="gWin"><div id="gwDim"></div><div id="gwGrid"></div><i class="gwB" style="left:7%"></i><i class="gwB" style="right:7%"></i><div id="gwScan"></div>
 <div id="gwStage"><div id="gwRays"></div><div id="gwRays2"></div><div id="gwRings"></div><svg id="gwHud" viewBox="-400 -400 800 800"><circle class="h1" r="380"/><circle class="h2" r="340"/><circle class="h3" r="300"/><circle class="h4" r="250"/></svg><div id="gwNum"></div><div id="gwBand"></div><div id="gwHead"></div><div id="gwSub"></div></div>
 <div id="gwTL">SYSTEM // OBJECTIVE COMPLETE</div><div id="gwTR">STATUS // 100% SYNCED</div><div id="gwFlash"></div><canvas id="gwC" width="1920" height="1080"></canvas></div>
@@ -658,6 +659,20 @@ function boardDbg(has) {
   if (!e) { e = document.createElement('div'); e.id = 'boardDbg'; e.style.cssText = 'position:fixed;left:8px;top:40px;z-index:99;font:14px monospace;color:#0f0;background:rgba(0,0,0,.75);padding:4px 8px'; document.body.appendChild(e); }
   e.style.color = has ? '#0f0' : '#f55'; e.textContent = 'board: ' + (BID || '(old /board)') + ' | ' + (has ? 'data OK' : 'NO DATA - wrong id?') + ' | updates: ' + snapN + ' | last: ' + new Date().toLocaleTimeString();
 }
+/* ---- viewer clips: only plays what the control panel sends ---- */
+let clipAt;
+function clipRender() {
+  const c = d.clipOn && d.clip, at = c ? c.at : 0, box = $('clipBox');
+  const first = clipAt === undefined;
+  if (at === clipAt) return; clipAt = at;
+  // a refreshed overlay does not replay an old clip
+  const ok = !first && c && (c.site === 'YouTube' ? /^[\w-]{11}$/ : c.site === 'TikTok' ? /^\d+$/ : /^$/).test(c.id);
+  box.replaceChildren(); box.style.display = ok ? 'block' : 'none'; if (!ok) return;
+  const tall = c.site === 'TikTok', f = document.createElement('iframe');
+  f.width = tall ? 394 : 800; f.height = tall ? 700 : 450; f.style.border = '0'; f.allow = 'autoplay; encrypted-media';
+  f.src = (tall ? 'https://www.tiktok.com/player/v1/' : 'https://www.youtube.com/embed/') + c.id + '?autoplay=1';
+  box.append(f);
+}
 const DEFAULT_WORKER = 'https://follower-goal.clayton-fifer.workers.dev';
 const BID = (new URLSearchParams(location.search).get('id') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
 firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
@@ -680,6 +695,7 @@ firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
   goal(); trigCheck(); raidCheck();
   try { chatSync(); } catch (e) { console.error(e); }
   try { gmRender(); } catch (e) { console.error(e); }
+  try { clipRender(); } catch (e) { console.error(e); }
   tick(); boardDbg(snap.exists());
   const pk = [d.gAuto, d.gChan, d.gWorker].join('|'); if (pk !== pollKey) { pollKey = pk; autoN = null; poll(); }
 });
