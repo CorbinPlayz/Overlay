@@ -45,12 +45,12 @@ addEventListener('message', e => {
 if (BID) firebase.database().ref('boards/' + BID).on('value', snap => {
   const d = snap.val() || {}, c = d.clipOn && d.clip, at = c ? c.at : 0, first = clipAt === undefined;
   if (at === clipAt) return; clipAt = at;
-  const ok = !first && ready && c && (c.site === 'YouTube' ? /^[\w-]{11}$/ : c.site === 'TikTok' ? /^\d+$/ : /^$/).test(c.id);
+  const ok = !first && ready && c && (c.site === 'YouTube' ? /^[\w-]{11}$/ : c.site === 'TikTok' ? /^\d+$/ : c.site === 'Instagram' ? /^[\w-]{5,40}$/ : /^$/).test(c.id);
   box.replaceChildren(); if (!ok) return;
   const f = document.createElement('iframe');
   if (c.site === 'TikTok' || c.tall) f.className = 'tall';
   f.allow = 'autoplay; encrypted-media';
-  f.src = (c.site === 'TikTok' ? 'https://www.tiktok.com/player/v1/' : 'https://www.youtube.com/embed/') + c.id + '?autoplay=1' + (c.site === 'TikTok' ? '&loop=0' : '&enablejsapi=1&origin=' + encodeURIComponent(location.origin));
+  f.src = c.site === 'Instagram' ? 'https://www.instagram.com/reel/' + c.id + '/embed/' : (c.site === 'TikTok' ? 'https://www.tiktok.com/player/v1/' : 'https://www.youtube.com/embed/') + c.id + '?autoplay=1' + (c.site === 'TikTok' ? '&loop=0' : '&enablejsapi=1&origin=' + encodeURIComponent(location.origin));
   // YouTube only reports its state after the page says it is listening
   if (c.site === 'YouTube') f.onload = () => f.contentWindow.postMessage(JSON.stringify({ event:'listening', id:'clip', channel:'widget' }), 'https://www.youtube.com');
   box.append(f);

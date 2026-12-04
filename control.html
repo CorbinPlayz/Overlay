@@ -339,7 +339,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
       <section class="pane needs" data-pane="clips">
         <div class="panel"><h2>Viewer clips <small id="clipSt">off</small></h2>
           <button class="pri" onclick="clipPlayerOpen()">Open clip player</button><span class="badge" id="clipPl">Player closed</span> <button class="clipon" data-snd="toggle" onclick="save({clipOn:!state.clipOn,clip:null})">Clips on</button><button class="clipall" data-snd="toggle" onclick="save({clipAll:!state.clipAll})">Accept from everyone</button><button class="danger" onclick="save({clip:null})">Stop video</button>
-          <p class="hint">YouTube and TikTok links from chat wait here until you press Play. Mods and the streamer only, unless you accept from everyone. Keep this page open. Uses the Twitch channel from the Goal tab.</p>
+          <p class="hint">YouTube, TikTok and Instagram links from chat (for Instagram, click the video in the player to start it, then press Stop video when done) wait here until you press Play. Mods and the streamer only, unless you accept from everyone. Keep this page open. Uses the Twitch channel from the Goal tab.</p>
           <div id="clipList"></div></div>
       </section>
 
@@ -1271,6 +1271,7 @@ function clipParse(word) {
   if (host === 'youtu.be') id = p.slice(1);
   else if (host === 'youtube.com') id = p === '/watch' ? u.searchParams.get('v') : (m = /^\/shorts\/([^/]+)/.exec(p)) && m[1];
   else if (host === 'tiktok.com') { m = /^\/@[\w.-]+\/video\/(\d+)\/?$/.exec(p); return m ? { site:'TikTok', id:m[1], tall:true } : null; }
+  if (host === 'instagram.com') { m = /^\/(?:[\w.]+\/)?(?:reel|reels|p)\/([\w-]{5,40})\/?$/.exec(p); return m ? { site:'Instagram', id:m[1], tall:true } : null; }
   return id && /^[\w-]{11}$/.test(id) ? { site:'YouTube', id, tall:p.indexOf('/shorts/') === 0 } : null;
 }
 let clipWS = null, clipCh = '', clipT, clipQ = [], clipDone = {};
@@ -1320,7 +1321,7 @@ function clipDraw() {
   clipQ.forEach(c => {
     const d = document.createElement('div'), m = document.createElement('div'), a = document.createElement('a');
     d.className = 'card'; m.className = 'meta'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.color = 'var(--cyan)';
-    a.href = c.site === 'YouTube' ? 'https://www.youtube.com/watch?v=' + c.id : 'https://www.tiktok.com/@_/video/' + c.id; a.textContent = c.site + ' ' + c.id;
+    a.href = c.site === 'Instagram' ? 'https://www.instagram.com/reel/' + c.id + '/' : c.site === 'YouTube' ? 'https://www.youtube.com/watch?v=' + c.id : 'https://www.tiktok.com/@_/video/' + c.id; a.textContent = c.site + ' ' + c.id;
     m.append(c.user + ': ', a); d.append(m);
     [['Play ' + (c.tall ? 'tall' : 'wide'), c.tall], ['Play ' + (c.tall ? 'wide' : 'tall'), !c.tall], ['Reject', null]].forEach(([label, tall]) => {
       const b = document.createElement('button'); b.className = 'sm'; b.textContent = label; if (tall !== null) { b.dataset.play = 1; b.disabled = !clipPlayerOk(); }
