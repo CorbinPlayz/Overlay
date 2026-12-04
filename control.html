@@ -159,6 +159,26 @@ input[type=range]{accent-color:var(--cyan);vertical-align:middle}
 .ctr{text-align:center}
 .gmbig{font-size:46px;letter-spacing:.22em;text-align:center;font-weight:800;color:var(--cyan);text-shadow:0 0 24px currentColor;margin:6px 0;word-break:break-all}
 
+/* ---- visual polish ---- */
+#bg{opacity:.35}.corner{display:none}
+#shell{max-width:1160px}
+.top,.onair,.panel{border-color:rgba(110,150,220,.2);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.panel{background:linear-gradient(180deg,rgba(20,31,60,.92),rgba(11,18,38,.92));padding:20px;border-radius:16px;margin-bottom:16px}
+.panel::before,.panel::after{display:none}
+.panel:hover{border-color:rgba(25,227,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.panel h2{color:var(--ink);font-size:14px;letter-spacing:.14em;justify-content:flex-start;margin-bottom:14px}
+.panel h2:not(.x)::before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(var(--cyan),var(--pink));flex:none}
+.panel h2 small{margin-left:auto}.panel.fold>h2 small+*{margin-left:8px}.panel.fold>h2:has(small)::after{margin-left:8px}
+.score h2{justify-content:center}
+button{border-radius:10px;min-height:40px}button.sm{min-height:32px}
+button:hover{box-shadow:0 4px 14px rgba(25,227,255,.18)}
+input[type=text],input[type=number],input[type=password],select,textarea{border-radius:10px;min-height:42px}
+@media(min-width:861px){.nav{gap:2px}}.navh{margin-top:6px}.navbtn{min-height:34px;padding:7px 12px;background:transparent;border-color:transparent}.navbtn:hover{background:rgba(25,227,255,.08)}
+.navbtn.on{border-color:rgba(25,227,255,.4)}
+.card{border-radius:12px;padding:12px}
+.big-btn{background:rgba(255,77,94,.1)}.big-btn.pink{background:linear-gradient(180deg,#ff4d9c,#d81f6e)}
+.hint{margin-top:10px}
+
 /* ---- boot / access scenes ---- */
 body.red{--cyan:#ff3b4d;--pink:#ff1f3d;--green:#ff3b4d;--amber:#ff6a3d;--line:rgba(255,70,90,.38);background:radial-gradient(1200px 700px at 12% -10%,rgba(255,40,60,.17),transparent 60%),radial-gradient(1000px 700px at 100% 110%,rgba(255,20,40,.15),transparent 60%),#0a0306}
 body.red::before{background-image:linear-gradient(rgba(255,60,80,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,60,80,.08) 1px,transparent 1px)}
