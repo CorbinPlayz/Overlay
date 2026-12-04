@@ -63,7 +63,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .navbtn:hover{transform:translateX(3px)}
 .navbtn.adm{border-color:rgba(255,46,136,.45);color:#ff7ab5}
 .navbtn.adm.on{color:#fff;background:linear-gradient(90deg,rgba(255,46,136,.3),rgba(10,18,38,.7));box-shadow:0 0 16px rgba(255,46,136,.25)}
-@media(max-width:860px){.main{grid-template-columns:1fr}.nav{flex-direction:row;overflow-x:auto;position:static;padding-bottom:4px;max-height:none}.navh{display:none}.navbtn{width:auto;white-space:nowrap;flex:none}.navbtn:hover{transform:none}}
+@media(max-width:860px){.main{grid-template-columns:1fr}.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));position:static;max-height:none}.navh{display:none}.navbtn{flex-direction:column;gap:4px;text-align:center;font-size:12px;padding:9px 4px}.navbtn:hover{transform:none}}
 .pane{display:none}.pane.show{display:block}
 .pane.show>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 55ms)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
@@ -152,6 +152,8 @@ input[type=range]{accent-color:var(--cyan);vertical-align:middle}
 .shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .vote{min-width:58px}
+.panel.fold>h2{cursor:pointer;user-select:none}.panel.fold>h2::after{content:"\25BE";margin-left:auto;font-size:18px}
+.panel.fold.shut>h2{margin:0}.panel.fold.shut>h2::after{content:"\25B8"}.panel.fold.shut>:not(h2){display:none!important}
 .nob .pane.needs>*{display:none!important}
 #noBoard{display:none}
 .ctr{text-align:center}
@@ -913,6 +915,20 @@ function sndSync() {
   Object.keys(SFX.D).forEach(id => { const v = state['s_' + id]; $('s_' + id).value = v == null ? SFX.dv(id) : v; });
   $('sVolR').value = state.sVol == null ? 60 : state.sVol; $('sVolV').textContent = $('sVolR').value + '%';
 }
+
+/* ---------- foldable sections: less-used settings start closed, and your choice is remembered ---------- */
+(function () {
+  const shut = { goal:['Show it your way', 'Goal reached celebration'], clips:['Player look', 'Rules'], game:['Rules', 'Where it shows', 'Leaderboard'], style:['Scoreboard colors', 'Goal colors', 'Celebration and raid colors'], sound:null };
+  Object.keys(shut).forEach(pane => $$('.pane[data-pane="' + pane + '"] .panel').forEach(p => {
+    const h = p.querySelector('h2'), name = h.firstChild.textContent.trim();
+    if (shut[pane] ? !shut[pane].includes(name) : name === 'Master sound') return;
+    const key = 'fold_' + pane + '_' + name, saved = store.get(key);
+    p.classList.add('fold'); p.classList.toggle('shut', saved !== '0'); h.tabIndex = 0; h.setAttribute('role', 'button');
+    const flip = () => { store.set(key, p.classList.toggle('shut') ? '1' : '0'); h.setAttribute('aria-expanded', !p.classList.contains('shut')); };
+    h.setAttribute('aria-expanded', !p.classList.contains('shut'));
+    h.onclick = flip; h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } };
+  }));
+})();
 
 /* ---------- setup guide helpers ---------- */
 function copyText(t) { if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Copied', 'ok'), () => toast('Could not copy. Select the text and press Ctrl+C.', 'err')); else toast('Select the text and press Ctrl+C.', 'err'); }
