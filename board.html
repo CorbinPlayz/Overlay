@@ -94,6 +94,10 @@
   @keyframes plus { 0%{opacity:1;transform:translateY(20px) scale(1.4)} 100%{opacity:0;transform:translateY(-40px)} }
   @keyframes gdp { from{opacity:.45} to{opacity:1} }
   @keyframes gpulse { 50%{filter:brightness(1.35)} }
+  #clipBox { display:none; position:absolute; z-index:40; left:50%; top:50%; transform:translate(-50%,-50%); background:#000; border:4px solid var(--acc); box-shadow:0 0 40px rgba(0,0,0,.6); }
+  #clipBox iframe { display:block; border:0; }
+  #clipBox.in { animation:clipIn .6s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes clipIn { from { opacity:0; transform:translate(-50%,-50%) scale(.2); } to { opacity:1; transform:translate(-50%,-50%) scale(1); } }
   /* ---- GOAL REACHED celebration ---- */
   #gWin { position:absolute; inset:0; z-index:55; display:none; opacity:0; transition:opacity 1.2s; pointer-events:none; overflow:hidden; }
   #gWin.show { display:block; } #gWin.on { opacity:1; transition:none; }
@@ -232,7 +236,7 @@
 
 <div id="gmBox" class="gm"><div class="gm-top"><span id="gmCat"></span><span id="gmRnd"></span></div><div class="gm-hint" id="gmHint"></div><div class="gm-word" id="gmWord"></div><div class="gm-bar"><b id="gmBarF"></b></div><div class="gm-foot" id="gmFoot"></div></div>
 <div id="glBox" class="gm"><div class="gl-h">LEADERBOARD</div><ol id="glList"></ol></div>
-<div id="clipBox" style="display:none;position:absolute;z-index:40;right:40px;top:210px;background:#000"></div>
+<div id="clipBox"></div>
 <div id="gWin"><div id="gwDim"></div><div id="gwGrid"></div><i class="gwB" style="left:7%"></i><i class="gwB" style="right:7%"></i><div id="gwScan"></div>
 <div id="gwStage"><div id="gwRays"></div><div id="gwRays2"></div><div id="gwRings"></div><svg id="gwHud" viewBox="-400 -400 800 800"><circle class="h1" r="380"/><circle class="h2" r="340"/><circle class="h3" r="300"/><circle class="h4" r="250"/></svg><div id="gwNum"></div><div id="gwBand"></div><div id="gwHead"></div><div id="gwSub"></div></div>
 <div id="gwTL">SYSTEM // OBJECTIVE COMPLETE</div><div id="gwTR">STATUS // 100% SYNCED</div><div id="gwFlash"></div><canvas id="gwC" width="1920" height="1080"></canvas></div>
@@ -667,11 +671,11 @@ function clipRender() {
   if (at === clipAt) return; clipAt = at;
   // a refreshed overlay does not replay an old clip
   const ok = !first && c && (c.site === 'YouTube' ? /^[\w-]{11}$/ : c.site === 'TikTok' ? /^\d+$/ : /^$/).test(c.id);
-  box.replaceChildren(); box.style.display = ok ? 'block' : 'none'; if (!ok) return;
-  const tall = c.site === 'TikTok', f = document.createElement('iframe');
-  f.width = tall ? 394 : 800; f.height = tall ? 700 : 450; f.style.border = '0'; f.allow = 'autoplay; encrypted-media';
-  f.src = (tall ? 'https://www.tiktok.com/player/v1/' : 'https://www.youtube.com/embed/') + c.id + '?autoplay=1';
-  box.append(f);
+  box.replaceChildren(); box.classList.remove('in'); box.style.display = ok ? 'block' : 'none'; if (!ok) return;
+  const tall = c.site === 'TikTok' || !!c.tall, f = document.createElement('iframe');
+  f.width = tall ? 562 : 1280; f.height = tall ? 1000 : 720; f.allow = 'autoplay; encrypted-media';
+  f.src = (c.site === 'TikTok' ? 'https://www.tiktok.com/player/v1/' : 'https://www.youtube.com/embed/') + c.id + '?autoplay=1';
+  box.append(f); void box.offsetWidth; box.classList.add('in');
 }
 const DEFAULT_WORKER = 'https://follower-goal.clayton-fifer.workers.dev';
 const BID = (new URLSearchParams(location.search).get('id') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);

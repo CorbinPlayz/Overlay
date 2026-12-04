@@ -1270,8 +1270,8 @@ function clipParse(word) {
   let m, id = null;
   if (host === 'youtu.be') id = p.slice(1);
   else if (host === 'youtube.com') id = p === '/watch' ? u.searchParams.get('v') : (m = /^\/shorts\/([^/]+)/.exec(p)) && m[1];
-  else if (host === 'tiktok.com') { m = /^\/@[\w.-]+\/video\/(\d+)\/?$/.exec(p); return m ? { site:'TikTok', id:m[1] } : null; }
-  return id && /^[\w-]{11}$/.test(id) ? { site:'YouTube', id } : null;
+  else if (host === 'tiktok.com') { m = /^\/@[\w.-]+\/video\/(\d+)\/?$/.exec(p); return m ? { site:'TikTok', id:m[1], tall:true } : null; }
+  return id && /^[\w-]{11}$/.test(id) ? { site:'YouTube', id, tall:p.indexOf('/shorts/') === 0 } : null;
 }
 let clipWS = null, clipCh = '', clipT, clipQ = [];
 function clipDraw() {
@@ -1281,9 +1281,9 @@ function clipDraw() {
     d.className = 'card'; m.className = 'meta'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.color = 'var(--cyan)';
     a.href = c.site === 'YouTube' ? 'https://www.youtube.com/watch?v=' + c.id : 'https://www.tiktok.com/@_/video/' + c.id; a.textContent = c.site + ' ' + c.id;
     m.append(c.user + ': ', a); d.append(m);
-    [['Play', true], ['Reject', false]].forEach(([label, play]) => {
+    [['Play ' + (c.tall ? 'tall' : 'wide'), c.tall], ['Play ' + (c.tall ? 'wide' : 'tall'), !c.tall], ['Reject', null]].forEach(([label, tall]) => {
       const b = document.createElement('button'); b.className = 'sm'; b.textContent = label;
-      b.onclick = () => { if (play) save({ clip:{ site:c.site, id:c.id, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw(); }; d.append(b);
+      b.onclick = () => { if (tall !== null) save({ clip:{ site:c.site, id:c.id, tall, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw(); }; d.append(b);
     });
     el.append(d);
   });
