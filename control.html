@@ -562,7 +562,7 @@ function buildLamps(R) {
 function sceneActions(st) {
   if (st === 'out') return [['SIGN IN WITH GOOGLE', signIn, 'pri']];
   if (st === 'granted') return [['ENTER CONTROL', () => enterPanel('live'), 'pri']];
-  return [['SIGN OUT', signOut, '']];
+  return [['USE A DIFFERENT ACCOUNT', signOut, '']];
 }
 async function runScene(st, o) {
   o = o || {}; const id = ++sceneId, live = () => id === sceneId, B = $('boot'), C = CFG; skipFlag = false;
@@ -616,7 +616,7 @@ function syncAccess() {
   if (eff === 'app') { if (store.get('skipIntro') === '1' || !CFG.on) openShell(); else runScene('granted'); } else runScene(eff);
 }
 function replayIntro() { shown = 'app'; $('shell').style.display = 'none'; shellOpen = false; runScene('granted'); }
-function signIn() { auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => toast('Sign-in failed: ' + e.message, 'err')); }
+function signIn() { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt:'select_account' }); auth.signInWithPopup(p).catch(e => toast('Sign-in failed: ' + e.message, 'err')); }
 function showRestricted() { runScene('restricted', { keepShell:true, actions:[['RETURN TO MAIN PANELS', closeRestricted, 'pri']] }); }
 function closeRestricted() { sceneId++; skipFlag = true; sleepers.slice().forEach(f => f()); if (TTS) { try { TTS.cancel(); } catch (e) {} } $('boot').style.display = 'none'; document.body.classList.remove('red'); tab('live'); }
 function previewScene(st) { runScene(st, { keepShell:true, preview:true, mute:false, actions:[['CLOSE PREVIEW', closePreview, 'pri']] }); }
