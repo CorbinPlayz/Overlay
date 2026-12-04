@@ -8,6 +8,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eaf9ff;fon
 body{display:flex;align-items:center;justify-content:center}
 iframe{border:0;width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16))}
 iframe.tall{width:min(100vw,calc(100vh * 9 / 16));height:min(100vh,calc(100vw * 16 / 9))}
+/* Instagram: show only the video area of their embed. These numbers are estimates:
+   IG_W embed width, IG_TOP header height, IG_H video height. */
+.crop{position:relative;overflow:hidden;flex:none}
+.crop iframe,.crop iframe.tall{position:absolute;left:0;top:0;transform-origin:0 0}
 #start{position:fixed;inset:0;z-index:2;border:0;background:#050914;color:inherit;font:inherit;cursor:pointer}
 </style>
 </head>
@@ -42,6 +46,19 @@ addEventListener('message', e => {
   const tt = e.origin === 'https://www.tiktok.com' && m.type === 'onStateChange' && m.value === 0;
   if (yt || tt) box.replaceChildren();
 });
+const IG_W = 400, IG_TOP = 54, IG_H = 711;
+function fitCrop() {
+  const wrap = box.querySelector('.crop'); if (!wrap) return;
+  const k = Math.min(innerWidth / IG_W, innerHeight / IG_H), f = wrap.firstChild;
+  wrap.style.width = IG_W * k + 'px'; wrap.style.height = IG_H * k + 'px';
+  f.style.width = IG_W + 'px'; f.style.height = IG_TOP + IG_H + 200 + 'px';
+  f.style.transform = 'scale(' + k + ') translateY(' + -IG_TOP + 'px)';
+}
+function cropInstagram(f) {
+  const wrap = document.createElement('div'); wrap.className = 'crop'; f.scrolling = 'no';
+  wrap.append(f); box.append(wrap); fitCrop();
+}
+addEventListener('resize', fitCrop);
 if (BID) firebase.database().ref('boards/' + BID).on('value', snap => {
   const d = snap.val() || {}, c = d.clipOn && d.clip, at = c ? c.at : 0, first = clipAt === undefined;
   if (at === clipAt) return; clipAt = at;
@@ -53,7 +70,7 @@ if (BID) firebase.database().ref('boards/' + BID).on('value', snap => {
   f.src = c.site === 'Instagram' ? 'https://www.instagram.com/reel/' + c.id + '/embed/' : (c.site === 'TikTok' ? 'https://www.tiktok.com/player/v1/' : 'https://www.youtube.com/embed/') + c.id + '?autoplay=1' + (c.site === 'TikTok' ? '&loop=0' : '&enablejsapi=1&origin=' + encodeURIComponent(location.origin));
   // YouTube only reports its state after the page says it is listening
   if (c.site === 'YouTube') f.onload = () => f.contentWindow.postMessage(JSON.stringify({ event:'listening', id:'clip', channel:'widget' }), 'https://www.youtube.com');
-  box.append(f);
+  if (c.site === 'Instagram') cropInstagram(f); else box.append(f);
 });
 </script>
 </body>
