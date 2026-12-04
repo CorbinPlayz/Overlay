@@ -33,6 +33,15 @@ let ready = false, clipAt;
 const bc = new BroadcastChannel('clipplayer_' + BID);
 bc.onmessage = e => { if (e.data === 'ping') bc.postMessage(ready ? 'ready' : 'waiting'); };
 start.onclick = () => { ready = true; start.remove(); bc.postMessage('ready'); };
+// Remove the video as soon as it finishes. Both players report "ended" as state 0.
+addEventListener('message', e => {
+  const f = box.querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
+  let m = e.data; if (typeof m === 'string') { try { m = JSON.parse(m); } catch (er) { return; } }
+  if (!m) return;
+  const yt = e.origin === 'https://www.youtube.com' && ((m.event === 'onStateChange' && m.info === 0) || (m.info && m.info.playerState === 0));
+  const tt = e.origin === 'https://www.tiktok.com' && m.type === 'onStateChange' && m.value === 0;
+  if (yt || tt) box.replaceChildren();
+});
 if (BID) firebase.database().ref('boards/' + BID).on('value', snap => {
   const d = snap.val() || {}, c = d.clipOn && d.clip, at = c ? c.at : 0, first = clipAt === undefined;
   if (at === clipAt) return; clipAt = at;
@@ -41,7 +50,9 @@ if (BID) firebase.database().ref('boards/' + BID).on('value', snap => {
   const f = document.createElement('iframe');
   if (c.site === 'TikTok' || c.tall) f.className = 'tall';
   f.allow = 'autoplay; encrypted-media';
-  f.src = (c.site === 'TikTok' ? 'https://www.tiktok.com/player/v1/' : 'https://www.youtube.com/embed/') + c.id + '?autoplay=1';
+  f.src = (c.site === 'TikTok' ? 'https://www.tiktok.com/player/v1/' : 'https://www.youtube.com/embed/') + c.id + '?autoplay=1' + (c.site === 'TikTok' ? '&loop=0' : '&enablejsapi=1&origin=' + encodeURIComponent(location.origin));
+  // YouTube only reports its state after the page says it is listening
+  if (c.site === 'YouTube') f.onload = () => f.contentWindow.postMessage(JSON.stringify({ event:'listening', id:'clip', channel:'widget' }), 'https://www.youtube.com');
   box.append(f);
 });
 </script>
