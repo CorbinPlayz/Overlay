@@ -179,6 +179,28 @@ input[type=text],input[type=number],input[type=password],select,textarea{border-
 .big-btn{background:rgba(255,77,94,.1)}.big-btn.pink{background:linear-gradient(180deg,#ff4d9c,#d81f6e)}
 .hint{margin-top:10px}
 
+/* ---- alive: motion and depth ---- */
+body::before,body::after{content:"";position:fixed;z-index:-1;width:70vmax;height:70vmax;border-radius:50%;pointer-events:none;filter:blur(90px);opacity:.22}
+body::before{background:var(--cyan);top:-35vmax;left:-25vmax;animation:drift 18s ease-in-out infinite alternate}
+body::after{background:var(--pink);bottom:-40vmax;right:-25vmax;animation:drift 23s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(18vw,14vh) scale(1.2)}}
+#bg{opacity:.6}
+.panel{position:relative;transition:transform .25s,border-color .25s,box-shadow .25s}
+.panel:not(.x){background-image:radial-gradient(420px circle at var(--mx,-500px) var(--my,-500px),rgba(25,227,255,.13),transparent 60%),linear-gradient(180deg,rgba(22,34,66,.86),rgba(11,18,38,.86))}
+@media(hover:hover){.panel:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.4)}}
+.pane.show>*{animation:lift .55s cubic-bezier(.2,.9,.25,1.15) backwards;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes lift{from{opacity:0;transform:translateY(22px) scale(.97)}}
+button{position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s,background .2s,border-color .2s}
+button:active{transform:scale(.95)}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.3;pointer-events:none;transform:scale(0);animation:ripple .6s ease-out forwards}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.navbtn.on svg{animation:hop .5s ease-out}
+@keyframes hop{40%{transform:translateY(-4px) scale(1.18)}}
+.score .big.bump{animation:bump .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bump{40%{transform:scale(1.28)}}
+.badge.done{animation:breathe 2s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 14px currentColor}}
+
 /* ---- boot / access scenes ---- */
 body.red{--cyan:#ff3b4d;--pink:#ff1f3d;--green:#ff3b4d;--amber:#ff6a3d;--line:rgba(255,70,90,.38);background:radial-gradient(1200px 700px at 12% -10%,rgba(255,40,60,.17),transparent 60%),radial-gradient(1000px 700px at 100% 110%,rgba(255,20,40,.15),transparent 60%),#0a0306}
 body.red::before{background-image:linear-gradient(rgba(255,60,80,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,60,80,.08) 1px,transparent 1px)}
@@ -1422,6 +1444,28 @@ clipDraw();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && clipCh) clipOpen(clipCh); });
 
 showGate('load');
+</script>
+<script>
+/* alive: cursor spotlight, button ripple and score bump. Visual only. */
+(function () {
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (calm) return;
+  document.addEventListener('pointermove', e => {
+    const p = e.target.closest && e.target.closest('.panel'); if (!p) return;
+    const r = p.getBoundingClientRect(); p.style.setProperty('--mx', e.clientX - r.left + 'px'); p.style.setProperty('--my', e.clientY - r.top + 'px');
+  }, { passive:true });
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('button'); if (!b || b.disabled) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
+    s.className = 'ripple'; s.style.width = s.style.height = d + 'px'; s.style.left = e.clientX - r.left - d / 2 + 'px'; s.style.top = e.clientY - r.top - d / 2 + 'px';
+    b.appendChild(s); setTimeout(() => s.remove(), 650);
+  });
+  document.querySelectorAll('.score .big').forEach(el => {
+    let last = el.textContent;
+    new MutationObserver(() => { if (el.textContent === last) return; last = el.textContent; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); })
+      .observe(el, { childList:true, characterData:true, subtree:true });
+  });
+})();
 </script>
 </body>
 </html>
