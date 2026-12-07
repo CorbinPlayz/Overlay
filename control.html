@@ -787,7 +787,7 @@ function gToggle() { save({ gOn:!state.gOn }); }
 let mvLive = null, mvDrag = false;
 function gSize() {   // the goal's size in overlay pixels (an estimate for Classic, whose width follows its text)
   const sc = Math.min(2, Math.max(.1, state.gScale || 1));
-  if (state.gStyle === 'classic') { const n = (state.gLabel || 'FOLLOWER GOAL').length + 2 + String(state.gCur || 0).length + String(state.gGoal || 100).length + 1; return { w:(n * 25 + 36) * sc, h:56 * sc }; }
+  if (state.gStyle === 'classic') { const n = (state.gLabel || 'FOLLOWER GOAL').length + 2 + String(state.gCur || 0).length + String(state.gGoal || 100).length + 1; return { w:(n * 22 + 24) * sc, h:56 * sc }; }
   return { w:708 * sc, h:(state.gNoBar ? 112 : 152) * sc };
 }
 function gCenter() {   // centre of the goal as a fraction of the screen
@@ -805,7 +805,7 @@ function gMoveDraw() {
   $('mvInfo').textContent = free || mvLive ? 'Custom position' : 'Preset: ' + ({ br:'bottom right', bl:'bottom left', c:'center' }[state.gPos || 'br']);
 }
 function gMoveTo(cx, cy) {
-  const z = gSize(), x = cx === 'l' ? (80 + z.w / 2) / 1920 : cx === 'r' ? (1920 - 80 - z.w / 2) / 1920 : .5, y = cy === 't' ? (60 + z.h / 2) / 1080 : cy === 'b' ? (1080 - 90 - z.h / 2) / 1080 : .5;
+  const z = gSize(), m = state.gStyle === 'classic' ? 0 : 80, x = cx === 'l' ? (m + z.w / 2) / 1920 : cx === 'r' ? (1920 - m - z.w / 2) / 1920 : .5, y = cy === 't' ? ((m ? 60 : 0) + z.h / 2) / 1080 : cy === 'b' ? (1080 - (m ? 90 : 0) - z.h / 2) / 1080 : .5;
   save({ gMx:+x.toFixed(4), gMy:+y.toFixed(4) });
 }
 function gMoveReset() { mvLive = null; save({ gPos:'br', gMx:null, gMy:null }); }
