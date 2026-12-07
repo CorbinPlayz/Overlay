@@ -365,7 +365,6 @@ function goal() {
 let away = false, setMute = () => {};
 function setAway(v) { away = !!v; document.body.classList.toggle('away', away); setMute(); }
 addEventListener('obsSourceActiveChanged', e => setAway(!e.detail.active));
-if (window.obsstudio && obsstudio.getStatus) obsstudio.getStatus(st => setAway(!st.isActive));   /* unknown outside OBS, so it stays on */
 const SFX = (() => {
   let c, out;
   setMute = () => { if (out) out.gain.value = away ? 0 : 1; };
