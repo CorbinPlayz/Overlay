@@ -41,6 +41,12 @@
   #goal.on { transform:translate(var(--gx,0),var(--gy,0)) scale(var(--gs,1)); }
   #goal.pbl { right:auto; left:80px; transform-origin:left bottom; }
   #goal.pc { right:auto; bottom:auto; left:50%; top:50%; --gx:-50%; --gy:-50%; transform-origin:center; }
+  /* free position for scoreboard, timer, lower third (set with Move in the control panel) */
+  #score.fp, #timer.fp, #lower.fp { left:var(--mx); top:var(--my); right:auto; bottom:auto; }
+  #score.fp, #timer.fp { transform:translate(-50%,-50%) translateY(-30px); }
+  #score.fp.on, #timer.fp.on { transform:translate(-50%,-50%); }
+  #lower.fp { transform:translate(-50%,-50%) translateX(-60px); }
+  #lower.fp.on { transform:translate(-50%,-50%); }
   #goal.pf { right:auto; bottom:auto; left:var(--mx,50%); top:var(--my,50%); --gx:-50%; --gy:-50%; transform-origin:center; }
   /* Classic look: plain bold text */
   #goal.classic { width:max-content; white-space:nowrap; }
@@ -625,10 +631,10 @@ function raid(who, cnt) {
 /* ---- word guessing game overlay (the word itself is never sent here, only blanks, hint and scores) ---- */
 const GP = { tc:['top:40px;left:50%', 'translateX(-50%)', 'top center'], tl:['top:40px;left:40px', '', 'top left'], tr:['top:40px;right:40px', '', 'top right'], bc:['bottom:40px;left:50%', 'translateX(-50%)', 'bottom center'], bl:['bottom:40px;left:40px', '', 'bottom left'], br:['bottom:40px;right:40px', '', 'bottom right'], c:['top:50%;left:50%', 'translate(-50%,-50%)', 'center'], cl:['top:50%;left:40px', 'translateY(-50%)', 'left center'], cr:['top:50%;right:40px', 'translateY(-50%)', 'right center'] };
 let gmPrev = null;
-function gmPlace(el, pos, sc) { const p = GP[pos]; el.style.cssText = p[0] + ';transform:' + p[1] + ' scale(' + Math.min(2, Math.max(.4, +sc || 1)) + ');transform-origin:' + p[2]; }
+function gmPlace(el, pos, sc, fx, fy) { const p = GP[pos]; if (typeof fx === 'number' && typeof fy === 'number') { el.style.cssText = 'left:' + Math.min(1, Math.max(0, fx)) * 100 + '%;top:' + Math.min(1, Math.max(0, fy)) * 100 + '%;transform:translate(-50%,-50%) scale(' + Math.min(2, Math.max(.4, +sc || 1)) + ');transform-origin:center'; return; } el.style.cssText = p[0] + ';transform:' + p[1] + ' scale(' + Math.min(2, Math.max(.4, +sc || 1)) + ');transform-origin:' + p[2]; }
 function gmRender() {
   const g = d.game || {}, st = g.state, on = !!g.on, boxOn = on && (st === 'play' || st === 'won' || st === 'timeup'), box = $('gmBox'), lb = $('glBox');
-  gmPlace(box, GP[d.gmPos] ? d.gmPos : 'bc', d.gmScale); gmPlace(lb, GP[d.glPos] ? d.glPos : 'cr', d.glScale);
+  gmPlace(box, GP[d.gmPos] ? d.gmPos : 'bc', d.gmScale, d.gmMx, d.gmMy); gmPlace(lb, GP[d.glPos] ? d.glPos : 'cr', d.glScale, d.glMx, d.glMy);
   box.classList.toggle('on', boxOn); lb.classList.toggle('on', on && d.glOff !== true);
   const rows = Object.values(d.gameLb || {}).filter(x => x && x.n && x.s > 0).sort((a, b) => b.s - a.s).slice(0, Math.min(10, Math.max(3, +d.gmTop || 5)));
   const L = $('glList'); L.innerHTML = '';
@@ -707,6 +713,10 @@ firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
   $('soon').classList.toggle('on', p === 'soon');
   const lo = !!d.lowOn && !!d.lowN; if (lo && lowPrev === false) snd('lowerIn'); lowPrev = lo;
   $('lower').classList.toggle('on', lo);
+  [['score', 's'], ['timer', 't'], ['lower', 'l']].forEach(([id, k]) => {
+    const e = $(id), x = d[k + 'Mx'], y = d[k + 'My'], f = typeof x === 'number' && typeof y === 'number';
+    e.classList.toggle('fp', f); if (f) { e.style.setProperty('--mx', Math.min(1, Math.max(0, x)) * 100 + '%'); e.style.setProperty('--my', Math.min(1, Math.max(0, y)) * 100 + '%'); }
+  });
   goal(); trigCheck(); raidCheck();
   try { chatSync(); } catch (e) { console.error(e); }
   try { gmRender(); } catch (e) { console.error(e); }

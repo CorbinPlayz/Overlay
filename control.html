@@ -350,12 +350,14 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
         </div>
         <div class="panel"><h2>Middle text and tools</h2>
           <div class="inl"><input type="text" id="label" placeholder="Middle text (e.g. ROUND 1)" maxlength="24" data-enter="#setL"><button id="setL" onclick="setLabel()">Set text</button></div>
-          <div style="margin-top:10px"><button onclick="swap()">Swap sides</button><button class="danger" onclick="resetScores()">Reset scores</button></div></div>
+          <div style="margin-top:10px"><button onclick="swap()">Swap sides</button><button class="danger" onclick="resetScores()">Reset scores</button></div>
+          <div data-move="score"></div></div>
         <div class="panel"><h2>Timer <small data-tnow>0:00</small></h2>
           <div class="inl"><label class="fld"><span>Minutes</span><input type="number" id="tm" min="0" value="5"></label><label class="fld"><span>Seconds</span><input type="number" id="ts" min="0" max="59" value="0"></label>
             <label class="fld"><span>Mode</span><select id="tmode"><option value="down">Countdown</option><option value="up">Stopwatch</option></select></label></div>
           <div style="margin-top:12px"><button onclick="setTimer()">Set</button><button class="pri" onclick="startT()">Start</button><button onclick="pauseT()">Pause</button><button onclick="resetT()">Reset</button><button class="danger" onclick="clearT()">Clear</button></div>
-          <button class="tb" data-snd="toggle" onclick="save({timerOnBoard:!state.timerOnBoard})">Show timer in the scoreboard middle</button></div>
+          <button class="tb" data-snd="toggle" onclick="save({timerOnBoard:!state.timerOnBoard})">Show timer in the scoreboard middle</button>
+          <div data-move="timer"></div></div>
       </section>
 
       <section class="pane needs" data-pane="screens">
@@ -367,7 +369,8 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <button class="sm" onclick="quick('STARTING SOON')">Starting soon</button><button class="sm" onclick="quick('BE RIGHT BACK')">BRB</button><button class="sm" onclick="quick('THANKS FOR WATCHING')">Thanks</button></div>
         <div class="panel"><h2>Lower third</h2>
           <div class="grid2" style="gap:10px"><div class="fld"><span>Name</span><input type="text" id="lowN" maxlength="40" data-enter="#setLow"></div><div class="fld"><span>Title or role</span><input type="text" id="lowR" maxlength="60" data-enter="#setLow"></div></div>
-          <button class="pri" id="setLow" onclick="setLower()">Update and show</button><button class="low" data-snd="toggle" onclick="toggleLower()">Show / hide</button></div>
+          <button class="pri" id="setLow" onclick="setLower()">Update and show</button><button class="low" data-snd="toggle" onclick="toggleLower()">Show / hide</button>
+          <div data-move="lower"></div></div>
       </section>
 
       <section class="pane needs" data-pane="goal">
@@ -386,13 +389,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <div class="fld"><span>Size</span><div><button data-gscale=".7" onclick="save({gScale:.7})">Small</button><button data-gscale="1" onclick="save({gScale:1})">Normal</button><button data-gscale="1.4" onclick="save({gScale:1.4})">Large</button><button data-gscale="1.8" onclick="save({gScale:1.8})">Huge</button></div></div>
           <div class="fld"><span>Position</span><div><button data-gpos="br" onclick="save({gPos:'br',gMx:null,gMy:null})">Bottom right</button><button data-gpos="bl" onclick="save({gPos:'bl',gMx:null,gMy:null})">Bottom left</button><button data-gpos="c" onclick="save({gPos:'c',gMx:null,gMy:null})">Center</button></div></div>
           <p class="hint">Bottom left shares a spot with the lower third, so don't show both at once.</p>
-          <details class="adv" id="gMove"><summary>Move</summary><div class="advin">
-            <div class="mv" id="mvArea"><i class="mvc v"></i><i class="mvc h"></i><div class="mvbox" id="mvBox">Goal</div></div>
-            <p class="hint" id="mvInfo" style="margin:0 0 10px"></p>
-            <div class="mvgrid"><button onclick="gMoveTo('l','t')">Top left</button><button onclick="gMoveTo('c','t')">Top center</button><button onclick="gMoveTo('r','t')">Top right</button><button onclick="gMoveTo('l','m')">Middle left</button><button onclick="gMoveTo('c','m')">Center</button><button onclick="gMoveTo('r','m')">Middle right</button><button onclick="gMoveTo('l','b')">Bottom left</button><button onclick="gMoveTo('c','b')">Bottom center</button><button onclick="gMoveTo('r','b')">Bottom right</button></div>
-            <button class="danger" onclick="gMoveReset()">Reset position</button>
-            <p class="hint">The big box is the whole overlay screen, shrunk. Drag the small box to place the goal. It snaps to the middle lines; hold Shift to turn that off.</p>
-          </div></details>
+          <div data-move="goal"></div>
           <div><button class="pri" onclick="save({gTrigN:Math.min(10,Math.max(1,+$('gTestN').value||1)),gTrig:firebase.database.ServerValue.TIMESTAMP})">Test follower animation</button><span class="hint"> for </span><input type="number" id="gTestN" min="1" max="10" value="1" style="width:70px;display:inline-block"><span class="hint"> new followers</span></div>
           <details class="adv"><summary>Advanced</summary><div class="advin"><div class="inl"><label class="fld"><span>Exact size <b id="gScaleV">100%</b></span><input type="range" id="gScale" min="10" max="200" step="5" value="100"></label><label class="fld"><span>Stay on screen (sec)</span><input type="number" id="gHold" min="7" max="120" value="12"></label></div></div></details></div>
         <div class="panel"><h2>Goal reached celebration</h2>
@@ -436,10 +433,11 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <div class="fld" style="margin-top:12px"><span>Word categories (tap to turn on or off)</span><div id="gmCats"></div></div>
           <details class="adv"><summary>Add your own words</summary><div class="advin"><div class="fld"><span>One per line, like  tiger:striped jungle cat  (3 to 8 letters)</span><textarea id="gmCustom" maxlength="3000"></textarea></div><button class="pri" onclick="gmSaveWords()">Save my words</button><p class="hint">Custom words are saved on this computer.</p></div></details></div>
         <div class="panel"><h2>Where it shows</h2>
-          <div class="fld"><span>Word box</span><div><button data-gmpos="tc" onclick="save({gmPos:'tc'})">Top center</button><button data-gmpos="tl" onclick="save({gmPos:'tl'})">Top left</button><button data-gmpos="tr" onclick="save({gmPos:'tr'})">Top right</button><button data-gmpos="c" onclick="save({gmPos:'c'})">Center</button><button data-gmpos="bc" onclick="save({gmPos:'bc'})">Bottom center</button><button data-gmpos="bl" onclick="save({gmPos:'bl'})">Bottom left</button><button data-gmpos="br" onclick="save({gmPos:'br'})">Bottom right</button></div></div>
+          <div class="fld"><span>Word box</span><div><button data-gmpos="tc" onclick="save({gmPos:'tc',gmMx:null,gmMy:null})">Top center</button><button data-gmpos="tl" onclick="save({gmPos:'tl',gmMx:null,gmMy:null})">Top left</button><button data-gmpos="tr" onclick="save({gmPos:'tr',gmMx:null,gmMy:null})">Top right</button><button data-gmpos="c" onclick="save({gmPos:'c',gmMx:null,gmMy:null})">Center</button><button data-gmpos="bc" onclick="save({gmPos:'bc',gmMx:null,gmMy:null})">Bottom center</button><button data-gmpos="bl" onclick="save({gmPos:'bl',gmMx:null,gmMy:null})">Bottom left</button><button data-gmpos="br" onclick="save({gmPos:'br',gmMx:null,gmMy:null})">Bottom right</button></div></div>
           <div class="fld"><span>Word box size</span><div><button data-gmscale=".7" onclick="save({gmScale:.7})">Small</button><button data-gmscale="1" onclick="save({gmScale:1})">Normal</button><button data-gmscale="1.3" onclick="save({gmScale:1.3})">Large</button></div></div>
-          <div class="fld"><span>Leaderboard</span><div><button class="glon" data-snd="toggle" onclick="save({glOff:!state.glOff})">Show leaderboard</button><button data-glpos="cr" onclick="save({glPos:'cr'})">Right middle</button><button data-glpos="cl" onclick="save({glPos:'cl'})">Left middle</button><button data-glpos="tr" onclick="save({glPos:'tr'})">Top right</button><button data-glpos="tl" onclick="save({glPos:'tl'})">Top left</button><button data-glpos="br" onclick="save({glPos:'br'})">Bottom right</button><button data-glpos="bl" onclick="save({glPos:'bl'})">Bottom left</button></div></div>
+          <div class="fld"><span>Leaderboard</span><div><button class="glon" data-snd="toggle" onclick="save({glOff:!state.glOff})">Show leaderboard</button><button data-glpos="cr" onclick="save({glPos:'cr',glMx:null,glMy:null})">Right middle</button><button data-glpos="cl" onclick="save({glPos:'cl',glMx:null,glMy:null})">Left middle</button><button data-glpos="tr" onclick="save({glPos:'tr',glMx:null,glMy:null})">Top right</button><button data-glpos="tl" onclick="save({glPos:'tl',glMx:null,glMy:null})">Top left</button><button data-glpos="br" onclick="save({glPos:'br',glMx:null,glMy:null})">Bottom right</button><button data-glpos="bl" onclick="save({glPos:'bl',glMx:null,glMy:null})">Bottom left</button></div></div>
           <div class="fld"><span>Leaderboard size</span><div><button data-glscale=".7" onclick="save({glScale:.7})">Small</button><button data-glscale="1" onclick="save({glScale:1})">Normal</button><button data-glscale="1.3" onclick="save({glScale:1.3})">Large</button></div></div>
+          <div data-move="gm"></div><div data-move="gl"></div>
           <p class="hint">The word box and leaderboard use the colors from the Style tab. Move them so they don't cover the scoreboard or goal.</p></div>
         <div class="panel"><h2>Leaderboard</h2><div id="gmLb"></div><button class="danger" onclick="gmResetLb()">Reset leaderboard</button></div>
       </section>
@@ -749,7 +747,7 @@ function render() {
   const gFree = typeof s.gMx === 'number' && typeof s.gMy === 'number';
   $$('[data-gpos]').forEach(b => b.classList.toggle('on', !gFree && b.dataset.gpos === (s.gPos || 'br')));
   $$('[data-gstyle]').forEach(b => b.classList.toggle('on', b.dataset.gstyle === (s.gStyle || '')));
-  if (window.gMoveDraw) gMoveDraw();
+  if (window.mvDrawAll) mvDrawAll();
   $$('[data-gmode]').forEach(b => b.classList.toggle('on', b.dataset.gmode === (s.gMode === 'always' ? 'always' : 'pop')));
   sndSync(); if (window.gmUI) gmUI(); if (window.clipSync) clipSync();
 }
@@ -779,48 +777,77 @@ function toggleLower() { save({ lowOn:!state.lowOn }); }
 function gSet() { const c = $('gCur').value, g = $('gGoal').value; save({ gCur:c === '' ? (state.gCur || 0) : Math.max(0, +c), gGoal:g === '' ? (state.gGoal || 100) : Math.max(1, +g), gLabel:$('gLabel').value.trim().toUpperCase() || 'FOLLOWER GOAL' }); toast('Goal updated', 'ok'); }
 function gAdd(n) { save({ gCur:Math.max(0, (state.gCur || 0) + n) }); $('gCur').value = state.gCur; }
 function gToggle() { save({ gOn:!state.gOn }); }
-/* ---- move the goal on a small copy of the overlay screen (1920x1080) ---- */
-let mvLive = null, mvDrag = false;
+/* ---- Move: place any overlay piece on a small copy of the screen (1920x1080) ---- */
+const GPOS = { tc:['c','t'], tl:['l','t'], tr:['r','t'], bc:['c','b'], bl:['l','b'], br:['r','b'], c:['c','m'], cl:['l','m'], cr:['r','m'] };
+const clampSc = (v, lo, hi) => Math.min(hi, Math.max(lo, +v || 1));
+function gpCenter(pos, z) {
+  const p = GPOS[pos] || GPOS.bc, m = 40;
+  return { x:(p[0] === 'l' ? m + z.w / 2 : p[0] === 'r' ? 1920 - m - z.w / 2 : 960) / 1920, y:(p[1] === 't' ? m + z.h / 2 : p[1] === 'b' ? 1080 - m - z.h / 2 : 540) / 1080 };
+}
 function gSize() {   // the goal's size in overlay pixels (an estimate for Classic, whose width follows its text)
-  const sc = Math.min(2, Math.max(.1, state.gScale || 1));
+  const sc = clampSc(state.gScale, .1, 2);
   if (state.gStyle === 'classic') { const n = (state.gLabel || 'FOLLOWER GOAL').length + 2 + String(state.gCur || 0).length + String(state.gGoal || 100).length + 1; return { w:(n * 22 + 24) * sc, h:56 * sc }; }
   return { w:708 * sc, h:(state.gNoBar ? 112 : 152) * sc };
 }
-function gCenter() {   // centre of the goal as a fraction of the screen
-  if (mvLive) return mvLive;
-  if (typeof state.gMx === 'number' && typeof state.gMy === 'number') return { x:state.gMx, y:state.gMy };
-  const z = gSize(), p = state.gPos || 'br', y = (1080 - 90 - z.h / 2) / 1080;
-  return p === 'c' ? { x:.5, y:.5 } : p === 'bl' ? { x:(80 + z.w / 2) / 1920, y } : { x:(1920 - 80 - z.w / 2) / 1920, y };
+const MVK = {
+  goal:{ name:'follower goal', kx:'gMx', ky:'gMy', m:() => state.gStyle === 'classic' ? [0, 0, 0] : [80, 60, 90], size:gSize,
+    home() { const z = gSize(), p = state.gPos || 'br', y = (1080 - 90 - z.h / 2) / 1080; return p === 'c' ? { x:.5, y:.5 } : p === 'bl' ? { x:(80 + z.w / 2) / 1920, y } : { x:(1920 - 80 - z.w / 2) / 1920, y }; },
+    label() { return 'Preset: ' + ({ br:'bottom right', bl:'bottom left', c:'center' }[state.gPos || 'br']); }, reset:{ gPos:'br' } },
+  score:{ name:'scoreboard', kx:'sMx', ky:'sMy', m:() => [40, 48, 40],
+    size() { const t = n => Math.max(420, 146 + String(n || '').length * 26); return { w:t(state.nameA || 'TEAM A') + t(state.nameB || 'TEAM B') + Math.max(170, 44 + String(state.label || 'VS').length * 20), h:120 }; },
+    home() { return { x:.5, y:(48 + 60) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
+  timer:{ name:'timer', kx:'tMx', ky:'tMy', m:() => [40, 48, 40], size() { return { w:440, h:167 }; },
+    home() { return { x:.5, y:(48 + 83) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
+  lower:{ name:'lower third', kx:'lMx', ky:'lMy', m:() => [80, 40, 90],
+    size() { const n = String(state.lowN || 'NAME').length, r = String(state.lowR || '').length; return { w:84 + Math.max(n * 33, r * 17, 160), h:r ? 134 : 92 }; },
+    home() { const z = this.size(); return { x:(80 + z.w / 2) / 1920, y:(1080 - 90 - z.h / 2) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
+  gm:{ name:'word box', kx:'gmMx', ky:'gmMy', m:() => [40, 40, 40], size() { const s = clampSc(state.gmScale, .4, 2); return { w:940 * s, h:300 * s }; },
+    home() { return gpCenter(state.gmPos || 'bc', this.size()); }, label() { return 'Preset: ' + (state.gmPos || 'bc'); }, reset:{} },
+  gl:{ name:'leaderboard', kx:'glMx', ky:'glMy', m:() => [40, 40, 40], size() { const s = clampSc(state.glScale, .4, 2); return { w:400 * s, h:(86 + 41 * Math.min(10, Math.max(3, +state.gmTop || 5))) * s }; },
+    home() { return gpCenter(state.glPos || 'cr', this.size()); }, label() { return 'Preset: ' + (state.glPos || 'cr'); }, reset:{} }
+};
+const mvLive = {}, mvBusy = {};
+const mvFree = k => typeof state[MVK[k].kx] === 'number' && typeof state[MVK[k].ky] === 'number';
+const mvCenter = k => mvLive[k] || (mvFree(k) ? { x:state[MVK[k].kx], y:state[MVK[k].ky] } : MVK[k].home());
+function mvDraw(k) {
+  const h = document.querySelector('[data-move="' + k + '"]'), a = h && h.querySelector('.mv'); if (!a || !a.clientWidth) return;
+  const b = a.querySelector('.mvbox'), K = a.clientWidth / 1920, z = MVK[k].size(), c = mvCenter(k);
+  b.style.width = z.w * K + 'px'; b.style.height = z.h * K + 'px'; b.style.left = c.x * a.clientWidth - z.w * K / 2 + 'px'; b.style.top = c.y * a.clientHeight - z.h * K / 2 + 'px';
+  b.textContent = MVK[k].name; h.querySelector('.mvinfo').textContent = mvFree(k) || mvLive[k] ? 'Custom position' : MVK[k].label();
 }
-function gMoveDraw() {
-  const a = $('mvArea'), b = $('mvBox'); if (!a || !a.clientWidth) return;
-  const k = a.clientWidth / 1920, z = gSize(), c = gCenter(), free = typeof state.gMx === 'number' && typeof state.gMy === 'number';
-  b.style.width = z.w * k + 'px'; b.style.height = z.h * k + 'px';
-  b.style.left = c.x * a.clientWidth - z.w * k / 2 + 'px'; b.style.top = c.y * a.clientHeight - z.h * k / 2 + 'px';
-  b.textContent = state.gStyle === 'classic' ? 'Classic' : 'Goal';
-  $('mvInfo').textContent = free || mvLive ? 'Custom position' : 'Preset: ' + ({ br:'bottom right', bl:'bottom left', c:'center' }[state.gPos || 'br']);
+function mvDrawAll() { Object.keys(MVK).forEach(mvDraw); }
+function mvTo(k, cx, cy) {
+  const C = MVK[k], z = C.size(), m = C.m(), x = cx === 'l' ? (m[0] + z.w / 2) / 1920 : cx === 'r' ? (1920 - m[0] - z.w / 2) / 1920 : .5, y = cy === 't' ? (m[1] + z.h / 2) / 1080 : cy === 'b' ? (1080 - m[2] - z.h / 2) / 1080 : .5;
+  save({ [C.kx]:+x.toFixed(4), [C.ky]:+y.toFixed(4) });
 }
-function gMoveTo(cx, cy) {
-  const z = gSize(), m = state.gStyle === 'classic' ? 0 : 80, x = cx === 'l' ? (m + z.w / 2) / 1920 : cx === 'r' ? (1920 - m - z.w / 2) / 1920 : .5, y = cy === 't' ? ((m ? 60 : 0) + z.h / 2) / 1080 : cy === 'b' ? (1080 - (m ? 90 : 0) - z.h / 2) / 1080 : .5;
-  save({ gMx:+x.toFixed(4), gMy:+y.toFixed(4) });
+function mvReset(k) { const C = MVK[k]; delete mvLive[k]; save(Object.assign({}, C.reset, { [C.kx]:null, [C.ky]:null })); }
+function mvBuild() {
+  const names = { l:'Top left', c:'Top center', r:'Top right' }, rows = [['t', 'Top'], ['m', 'Middle'], ['b', 'Bottom']], cols = [['l', 'left'], ['c', 'center'], ['r', 'right']];
+  document.querySelectorAll('[data-move]').forEach(h => {
+    const k = h.dataset.move, C = MVK[k];
+    h.innerHTML = '<details class="adv"><summary>Move the ' + C.name + '</summary><div class="advin"><div class="mv"><i class="mvc v"></i><i class="mvc h"></i><div class="mvbox"></div></div><p class="hint mvinfo" style="margin:0 0 10px"></p><div class="mvgrid">'
+      + rows.map(r => cols.map(q => '<button data-cx="' + q[0] + '" data-cy="' + r[0] + '">' + (r[0] === 'm' && q[0] === 'c' ? 'Center' : r[1] + ' ' + q[1]) + '</button>').join('')).join('')
+      + '</div><button class="danger mvreset">Reset position</button><p class="hint">The big box is the whole overlay screen, shrunk. Drag the small box to place the ' + C.name + '. It snaps to the middle lines; hold Shift to turn that off.</p></div></details>';
+    h.querySelectorAll('.mvgrid button').forEach(bt => bt.onclick = () => mvTo(k, bt.dataset.cx, bt.dataset.cy));
+    h.querySelector('.mvreset').onclick = () => mvReset(k);
+    const a = h.querySelector('.mv'), b = h.querySelector('.mvbox'); let sx, sy, c0, last = 0;
+    const put = (e, fin) => {
+      const z = C.size(), W = a.clientWidth, H = a.clientHeight, hx = z.w / 1920 / 2, hy = z.h / 1080 / 2;
+      let x = c0.x + (e.clientX - sx) / W, y = c0.y + (e.clientY - sy) / H;
+      x = Math.min(1 - hx, Math.max(hx, x)); y = Math.min(1 - hy, Math.max(hy, y));
+      if (!e.shiftKey) { if (Math.abs(x - .5) * W < 8) x = .5; if (Math.abs(y - .5) * H < 8) y = .5; }
+      mvLive[k] = { x:+x.toFixed(4), y:+y.toFixed(4) }; mvDraw(k);
+      if (fin || Date.now() - last > 120) { last = Date.now(); save({ [C.kx]:mvLive[k].x, [C.ky]:mvLive[k].y }); }
+    };
+    b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; c0 = mvCenter(k); mvBusy[k] = true; e.preventDefault(); });
+    b.addEventListener('pointermove', e => { if (mvBusy[k]) put(e, false); });
+    const end = e => { if (!mvBusy[k]) return; mvBusy[k] = false; put(e, true); setTimeout(() => { if (!mvBusy[k]) { delete mvLive[k]; mvDraw(k); } }, 1500); };
+    b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+    h.querySelector('details').addEventListener('toggle', () => mvDraw(k));
+  });
+  addEventListener('resize', mvDrawAll);
 }
-function gMoveReset() { mvLive = null; save({ gPos:'br', gMx:null, gMy:null }); }
-(function () {
-  const a = $('mvArea'), b = $('mvBox'); let sx, sy, c0, lastSave = 0;
-  const put = (e, final) => {
-    const z = gSize(), W = a.clientWidth, H = a.clientHeight, hx = z.w / 1920 / 2, hy = z.h / 1080 / 2;
-    let x = c0.x + (e.clientX - sx) / W, y = c0.y + (e.clientY - sy) / H;
-    x = Math.min(1 - hx, Math.max(hx, x)); y = Math.min(1 - hy, Math.max(hy, y));
-    if (!e.shiftKey) { if (Math.abs(x - .5) * W < 8) x = .5; if (Math.abs(y - .5) * H < 8) y = .5; }
-    mvLive = { x:+x.toFixed(4), y:+y.toFixed(4) }; gMoveDraw();
-    if (final || Date.now() - lastSave > 120) { lastSave = Date.now(); save({ gMx:mvLive.x, gMy:mvLive.y }); }
-  };
-  b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; c0 = gCenter(); mvDrag = true; e.preventDefault(); });
-  b.addEventListener('pointermove', e => { if (mvDrag) put(e, false); });
-  const end = e => { if (!mvDrag) return; mvDrag = false; put(e, true); setTimeout(() => { if (!mvDrag) { mvLive = null; gMoveDraw(); } }, 1500); };
-  b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
-  $('gMove').addEventListener('toggle', gMoveDraw); addEventListener('resize', gMoveDraw);
-})();
+mvBuild();
 function winSave() { save({ wHead:$('wHead').value.trim().toUpperCase() || 'GOAL REACHED', wSub:$('wSub').value.trim().toUpperCase(), wLen:Math.min(20, Math.max(6, +$('wLen').value || 10)), wInt:Math.min(10, Math.max(1, +$('wInt').value || 10)) }); toast('Saved', 'ok'); }
 function winTest() { winSave(); save({ gWinTrig:TS }); }
 function playRaid() { save({ rName:$('rName').value.trim().toUpperCase(), rHead:$('rHead').value.trim().toUpperCase() || 'INCOMING RAID', rMsg:$('rMsg').value.trim(), rCount:+$('rCount').value || 0, rDur:Math.min(30, Math.max(4, +$('rDur').value || 8)), rTrig:TS }); }
@@ -1393,7 +1420,7 @@ function gmUI() {
   if (GM.run) gmChat();
   const t = (sel, on) => $$(sel).forEach(b => b.classList.toggle('on', !!on)), s = state;
   t('.gmrun', GM.run); t('.gmon', s.game && s.game.on); t('.glon', !s.glOff); gmCats().length; $$('[data-cat]').forEach(b => b.classList.toggle('on', gmCats().includes(b.dataset.cat)));
-  $$('[data-gmpos]').forEach(b => b.classList.toggle('on', b.dataset.gmpos === (s.gmPos || 'bc'))); $$('[data-glpos]').forEach(b => b.classList.toggle('on', b.dataset.glpos === (s.glPos || 'cr')));
+  $$('[data-gmpos]').forEach(b => b.classList.toggle('on', !(typeof s.gmMx === 'number') && b.dataset.gmpos === (s.gmPos || 'bc'))); $$('[data-glpos]').forEach(b => b.classList.toggle('on', !(typeof s.glMx === 'number') && b.dataset.glpos === (s.glPos || 'cr')));
   $$('[data-gmscale]').forEach(b => b.classList.toggle('on', Math.abs((s.gmScale || 1) - +b.dataset.gmscale) < .01)); $$('[data-glscale]').forEach(b => b.classList.toggle('on', Math.abs((s.glScale || 1) - +b.dataset.glscale) < .01));
   const rows = Object.entries(s.gameLb || {}).filter(([, v]) => v && v.n).sort((a, b) => (b[1].s || 0) - (a[1].s || 0));
   $('gmLb').innerHTML = rows.length ? rows.map(([k, v], i) => '<div class="card"><div class="meta"><b>' + (i + 1) + '. ' + esc(v.n) + '</b></div><span class="badge done">' + (v.s || 0) + ' pts</span><div class="acts"><button class="sm" data-lb="minus" data-k="' + esc(k) + '">-1</button><button class="sm" data-lb="plus" data-k="' + esc(k) + '">+1</button><button class="sm danger" data-lb="del" data-k="' + esc(k) + '">Remove</button></div></div>').join('') : '<p class="hint">No winners yet.</p>';
