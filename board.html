@@ -49,10 +49,15 @@
   #goal.classic #gLabel::after { content:": "; }
   #goal.classic .gn { font:inherit; color:inherit; text-shadow:inherit; }
   #goal.classic .gw { display:none; }
-  #goal.classic .gn { display:inline-block; }
-  #goal.classic .gn.bump { animation:cbump .8s ease-out; }
-  #goal.classic #gPlus { display:block; right:8px; top:-6px; font-size:34px; text-shadow:0 2px 2px #000; }
-  @keyframes cbump { 0%{transform:scale(1.35);color:var(--gf)} 40%{color:var(--gf)} 100%{transform:none;color:#fff} }
+  #goal.classic .gn { display:inline-block; transform-origin:left center; }
+  #goal.classic .gn.bump { animation:croll .8s cubic-bezier(.2,.9,.2,1); }
+  #goal.classic #gPlus { display:block; right:12px; top:-34px; font-size:40px; line-height:1; color:var(--gf); text-shadow:0 2px 2px #000,0 0 14px var(--gf); }
+  #goal.classic #gPlus.go { animation:cplus 1.5s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes croll { 0%{transform:translateY(60%) scale(1.15);opacity:0;color:var(--gf);filter:blur(4px)}
+    40%{transform:translateY(-10%) scale(1.3);opacity:1;color:var(--gf);filter:none;text-shadow:0 2px 2px #000,0 0 22px var(--gf),0 0 48px var(--gf)}
+    100%{transform:none;color:#fff;text-shadow:0 2px 2px #000} }
+  @keyframes cplus { 0%{opacity:0;transform:translateY(26px) scale(.4)} 18%{opacity:1;transform:translateY(-4px) scale(1.3)} 32%{transform:translateY(0) scale(1)}
+    75%{opacity:1;transform:translateY(-30px) scale(1)} 100%{opacity:0;transform:translateY(-58px) scale(.9)} }
   #goal.classic .gd { font-size:30px; margin-top:0; }
   #goal .gh { display:flex; justify-content:space-between; align-items:baseline; font-size:30px; font-weight:700; letter-spacing:.08em; }
   #goal .gn { font-size:52px; font-weight:800; color:var(--gf); text-shadow:0 0 20px currentColor; font-variant-numeric:tabular-nums; }
