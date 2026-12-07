@@ -49,6 +49,10 @@
   #goal.classic #gLabel::after { content:": "; }
   #goal.classic .gn { font:inherit; color:inherit; text-shadow:inherit; }
   #goal.classic .gw { display:none; }
+  #goal.classic .gn { display:inline-block; }
+  #goal.classic .gn.bump { animation:cbump .8s ease-out; }
+  #goal.classic #gPlus { display:block; right:8px; top:-6px; font-size:34px; text-shadow:0 2px 2px #000; }
+  @keyframes cbump { 0%{transform:scale(1.35);color:var(--gf)} 40%{color:var(--gf)} 100%{transform:none;color:#fff} }
   #goal.classic .gd { font-size:30px; margin-top:0; }
   #goal .gh { display:flex; justify-content:space-between; align-items:baseline; font-size:30px; font-weight:700; letter-spacing:.08em; }
   #goal .gn { font-size:52px; font-weight:800; color:var(--gf); text-shadow:0 0 20px currentColor; font-variant-numeric:tabular-nums; }
