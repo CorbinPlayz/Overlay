@@ -791,7 +791,7 @@ function gSize() {   // the goal's size in overlay pixels (an estimate for Class
 }
 const MVK = {
   goal:{ name:'follower goal', kx:'gMx', ky:'gMy', m:() => state.gStyle === 'classic' ? [0, 0, 0] : [80, 60, 90], size:gSize,
-    home() { const z = gSize(), p = state.gPos || 'br', y = (1080 - 90 - z.h / 2) / 1080; return p === 'c' ? { x:.5, y:.5 } : p === 'bl' ? { x:(80 + z.w / 2) / 1920, y } : { x:(1920 - 80 - z.w / 2) / 1920, y }; },
+    home() { const z = MVK.goal.size(), p = state.gPos || 'br', y = (1080 - 90 - z.h / 2) / 1080; return p === 'c' ? { x:.5, y:.5 } : p === 'bl' ? { x:(80 + z.w / 2) / 1920, y } : { x:(1920 - 80 - z.w / 2) / 1920, y }; },
     label() { return 'Preset: ' + ({ br:'bottom right', bl:'bottom left', c:'center' }[state.gPos || 'br']); }, reset:{ gPos:'br' } },
   score:{ name:'scoreboard', kx:'sMx', ky:'sMy', m:() => [40, 48, 40],
     size() { const t = n => Math.max(420, 146 + String(n || '').length * 26); return { w:t(state.nameA || 'TEAM A') + t(state.nameB || 'TEAM B') + Math.max(170, 44 + String(state.label || 'VS').length * 20), h:120 }; },
@@ -806,6 +806,25 @@ const MVK = {
   gl:{ name:'leaderboard', kx:'glMx', ky:'glMy', m:() => [40, 40, 40], size() { const s = clampSc(state.glScale, .4, 2); return { w:400 * s, h:(86 + 41 * Math.min(10, Math.max(3, +state.gmTop || 5))) * s }; },
     home() { return gpCenter(state.glPos || 'cr', this.size()); }, label() { return 'Preset: ' + (state.glPos || 'cr'); }, reset:{} }
 };
+/* Sizes come from a hidden copy of the real overlay (so they match exactly); the estimates above are the fallback. */
+let mvFrame = null, mvFrameId = null;
+const MVID = { goal:'goal', score:'score', timer:'timer', lower:'lower' };
+function mvEnsureFrame() {
+  if (!BID || (mvFrame && mvFrameId === BID)) return;
+  if (mvFrame) mvFrame.remove();
+  mvFrameId = BID; mvFrame = document.createElement('iframe'); mvFrame.setAttribute('aria-hidden', 'true'); mvFrame.tabIndex = -1;
+  mvFrame.style.cssText = 'position:fixed;left:-4000px;top:0;width:1920px;height:1080px;border:0;visibility:hidden;pointer-events:none';
+  mvFrame.onload = () => setTimeout(mvDrawAll, 1500);
+  mvFrame.src = 'board.html?id=' + encodeURIComponent(BID) + '&measure=1'; document.body.appendChild(mvFrame);
+}
+function mvMeasured(k) {
+  try {
+    const el = MVID[k] && mvFrame && mvFrame.contentDocument.getElementById(MVID[k]); if (!el) return null;
+    const sc = k === 'goal' ? clampSc(state.gScale, .1, 2) : 1, w = el.offsetWidth * sc, h = el.offsetHeight * sc;
+    return w > 40 && h > 20 ? { w, h } : null;
+  } catch (e) { return null; }
+}
+Object.keys(MVK).forEach(k => { const est = MVK[k].size; MVK[k].size = () => mvMeasured(k) || est.call(MVK[k]); });
 const mvLive = {}, mvBusy = {};
 const mvFree = k => typeof state[MVK[k].kx] === 'number' && typeof state[MVK[k].ky] === 'number';
 const mvCenter = k => mvLive[k] || (mvFree(k) ? { x:state[MVK[k].kx], y:state[MVK[k].ky] } : MVK[k].home());
@@ -815,7 +834,7 @@ function mvDraw(k) {
   b.style.width = z.w * K + 'px'; b.style.height = z.h * K + 'px'; b.style.left = c.x * a.clientWidth - z.w * K / 2 + 'px'; b.style.top = c.y * a.clientHeight - z.h * K / 2 + 'px';
   b.textContent = MVK[k].name; h.querySelector('.mvinfo').textContent = mvFree(k) || mvLive[k] ? 'Custom position' : MVK[k].label();
 }
-function mvDrawAll() { Object.keys(MVK).forEach(mvDraw); }
+function mvDrawAll() { mvEnsureFrame(); Object.keys(MVK).forEach(mvDraw); }
 function mvTo(k, cx, cy) {
   const C = MVK[k], z = C.size(), m = C.m(), x = cx === 'l' ? (m[0] + z.w / 2) / 1920 : cx === 'r' ? (1920 - m[0] - z.w / 2) / 1920 : .5, y = cy === 't' ? (m[1] + z.h / 2) / 1080 : cy === 'b' ? (1080 - m[2] - z.h / 2) / 1080 : .5;
   save({ [C.kx]:+x.toFixed(4), [C.ky]:+y.toFixed(4) });

@@ -303,7 +303,7 @@ function tick() {
 setInterval(tick, 200);
 
 let spinT, gLast, rLast, rFirst = true, rT, rI, autoN = null, pollKey = '';
-function poll() {
+function poll() { if (MEASURE) return;
   if (!(d.gAuto && d.gChan)) return;
   fetch((d.gWorker || DEFAULT_WORKER).replace(/\/+$/, '') + '?login=' + encodeURIComponent(d.gChan)).then(r => r.json()).then(j => {
     if (typeof j.total === 'number' && j.total !== autoN) { if (autoN === null) gLast = undefined; autoN = j.total; goal(); }
@@ -548,7 +548,9 @@ const SFX = (() => {
   return { D, play, dv: id => id === 'timerTick' ? 0 : 1 };
 })();
 let pPrev, lowPrev, tEnded = null, tickS = -1, sndGate = 0;
-function snd(id, a) { const vol = d.sMute ? 0 : (d.sVol == null ? 60 : +d.sVol) / 100, v = d['s_' + id] == null ? SFX.dv(id) : +d['s_' + id]; SFX.play(id, v, a, vol); }
+/* ?measure=1 = a silent copy the control panel loads out of sight to read real sizes */
+const MEASURE = /[?&]measure=1/.test(location.search);
+function snd(id, a) { if (MEASURE) return; const vol = d.sMute ? 0 : (d.sVol == null ? 60 : +d.sVol) / 100, v = d['s_' + id] == null ? SFX.dv(id) : +d['s_' + id]; SFX.play(id, v, a, vol); }
 function scoreSnd(up) { const n = Date.now(); if (n - sndGate < 250) return; sndGate = n; snd(up ? 'scoreUp' : 'scoreDown'); }
 function timerSnd() {
   if (!d.tRun || d.tMode === 'up') { tEnded = null; tickS = -1; return; }
@@ -663,7 +665,7 @@ function chatState(t) {
   if (!e) { e = document.createElement('div'); e.id = 'chatDbg'; e.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;font:14px monospace;color:#0f0;background:rgba(0,0,0,.75);padding:4px 8px'; document.body.appendChild(e); }
   e.textContent = 'chat: ' + t;
 }
-function chatSync() {
+function chatSync() { if (MEASURE) return;
   const want = d.rAuto && d.gChan ? String(d.gChan).toLowerCase().replace(/[^a-z0-9_]/g, '') : '';
   if (want === chatCh && (chatWS || !want)) return;
   chatCh = want; clearTimeout(chatT);
