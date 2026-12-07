@@ -626,13 +626,13 @@ async function runScene(st, o) {
   ['bLog', 'bMenu', 'bActs'].forEach(k => $(k).innerHTML = ''); $('bDisc').style.display = 'none'; $('bTap').style.display = 'none'; $('bSkip').style.display = o.noSkip ? 'none' : '';
   const lamps = [...B.querySelectorAll('.lamp')];
   const lightP = (async () => {
-    if (style === 'alarm') { lamps.forEach(l => l.classList.add('on')); B.style.setProperty('--lit', 1); UIS.play('siren'); await sleep(950); if (live()) UIS.play('siren'); return; }
-    for (let r = 0; r < R; r++) { await sleep(r === 0 ? 250 : stag); if (!live()) return; lamps.filter(l => +l.dataset.r === r).forEach(l => l.classList.add('on')); B.style.setProperty('--lit', (r + 1) / R); UIS.play('thunk'); }
+    if (style === 'alarm') { lamps.forEach(l => l.classList.add('on')); B.style.setProperty('--lit', 1); await sleep(950); return; }
+    for (let r = 0; r < R; r++) { await sleep(r === 0 ? 250 : stag); if (!live()) return; lamps.filter(l => +l.dataset.r === r).forEach(l => l.classList.add('on')); B.style.setProperty('--lit', (r + 1) / R); }
   })();
   (async () => { await sleep(600); if (live() && !o.mute) speak(C.say[st]); })();
-  (async () => { await sleep(Math.min(stag * 2, 700)); if (live()) { T.classList.add('show'); if (st === 'granted') UIS.play('granted'); } })();
+  (async () => { await sleep(Math.min(stag * 2, 700)); if (live()) { T.classList.add('show'); } })();
   const lines = String(C.lines[st] || '').split('\n').map(s => s.trim()).filter(Boolean);
-  const logP = (async () => { await sleep(500); for (const t of lines) { if (!live()) return; const d = document.createElement('div'); d.textContent = t; $('bLog').appendChild(d); UIS.play('hover'); await sleep(+C.lineMs || 600); } })();
+  const logP = (async () => { await sleep(500); for (const t of lines) { if (!live()) return; const d = document.createElement('div'); d.textContent = t; $('bLog').appendChild(d); await sleep(+C.lineMs || 600); } })();
   await Promise.all([lightP, logP]); if (!live()) return false;
   lamps.forEach(l => l.classList.add('on')); B.style.setProperty('--lit', 1); T.classList.add('show'); $('bSkip').style.display = 'none';
   if (st === 'boot') return true;
@@ -649,7 +649,7 @@ function renderTap() {
   sceneId++; const B = $('boot'); B.style.display = 'flex'; B.className = ''; B.style.setProperty('--lit', 0); $('bCeil').innerHTML = ''; ['bLog', 'bMenu', 'bActs'].forEach(k => $(k).innerHTML = ''); $('bTitle').className = 'b-title'; $('bDisc').style.display = 'none';
   $('bTap').style.display = 'flex'; $('bSkip').style.display = 'none'; $('shell').style.display = 'none'; shellOpen = false; shown = null;
 }
-async function startIntro() { introRunning = true; UIS.play('power'); $('bTap').style.display = 'none'; await runScene('boot'); introRunning = false; introDone = true; shown = null; syncAccess(); }
+async function startIntro() { introRunning = true; $('bTap').style.display = 'none'; await runScene('boot'); introRunning = false; introDone = true; shown = null; syncAccess(); }
 function openShell() {
   const B = $('boot'); sceneId++; skipFlag = true; sleepers.slice().forEach(f => f()); if (TTS) { try { TTS.cancel(); } catch (e) {} }
   document.body.classList.remove('red'); B.classList.add('fade'); setTimeout(() => { if (B.classList.contains('fade')) { B.style.display = 'none'; B.classList.remove('fade'); } }, 520);
