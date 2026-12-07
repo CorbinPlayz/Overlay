@@ -222,6 +222,7 @@
   .play #rP i { animation:fly 2.2s ease-out var(--del) forwards; }
   @keyframes fly { 0%{transform:translate(0,0) rotate(0);opacity:1} 100%{transform:translate(var(--x),var(--y)) rotate(540deg) scale(.2);opacity:0} }
   @media (prefers-reduced-motion:reduce){ .score.pop,.gn.bump,#gPlus.go,.gbar i::after,#gTip.go,#gFill.surge,#goal .gn.spin,#gCard.warp{animation:none} #gFx{display:none} .pg{transition:none} }
+  body.away { visibility:hidden; }
 </style>
 </head>
 <body>
@@ -360,11 +361,17 @@ function goal() {
   else if (!pendT) render(cur, tot, 0);
   updOn();
 }
+/* Two OBS scenes can each hold a copy of this page. Only the copy that is on screen shows and makes sound. */
+let away = false, setMute = () => {};
+function setAway(v) { away = !!v; document.body.classList.toggle('away', away); setMute(); }
+addEventListener('obsSourceActiveChanged', e => setAway(!e.detail.active));
+if (window.obsstudio && obsstudio.getStatus) obsstudio.getStatus(st => setAway(!st.isActive));   /* unknown outside OBS, so it stays on */
 const SFX = (() => {
   let c, out;
+  setMute = () => { if (out) out.gain.value = away ? 0 : 1; };
   const N = n => 440 * Math.pow(2, (n - 69) / 12);
   const ctx = () => {
-    if (!c) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; c = new C(); out = c.createGain(); const k = c.createDynamicsCompressor(); out.connect(k); k.connect(c.destination); }
+    if (!c) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; c = new C(); out = c.createGain(); const k = c.createDynamicsCompressor(); out.connect(k); k.connect(c.destination); setMute(); }
     if (c.state === 'suspended') c.resume();
     return c;
   };
