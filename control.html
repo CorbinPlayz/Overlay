@@ -217,6 +217,14 @@ button:active{transform:scale(.95)}
 .nofx::before,.nofx::after,.nofx .panel::after,.nofx #bg,.nofx .fx-comet,.nofx .fx-bit,.nofx .ripple{display:none!important}
 .nofx *{animation:none!important}
 
+/* ---- goal mover ---- */
+.mv{position:relative;width:100%;max-width:640px;aspect-ratio:16/9;margin-bottom:10px;overflow:hidden;touch-action:none;background:#050914 linear-gradient(rgba(25,227,255,.07) 1px,transparent 1px) 0 0/100% 11.111%;border:1px solid var(--line);border-radius:10px}
+.mv::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(25,227,255,.07) 1px,transparent 1px) 0 0/10% 100%;pointer-events:none}
+.mvc{position:absolute;background:rgba(255,255,255,.14);pointer-events:none}.mvc.v{left:50%;top:0;bottom:0;width:1px}.mvc.h{top:50%;left:0;right:0;height:1px}
+.mvbox{position:absolute;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;justify-content:center;border:2px solid var(--cyan);border-radius:4px;background:rgba(25,227,255,.22);font-size:10px;font-weight:700;color:var(--ink);cursor:grab;user-select:none;touch-action:none}
+.mvbox:active{cursor:grabbing}
+.mvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:360px;margin-bottom:10px}.mvgrid button{margin:0;padding:8px 4px;font-size:12px}
+
 /* ---- boot / access scenes ---- */
 body.red{--cyan:#ff3b4d;--pink:#ff1f3d;--green:#ff3b4d;--amber:#ff6a3d;--line:rgba(255,70,90,.38);background:radial-gradient(1200px 700px at 12% -10%,rgba(255,40,60,.17),transparent 60%),radial-gradient(1000px 700px at 100% 110%,rgba(255,20,40,.15),transparent 60%),#0a0306}
 body.red::before{background-image:linear-gradient(rgba(255,60,80,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,60,80,.08) 1px,transparent 1px)}
@@ -375,9 +383,17 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <details class="adv"><summary>Advanced</summary><div class="advin"><div class="fld"><span>Custom Worker URL (leave empty to use the default)</span><input type="text" id="gWorker" placeholder="https://follower-goal.clayton-fifer.workers.dev"></div><button onclick="gTest()">Test connection</button></div></details></div>
         <div class="panel"><h2>Show it your way</h2>
           <div class="fld"><span>When to show</span><div><button data-gmode="pop" onclick="save({gMode:'pop'})">Pop up on new follower</button><button data-gmode="always" onclick="save({gMode:'always'})">Always visible</button></div></div>
+          <div class="fld"><span>Look</span><div><button data-gstyle="" onclick="save({gStyle:null})">Default</button><button data-gstyle="classic" onclick="save({gStyle:'classic'})">Classic</button></div></div>
           <div class="fld"><span>Size</span><div><button data-gscale=".7" onclick="save({gScale:.7})">Small</button><button data-gscale="1" onclick="save({gScale:1})">Normal</button><button data-gscale="1.4" onclick="save({gScale:1.4})">Large</button><button data-gscale="1.8" onclick="save({gScale:1.8})">Huge</button></div></div>
-          <div class="fld"><span>Position</span><div><button data-gpos="br" onclick="save({gPos:'br'})">Bottom right</button><button data-gpos="bl" onclick="save({gPos:'bl'})">Bottom left</button><button data-gpos="c" onclick="save({gPos:'c'})">Center</button></div></div>
+          <div class="fld"><span>Position</span><div><button data-gpos="br" onclick="save({gPos:'br',gMx:null,gMy:null})">Bottom right</button><button data-gpos="bl" onclick="save({gPos:'bl',gMx:null,gMy:null})">Bottom left</button><button data-gpos="c" onclick="save({gPos:'c',gMx:null,gMy:null})">Center</button></div></div>
           <p class="hint">Bottom left shares a spot with the lower third, so don't show both at once.</p>
+          <details class="adv" id="gMove"><summary>Move</summary><div class="advin">
+            <div class="mv" id="mvArea"><i class="mvc v"></i><i class="mvc h"></i><div class="mvbox" id="mvBox">Goal</div></div>
+            <p class="hint" id="mvInfo" style="margin:0 0 10px"></p>
+            <div class="mvgrid"><button onclick="gMoveTo('l','t')">Top left</button><button onclick="gMoveTo('c','t')">Top center</button><button onclick="gMoveTo('r','t')">Top right</button><button onclick="gMoveTo('l','m')">Middle left</button><button onclick="gMoveTo('c','m')">Center</button><button onclick="gMoveTo('r','m')">Middle right</button><button onclick="gMoveTo('l','b')">Bottom left</button><button onclick="gMoveTo('c','b')">Bottom center</button><button onclick="gMoveTo('r','b')">Bottom right</button></div>
+            <button class="danger" onclick="gMoveReset()">Reset position</button>
+            <p class="hint">The big box is the whole overlay screen, shrunk. Drag the small box to place the goal. It snaps to the middle lines; hold Shift to turn that off.</p>
+          </div></details>
           <div><button class="pri" onclick="save({gTrigN:Math.min(10,Math.max(1,+$('gTestN').value||1)),gTrig:firebase.database.ServerValue.TIMESTAMP})">Test follower animation</button><span class="hint"> for </span><input type="number" id="gTestN" min="1" max="10" value="1" style="width:70px;display:inline-block"><span class="hint"> new followers</span></div>
           <details class="adv"><summary>Advanced</summary><div class="advin"><div class="inl"><label class="fld"><span>Exact size <b id="gScaleV">100%</b></span><input type="range" id="gScale" min="10" max="200" step="5" value="100"></label><label class="fld"><span>Stay on screen (sec)</span><input type="number" id="gHold" min="7" max="120" value="12"></label></div></div></details></div>
         <div class="panel"><h2>Goal reached celebration</h2>
@@ -734,7 +750,10 @@ function render() {
   $('gShow').textContent = (s.gCur || 0) + ' / ' + (s.gGoal || 100);
   $('gScale').value = Math.round((s.gScale || 1) * 100); $('gScaleV').textContent = $('gScale').value + '%';
   $$('[data-gscale]').forEach(b => b.classList.toggle('on', Math.abs((s.gScale || 1) - +b.dataset.gscale) < .01));
-  $$('[data-gpos]').forEach(b => b.classList.toggle('on', b.dataset.gpos === (s.gPos || 'br')));
+  const gFree = typeof s.gMx === 'number' && typeof s.gMy === 'number';
+  $$('[data-gpos]').forEach(b => b.classList.toggle('on', !gFree && b.dataset.gpos === (s.gPos || 'br')));
+  $$('[data-gstyle]').forEach(b => b.classList.toggle('on', b.dataset.gstyle === (s.gStyle || '')));
+  if (window.gMoveDraw) gMoveDraw();
   $$('[data-gmode]').forEach(b => b.classList.toggle('on', b.dataset.gmode === (s.gMode === 'always' ? 'always' : 'pop')));
   sndSync(); if (window.gmUI) gmUI(); if (window.clipSync) clipSync();
 }
@@ -764,6 +783,48 @@ function toggleLower() { save({ lowOn:!state.lowOn }); }
 function gSet() { const c = $('gCur').value, g = $('gGoal').value; save({ gCur:c === '' ? (state.gCur || 0) : Math.max(0, +c), gGoal:g === '' ? (state.gGoal || 100) : Math.max(1, +g), gLabel:$('gLabel').value.trim().toUpperCase() || 'FOLLOWER GOAL' }); toast('Goal updated', 'ok'); }
 function gAdd(n) { save({ gCur:Math.max(0, (state.gCur || 0) + n) }); $('gCur').value = state.gCur; }
 function gToggle() { save({ gOn:!state.gOn }); }
+/* ---- move the goal on a small copy of the overlay screen (1920x1080) ---- */
+let mvLive = null, mvDrag = false;
+function gSize() {   // the goal's size in overlay pixels (an estimate for Classic, whose width follows its text)
+  const sc = Math.min(2, Math.max(.1, state.gScale || 1));
+  if (state.gStyle === 'classic') { const n = (state.gLabel || 'FOLLOWER GOAL').length + 2 + String(state.gCur || 0).length + String(state.gGoal || 100).length + 1; return { w:(n * 25 + 36) * sc, h:56 * sc }; }
+  return { w:708 * sc, h:(state.gNoBar ? 112 : 152) * sc };
+}
+function gCenter() {   // centre of the goal as a fraction of the screen
+  if (mvLive) return mvLive;
+  if (typeof state.gMx === 'number' && typeof state.gMy === 'number') return { x:state.gMx, y:state.gMy };
+  const z = gSize(), p = state.gPos || 'br', y = (1080 - 90 - z.h / 2) / 1080;
+  return p === 'c' ? { x:.5, y:.5 } : p === 'bl' ? { x:(80 + z.w / 2) / 1920, y } : { x:(1920 - 80 - z.w / 2) / 1920, y };
+}
+function gMoveDraw() {
+  const a = $('mvArea'), b = $('mvBox'); if (!a || !a.clientWidth) return;
+  const k = a.clientWidth / 1920, z = gSize(), c = gCenter(), free = typeof state.gMx === 'number' && typeof state.gMy === 'number';
+  b.style.width = z.w * k + 'px'; b.style.height = z.h * k + 'px';
+  b.style.left = c.x * a.clientWidth - z.w * k / 2 + 'px'; b.style.top = c.y * a.clientHeight - z.h * k / 2 + 'px';
+  b.textContent = state.gStyle === 'classic' ? 'Classic' : 'Goal';
+  $('mvInfo').textContent = free || mvLive ? 'Custom position' : 'Preset: ' + ({ br:'bottom right', bl:'bottom left', c:'center' }[state.gPos || 'br']);
+}
+function gMoveTo(cx, cy) {
+  const z = gSize(), x = cx === 'l' ? (80 + z.w / 2) / 1920 : cx === 'r' ? (1920 - 80 - z.w / 2) / 1920 : .5, y = cy === 't' ? (60 + z.h / 2) / 1080 : cy === 'b' ? (1080 - 90 - z.h / 2) / 1080 : .5;
+  save({ gMx:+x.toFixed(4), gMy:+y.toFixed(4) });
+}
+function gMoveReset() { mvLive = null; save({ gPos:'br', gMx:null, gMy:null }); }
+(function () {
+  const a = $('mvArea'), b = $('mvBox'); let sx, sy, c0, lastSave = 0;
+  const put = (e, final) => {
+    const z = gSize(), W = a.clientWidth, H = a.clientHeight, hx = z.w / 1920 / 2, hy = z.h / 1080 / 2;
+    let x = c0.x + (e.clientX - sx) / W, y = c0.y + (e.clientY - sy) / H;
+    x = Math.min(1 - hx, Math.max(hx, x)); y = Math.min(1 - hy, Math.max(hy, y));
+    if (!e.shiftKey) { if (Math.abs(x - .5) * W < 8) x = .5; if (Math.abs(y - .5) * H < 8) y = .5; }
+    mvLive = { x:+x.toFixed(4), y:+y.toFixed(4) }; gMoveDraw();
+    if (final || Date.now() - lastSave > 120) { lastSave = Date.now(); save({ gMx:mvLive.x, gMy:mvLive.y }); }
+  };
+  b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; c0 = gCenter(); mvDrag = true; e.preventDefault(); });
+  b.addEventListener('pointermove', e => { if (mvDrag) put(e, false); });
+  const end = e => { if (!mvDrag) return; mvDrag = false; put(e, true); setTimeout(() => { if (!mvDrag) { mvLive = null; gMoveDraw(); } }, 1500); };
+  b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+  $('gMove').addEventListener('toggle', gMoveDraw); addEventListener('resize', gMoveDraw);
+})();
 function winSave() { save({ wHead:$('wHead').value.trim().toUpperCase() || 'GOAL REACHED', wSub:$('wSub').value.trim().toUpperCase(), wLen:Math.min(20, Math.max(6, +$('wLen').value || 10)), wInt:Math.min(10, Math.max(1, +$('wInt').value || 10)) }); toast('Saved', 'ok'); }
 function winTest() { winSave(); save({ gWinTrig:TS }); }
 function playRaid() { save({ rName:$('rName').value.trim().toUpperCase(), rHead:$('rHead').value.trim().toUpperCase() || 'INCOMING RAID', rMsg:$('rMsg').value.trim(), rCount:+$('rCount').value || 0, rDur:Math.min(30, Math.max(4, +$('rDur').value || 8)), rTrig:TS }); }
