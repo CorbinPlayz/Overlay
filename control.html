@@ -644,12 +644,14 @@ const APP_URL = 'https://github.com/CorbinPlayz/Overlay/releases/download/window
    This is a convenience gate in the page, not a security lock. */
 const isApp = () => !!window.overlayApp || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true;
 let deferInstall = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferInstall = e; });
+const PHONE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 async function installHelp() {
   if (deferInstall) { deferInstall.prompt(); await deferInstall.userChoice; deferInstall = null; return; }
-  toast('Phone: Android menu, then Install app. iPhone: Share, then Add to Home Screen. Computer: the install icon at the right of the address bar.', 'ok');
+  const d = $('bDisc'); d.style.display = 'block';
+  d.textContent = IOS ? 'iPhone or iPad: open this page in Safari, tap the Share button, choose Add to Home Screen, then Add. Open the new icon on your home screen and sign in there.' : /Android/i.test(navigator.userAgent) ? 'Android: open the browser menu, choose Install app (or Add to Home screen), then open the new icon and sign in there.' : 'Computer: click the install icon at the right end of the address bar, then Install.';
 }
 function sceneActions(st) {
-  if (st === 'getapp') return [['DOWNLOAD FOR WINDOWS', () => { location.href = APP_URL; }, 'pri'], ['INSTALL ON PHONE OR PC', installHelp, ''], ['USE A DIFFERENT ACCOUNT', signOut, '']];
+  if (st === 'getapp') return PHONE ? [['ADD TO HOME SCREEN', installHelp, 'pri'], ['USE A DIFFERENT ACCOUNT', signOut, '']] : [['DOWNLOAD FOR WINDOWS', () => { location.href = APP_URL; }, 'pri'], ['INSTALL FROM THE BROWSER', installHelp, ''], ['USE A DIFFERENT ACCOUNT', signOut, '']];
   if (st === 'out') return [['SIGN IN WITH GOOGLE', signIn, 'pri']];
   if (st === 'granted') return [['ENTER CONTROL', () => enterPanel('live'), 'pri']];
   return [['USE A DIFFERENT ACCOUNT', signOut, '']];
