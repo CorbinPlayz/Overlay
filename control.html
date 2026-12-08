@@ -962,7 +962,7 @@ mvBuild();
     D.autoStart.get().then(v => flip(as, !!v)); as.onclick = async () => flip(as, await D.autoStart.set(!as.classList.contains('on')));
     ot.onclick = async () => flip(ot, await D.onTop(!ot.classList.contains('on')));
     $('widgetB').onclick = () => D.widget.toggle();
-    hkInit(D);
+    if (D.hotkeys) hkInit(D); else $('hkList').parentNode.hidden = true;
   } }
 { let ip = null; const b = $('instApp');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ip = e; b.style.display = ''; });
