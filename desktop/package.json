@@ -1,0 +1,19 @@
+{
+  "name": "overlay-control",
+  "productName": "Overlay Control",
+  "version": "1.0.0",
+  "description": "Stream overlay control panel as a Windows app",
+  "main": "main.js",
+  "author": "CorbinPlayz",
+  "license": "UNLICENSED",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "com.corbinplayz.overlaycontrol",
+    "productName": "Overlay Control",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "package.json"],
+    "win": { "target": ["nsis", "portable"], "icon": "build/icon.ico", "artifactName": "Overlay-Control-${version}-${target}.${ext}" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true }
+  }
+}

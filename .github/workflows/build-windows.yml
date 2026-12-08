@@ -1,0 +1,26 @@
+name: Build Windows app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['desktop/**', '.github/workflows/build-windows.yml']
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults: { run: { working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npm run dist
+      - name: Publish as the "windows-app" release
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete windows-app --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
+          gh release create windows-app dist/*.exe --repo "$GITHUB_REPOSITORY" --title "Overlay Control for Windows" --notes "Download Overlay-Control-1.0.0-nsis.exe, run it, done. The portable file needs no install."
+      - uses: actions/upload-artifact@v4
+        with: { name: overlay-control-windows, path: desktop/dist/*.exe }
