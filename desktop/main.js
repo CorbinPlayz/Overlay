@@ -56,7 +56,7 @@ function make() {
       return { action: 'allow', overrideBrowserWindowOptions: { width: 330, height: 720, alwaysOnTop: true, autoHideMenuBar: true, title: 'Remote', icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: WP } };
     }
     // Google sign-in opens a pop-up; keep it inside the app so it can hand the result back.
-    if (/(^|\.)(google\.com|googleapis\.com|firebaseapp\.com|gstatic\.com)$/.test(u.hostname) || u.host === HOST) return { action: 'allow' };
+    if (/(^|\.)(google\.com|googleapis\.com|firebaseapp\.com|gstatic\.com|twitch\.tv)$/.test(u.hostname) || u.host === HOST) return { action: 'allow' };
     shell.openExternal(url); return { action: 'deny' };
   });
   win.webContents.on('did-create-window', w => { w.webContents.setUserAgent(UA); w.setMenuBarVisibility(false); });

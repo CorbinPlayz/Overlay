@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connecting to Twitch</title>
+<style>body{margin:0;display:grid;place-items:center;height:100vh;background:#050914;color:#e8f6ff;font:18px 'Segoe UI',Arial,sans-serif;text-align:center}</style></head>
+<body><p id="m">Connecting to Twitch…</p>
+<script>
+/* Twitch sends the login back here. We keep it on this device and hand control back to the panel. */
+(function () {
+  const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search), m = document.getElementById('m');
+  const tok = h.get('access_token');
+  if (!tok) { m.textContent = 'Twitch did not connect: ' + (q.get('error_description') || h.get('error_description') || 'no login received') + '. You can close this window.'; return; }
+  try { localStorage.setItem('twTok', tok); localStorage.setItem('twTokAt', String(Date.now())); } catch (e) {}
+  try { if (window.opener) window.opener.postMessage({ twitchToken: true }, location.origin); } catch (e) {}
+  m.textContent = 'Connected! You can close this window.'; setTimeout(() => { try { window.close(); } catch (e) {} if (!window.opener) location.replace('control.html'); }, 900);
+})();
+</script></body></html>

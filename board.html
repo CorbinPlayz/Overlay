@@ -680,7 +680,7 @@ function pollRender() {
   p.opts.forEach((o, i) => { const r = R.children[i], c = +counts[i] || 0, pc = total ? Math.round(c * 100 / total) : 0;
     r.querySelector('b').textContent = i + 1; r.querySelector('span').textContent = o; r.querySelector('em').textContent = pc + '%  ·  ' + c; r.querySelector('.f').style.width = pc + '%';
     r.classList.toggle('win', p.state === 'closed' && best > 0 && c === best); });
-  $('plFoot').textContent = p.state === 'closed' ? 'VOTING CLOSED · ' + total + ' VOTE' + (total === 1 ? '' : 'S') : 'TYPE ' + p.opts.map((o, i) => i + 1).join(', ').replace(/, (\d)$/, ' OR $1') + ' IN CHAT';
+  $('plFoot').textContent = p.state === 'closed' ? 'VOTING CLOSED · ' + total + ' VOTE' + (total === 1 ? '' : 'S') : p.src === 'twitch' ? 'VOTE ON TWITCH' : 'TYPE ' + p.opts.map((o, i) => i + 1).join(', ').replace(/, (\d)$/, ' OR $1') + ' IN CHAT';
   pollBar();
 }
 function pollBar() {

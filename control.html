@@ -459,6 +459,13 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <div class="fld"><span>Voting time</span><select id="plDur"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="0">Until I end it</option></select></div>
           <button class="pri" onclick="plStart()">Start poll</button><button onclick="plEnd()">End now</button><button class="danger" onclick="plHide()">Hide from screen</button>
           <p class="hint">Viewers vote by typing 1, 2, 3 or 4 in chat (or !vote 2). One vote each, and they can change it. This panel counts the votes, so keep the app open while a poll runs. Needs your Twitch channel set on the Live tab.</p></div>
+        <div class="panel"><h2>Twitch polls <small id="twState">not connected</small></h2>
+          <p class="hint" style="margin-top:0">Connect once and polls your mods start on Twitch show up on stream by themselves, with live bars and the result. Nothing else to do when one starts.</p>
+          <div class="fld"><span>Twitch app ID (one time setup)</span><input type="text" id="twClient" maxlength="40" placeholder="paste the Client ID here"></div>
+          <button class="pri" id="twConnect" type="button">Connect Twitch</button><button type="button" id="twOff">Disconnect</button>
+          <details class="adv"><summary>How to get the app ID (2 minutes, once)</summary><div class="advin">
+            <p class="hint">1. Open dev.twitch.tv/console and log in with the streamer's account (Twitch asks for two-step verification once).<br>2. Click Register Your Application. Name it anything. For OAuth Redirect URL paste this exactly: <b id="twRedir"></b><br>3. Category: Broadcaster Suite. Client Type: Public. Click Create.<br>4. Click Manage on your new app and copy the Client ID. Paste it above, then press Connect Twitch and log in as the streamer.</p>
+            <p class="hint">Only the streamer's own Twitch login can read the channel's polls. We only ask to read polls, nothing else.</p></div></details></div>
         <div class="panel"><h2>Live results</h2><div id="plRes" class="hint">No poll yet.</div>
           <div data-move="poll"></div></div>
       </section>
@@ -1535,6 +1542,52 @@ function gmChat() {
   ws.onclose = () => { GM.wsOk = false; gmUI(); if (GM.ws === ws && GM.run) GM.wsT = setTimeout(() => { GM.ws = null; GM.wsCh = ''; gmChat(); }, 5000); };
   ws.onerror = () => { try { ws.close(); } catch (e) {} };
 }
+/* ---------- Twitch polls (mods start them on Twitch, this mirrors them to the stream) ---------- */
+const TW = { ws:null, tok:null, user:null, ok:false, t:null, keep:null };
+const twScope = 'channel:read:polls';
+function twClientId() { return ($('twClient') && $('twClient').value.trim()) || (state && state.twClient) || store.get('twClient') || ''; }
+function twStat(t, cls) { const e = $('twState'); if (e) { e.textContent = t; e.style.color = cls === 'ok' ? 'var(--green)' : cls === 'err' ? 'var(--red)' : ''; } }
+function twMap(type, ev) {   // a Twitch poll event -> the poll the overlay draws
+  const ch = (ev.choices || []).slice(0, 5), opts = ch.map(x => x.title), counts = ch.map(x => (x.votes != null ? +x.votes : (+x.channel_points_votes || 0) + (+x.bits_votes || 0)) || 0);
+  const start = ev.started_at ? Date.parse(ev.started_at) : null, end = ev.ends_at ? Date.parse(ev.ends_at) : (ev.ended_at ? Date.parse(ev.ended_at) : null);
+  const closed = type === 'end', gone = closed && (ev.status === 'terminated' || ev.status === 'archived' || ev.status === 'moderated' || ev.status === 'invalid');
+  return { src:'twitch', id:ev.id, on:!gone, q:ev.title || 'POLL', opts, counts, total:counts.reduce((a, b) => a + b, 0), state:closed ? 'closed' : 'open', dur:!closed && start && end ? end - start : null, endsAt:!closed ? end : null };
+}
+function twPoll(type, ev) { if (!ref) return; const p = twMap(type, ev); if (!p.opts.length) return; PL.on = false; clearTimeout(PL.endT); plClose(); state.poll = p; ref.update({ poll:p }).catch(() => {}); plUI(); }
+async function twConnect(interactive) {
+  const id = twClientId(); if (!id) { if (interactive) toast('Paste the Twitch app ID first (see the steps below it).', 'err'); return; }
+  state.twClient = id; store.set('twClient', id); if (ref) ref.update({ twClient:id }).catch(() => {});
+  const tok = store.get('twTok');
+  if (!tok) { if (!interactive) return; const url = 'https://id.twitch.tv/oauth2/authorize?response_type=token&client_id=' + encodeURIComponent(id) + '&redirect_uri=' + encodeURIComponent(SITE + 'twitch-auth.html') + '&scope=' + encodeURIComponent(twScope) + '&force_verify=true'; if (!window.open(url, 'twitchLogin', 'popup=yes,width=520,height=760')) toast('Allow pop-ups for this page, then press Connect again.', 'err'); return; }
+  twStat('connecting…');
+  try {
+    const v = await fetch('https://id.twitch.tv/oauth2/validate', { headers:{ Authorization:'OAuth ' + tok } }); if (!v.ok) throw new Error('login expired'); const j = await v.json();
+    if (j.client_id !== id) throw new Error('login belongs to a different app'); TW.tok = tok; TW.user = j; twWS(false);
+  } catch (e) { store.set('twTok', ''); twStat('log in again', 'err'); if (interactive) toast('Twitch login needs to be redone: ' + e.message, 'err'); }
+}
+function twWS(url) {
+  clearTimeout(TW.t); if (TW.ws && !url) { TW.ws.onclose = null; try { TW.ws.close(); } catch (e) {} }
+  const ws = new WebSocket(url || 'wss://eventsub.wss.twitch.tv/ws'), old = TW.ws; TW.ws = ws;
+  ws.onmessage = async e => {
+    let m; try { m = JSON.parse(e.data); } catch (er) { return; } const t = m.metadata && m.metadata.message_type;
+    if (t === 'session_welcome') {
+      if (url) { if (old && old !== ws) { old.onclose = null; try { old.close(); } catch (er) {} } return; }   // moved to a new server: subscriptions came along
+      let bad = 0; for (const ty of ['channel.poll.begin', 'channel.poll.progress', 'channel.poll.end']) {
+        const r = await fetch('https://api.twitch.tv/helix/eventsub/subscriptions', { method:'POST', headers:{ Authorization:'Bearer ' + TW.tok, 'Client-Id':twClientId(), 'Content-Type':'application/json' }, body:JSON.stringify({ type:ty, version:'1', condition:{ broadcaster_user_id:TW.user.user_id }, transport:{ method:'websocket', session_id:m.payload.session.id } }) });
+        if (!r.ok) bad++;
+      }
+      if (bad) { twStat('could not subscribe', 'err'); toast('Twitch would not share polls. Log in as the streamer account (' + (state.gChan || 'the channel') + ').', 'err'); return; }
+      TW.ok = true; twStat('connected as ' + TW.user.login, 'ok');
+    } else if (t === 'session_reconnect') twWS(m.payload.session.reconnect_url);
+    else if (t === 'notification') { const ty = m.payload.subscription.type; if (/^channel\.poll\.(begin|progress|end)$/.test(ty)) twPoll(ty.split('.')[2], m.payload.event); }
+    else if (t === 'revocation') { store.set('twTok', ''); TW.ok = false; twStat('log in again', 'err'); }
+  };
+  ws.onclose = () => { if (TW.ws !== ws) return; TW.ok = false; if (TW.tok) { twStat('reconnecting…'); TW.t = setTimeout(() => twWS(false), 5000); } };
+  ws.onerror = () => { try { ws.close(); } catch (e) {} };
+}
+function twOff() { store.set('twTok', ''); TW.tok = null; TW.ok = false; clearTimeout(TW.t); if (TW.ws) { TW.ws.onclose = null; try { TW.ws.close(); } catch (e) {} } TW.ws = null; twStat('not connected'); }
+addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.twitchToken) twConnect(false); });
+{ const b = $('twConnect'); if (b) { $('twRedir').textContent = SITE + 'twitch-auth.html'; $('twClient').value = store.get('twClient') || ''; b.onclick = () => { store.set('twTok', store.get('twTok') || ''); twConnect(true); }; $('twOff').onclick = twOff; if (store.get('twTok')) setTimeout(() => twConnect(false), 1500); } }
 /* ---------- chat poll ---------- */
 const PL = { ws:null, wsCh:'', wsT:null, votes:{}, pubT:null, endT:null, on:false };
 const plKey = () => 'pl_' + BID;
@@ -1580,7 +1633,7 @@ function plChat() {
 }
 function plReset() { clearTimeout(PL.endT); clearTimeout(PL.pubT); PL.on = false; PL.votes = {}; plClose(); }
 function plResume() {   // after a refresh: keep counting a poll that is still open
-  const p = state.poll; if (!p || p.state !== 'open' || !p.on) return;
+  const p = state.poll; if (!p || p.state !== 'open' || !p.on || p.src === 'twitch') return;
   if (p.endsAt && p.endsAt <= Date.now() + srvNow()) { plPublish({ state:'closed', endsAt:null }); return; }
   try { PL.votes = JSON.parse(store.get(plKey()) || '{}').votes || {}; } catch (e) { PL.votes = {}; }
   PL.on = true; plChat(); if (p.endsAt) { clearTimeout(PL.endT); PL.endT = setTimeout(plEnd, Math.max(0, p.endsAt - Date.now() - srvNow())); }
