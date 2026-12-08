@@ -379,8 +379,8 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <div id="deskOnly" hidden><p class="hint">Windows app only:</p>
             <button type="button" id="autoStartB" data-snd="toggle">Start with Windows</button><button type="button" id="onTopB" data-snd="toggle">Keep this window on top</button><button type="button" id="widgetB" class="pri">Show the Remote on my desktop</button>
             <div class="fld" style="margin-top:12px"><span>Hotkeys (work even while a game is in front)</span><div id="hkList"></div></div>
-            <button type="button" id="hkSave" class="pri">Save hotkeys</button><button type="button" id="hkReset">Back to defaults</button>
-            <p class="hint">Click a box and press the keys you want. Use at least Ctrl or Alt so it does not clash with typing.</p>
+            <button type="button" id="hkSave" class="pri">Save hotkeys</button><button type="button" id="hkReset">Clear all</button>
+            <p class="hint">No hotkeys are set until you add them. Click a box next to an action and press the keys you want (Backspace clears it), then Save. Use Ctrl or Alt with a key so it does not clash with typing.</p>
             <p class="hint">The desktop Remote is a small frameless window you can drag anywhere and leave sitting on your desktop. It remembers where you put it.</p></div>
           <p class="hint">Phone home screen: install the app, then long-press its icon for quick links to the Remote, Scoreboard and Goal.</p></div>
       </section>
@@ -910,18 +910,18 @@ Object.keys(MVK).forEach(k => { const est = MVK[k].size; MVK[k].size = () => mvM
 const mvLive = {}, mvBusy = {};
 /* ---------- global hotkeys (Windows app) ---------- */
 const HK = {
-  hide:{ label:'Hide or show everything', def:'Control+Alt+H', run() { if (state.page === 'off') save({ page:store.get('prevPage') || 'score' }); else { store.set('prevPage', state.page || 'score'); save({ page:'off' }); } } },
-  a1:{ label:'Left team +1', def:'Control+Alt+1', run() { add('A', 1); } },
-  b1:{ label:'Right team +1', def:'Control+Alt+2', run() { add('B', 1); } },
-  timer:{ label:'Timer start or pause', def:'Control+Alt+T', run() { state.tRun ? pauseT() : startT(); } },
-  lower:{ label:'Lower third on or off', def:'Control+Alt+L', run() { toggleLower(); } },
-  goal:{ label:'Follower goal +1', def:'Control+Alt+G', run() { gAdd(1); } },
-  pollend:{ label:'End the poll', def:'Control+Alt+P', run() { plEnd(); } }
+  hide:{ label:'Hide or show everything', def:'', run() { if (state.page === 'off') save({ page:store.get('prevPage') || 'score' }); else { store.set('prevPage', state.page || 'score'); save({ page:'off' }); } } },
+  a1:{ label:'Left team +1', def:'', run() { add('A', 1); } },
+  b1:{ label:'Right team +1', def:'', run() { add('B', 1); } },
+  timer:{ label:'Timer start or pause', def:'', run() { state.tRun ? pauseT() : startT(); } },
+  lower:{ label:'Lower third on or off', def:'', run() { toggleLower(); } },
+  goal:{ label:'Follower goal +1', def:'', run() { gAdd(1); } },
+  pollend:{ label:'End the poll', def:'', run() { plEnd(); } }
 };
 function hkMap() { let m = {}; try { m = JSON.parse(store.get('hotkeys') || '{}'); } catch (e) {} const o = {}; Object.keys(HK).forEach(k => o[k] = m[k] != null ? m[k] : HK[k].def); return o; }
 function hkInit(D) {
   const L = $('hkList'), cur = hkMap(); L.innerHTML = '';
-  Object.keys(HK).forEach(k => { const r = document.createElement('div'); r.style.cssText = 'display:grid;grid-template-columns:1fr 170px;gap:8px;align-items:center;margin-top:6px'; r.innerHTML = '<span>' + HK[k].label + '</span><input type="text" readonly data-k="' + k + '" value="' + cur[k] + '">'; L.appendChild(r); });
+  Object.keys(HK).forEach(k => { const r = document.createElement('div'); r.style.cssText = 'display:grid;grid-template-columns:1fr 170px;gap:8px;align-items:center;margin-top:6px'; r.innerHTML = '<span>' + HK[k].label + '</span><input type="text" readonly data-k="' + k + '" value="' + cur[k] + '" placeholder="not set">'; L.appendChild(r); });
   L.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => {
     e.preventDefault(); if (e.key === 'Backspace' || e.key === 'Delete') { i.value = ''; return; } if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) return;
     const k = e.key.length === 1 ? e.key.toUpperCase() : ({ ' ':'Space', ArrowUp:'Up', ArrowDown:'Down', ArrowLeft:'Left', ArrowRight:'Right' }[e.key] || e.key);
