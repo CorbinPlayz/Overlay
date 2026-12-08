@@ -269,6 +269,18 @@
   @keyframes fly { 0%{transform:translate(0,0) rotate(0);opacity:1} 100%{transform:translate(var(--x),var(--y)) rotate(540deg) scale(.2);opacity:0} }
   @media (prefers-reduced-motion:reduce){ .score.pop,.gn.bump,#gPlus.go,.gbar i::after,#gTip.go,#gFill.surge,#goal .gn.spin,#gCard.warp{animation:none} #gFx{display:none} .pg{transition:none} }
   body.away { visibility:hidden; }
+  #fxLayer { position:absolute; inset:0; z-index:45; overflow:hidden; pointer-events:none; }
+  #fxLayer i { position:absolute; left:0; top:0; display:block; }
+  #fxLayer i.fxL { font:800 150px/1 Oxanium,Arial,sans-serif; font-style:normal; color:var(--b); text-shadow:0 6px 0 rgba(0,0,0,.45); }
+  #jailBox { position:absolute; z-index:46; right:40px; top:200px; width:360px; display:none; text-align:center; color:#fff; font-family:Oxanium,Arial,sans-serif; }
+  #jailBox.on { display:block; animation:jailIn .45s cubic-bezier(.2,1.4,.4,1); }
+  #jailBox.fp { right:auto; left:var(--mx); top:var(--my); translate:-50% -50%; }
+  #jailCell { position:relative; height:210px; border:10px solid #8b95a7; border-radius:14px; background:rgba(5,8,18,.85); }
+  #jailCell::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 46px,#aeb7c6 46px 58px,transparent 58px 62px); opacity:.8; }
+  #jailName { position:absolute; z-index:1; left:6px; right:6px; top:70px; padding:8px 4px; background:rgba(0,0,0,.88); font-size:34px; font-weight:800; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #jailLock { position:relative; z-index:2; width:170px; margin:-26px auto 0; padding:14px 0; background:#ffb84d; color:#171005; border-radius:14px; font-size:36px; font-weight:800; }
+  #jailLock::before { content:""; position:absolute; left:55px; top:-34px; width:36px; height:28px; border:12px solid #ffb84d; border-bottom:0; border-radius:32px 32px 0 0; }
+  @keyframes jailIn { from { opacity:0; transform:translateY(-60px) scale(.9); } }
 </style>
 </head>
 <body>
@@ -289,6 +301,8 @@
 <div id="gmBox" class="gm"><div class="gm-top"><span id="gmCat"></span><span id="gmRnd"></span></div><div class="gm-hint" id="gmHint"></div><div class="gm-word" id="gmWord"></div><div class="gm-bar"><b id="gmBarF"></b></div><div class="gm-foot" id="gmFoot"></div></div>
 <div id="cloudBox" class="pg"><div id="cwTag"></div><div id="cwWords"></div><div id="cwCount"></div></div>
 <div id="pollBox" class="pg"><div id="plQ"></div><div id="plRows"></div><div id="plFoot"></div><div id="plBar"><b id="plBarF"></b></div></div>
+<div id="fxLayer"></div>
+<div id="jailBox" class="pg"><div id="jailCell"><div id="jailName"></div></div><div id="jailLock"></div></div>
 <div id="glBox" class="gm"><div class="gl-h">LEADERBOARD</div><ol id="glList"></ol></div>
 <div id="gWin"><div id="gwDim"></div><div id="gwGrid"></div><i class="gwB" style="left:7%"></i><i class="gwB" style="right:7%"></i><div id="gwScan"></div>
 <div id="gwStage"><div id="gwRays"></div><div id="gwRays2"></div><div id="gwRings"></div><svg id="gwHud" viewBox="-400 -400 800 800"><circle class="h1" r="380"/><circle class="h2" r="340"/><circle class="h3" r="300"/><circle class="h4" r="250"/></svg><div id="gwNum"></div><div id="gwBand"></div><div id="gwHead"></div><div id="gwSub"></div></div>
@@ -757,6 +771,48 @@ function chatRaid(id, name, n, force) {
   if (!force) { if (!d.rAuto) return; if (id) { if (seenRaid[id]) return; seenRaid[id] = 1; } if (n < Math.max(1, +d.rMin || 1)) return; }
   raid(String(name).toUpperCase() || 'A FRIEND', n);
 }
+/* ---- viewer fun and jail. Only changes made while the overlay is open play, so a refresh never repeats old ones. ---- */
+let fxSeen = null, jailT = null, jailI = null;
+function fxPiece(css, frames, opts, text) {
+  const e = document.createElement('i'); e.style.cssText = css; if (text) { e.textContent = text; e.className = 'fxL'; }
+  $('fxLayer').appendChild(e); e.animate(frames, Object.assign({ fill:'both' }, opts)).onfinish = () => e.remove();
+}
+function fxConfetti() {
+  const cols = ['var(--a)', 'var(--b)', 'var(--acc)', '#ffffff', '#ffd166', '#2dff9a'];
+  for (let i = 0; i < 220; i++) {
+    const left = i % 2 === 0, x0 = left ? -30 : 1950, y0 = 600 + Math.random() * 380, dx = (left ? 1 : -1) * (180 + Math.random() * 850), top = 60 + Math.random() * 520, spin = 360 + Math.random() * 900;
+    fxPiece('width:' + (10 + Math.random() * 12) + 'px;height:' + (16 + Math.random() * 18) + 'px;background:' + cols[i % cols.length], [
+      { transform:'translate(' + x0 + 'px,' + y0 + 'px)', opacity:1, easing:'cubic-bezier(.1,.7,.3,1)' },
+      { transform:'translate(' + (x0 + dx) + 'px,' + top + 'px) rotate(' + spin + 'deg)', opacity:1, offset:.35, easing:'cubic-bezier(.4,0,.9,.7)' },
+      { transform:'translate(' + (x0 + dx * 1.12) + 'px,1120px) rotate(' + spin * 2 + 'deg)', opacity:.9 }
+    ], { duration:2600 + Math.random() * 1400, delay:Math.random() * 250 });
+  }
+}
+function fxLs() {
+  for (let i = 0; i < 44; i++) {
+    const row = Math.floor(i / 22), x = (i % 22) * 87 + 12 + Math.random() * 30 + row * 25, y = 930 - row * 85 - Math.random() * 25, rot = Math.random() * 50 - 25;
+    const at = (px, r) => 'translate(' + x + 'px,' + px + 'px) rotate(' + r + 'deg)';
+    fxPiece('', [
+      { transform:at(-220, rot * 3), opacity:1, easing:'cubic-bezier(.5,0,1,1)' },
+      { transform:at(y, rot), opacity:1, offset:.2 }, { transform:at(y - 24, rot), offset:.24 }, { transform:at(y, rot), offset:.28 },
+      { transform:at(y, rot), opacity:1, offset:.82 }, { transform:at(y, rot), opacity:0 }
+    ], { duration:6000, delay:row * 450 + Math.random() * 700 }, 'L');
+  }
+}
+function jailHide() { clearTimeout(jailT); clearInterval(jailI); $('jailBox').classList.remove('on'); }
+function jailShow(j) {
+  jailHide(); let left = Math.max(0, Math.floor(+j.secs || 0));
+  const draw = () => { const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = String(left % 60).padStart(2, '0'); $('jailLock').textContent = left >= 86400 ? Math.floor(left / 86400) + 'd ' + h % 24 + 'h' : h ? h + ':' + String(m).padStart(2, '0') + ':' + s : m + ':' + s; };
+  $('jailName').textContent = String(j.name || '').slice(0, 25); draw(); void $('jailBox').offsetWidth; $('jailBox').classList.add('on');
+  jailI = setInterval(() => { if (left > 0) left--; draw(); }, 1000); jailT = setTimeout(jailHide, 8000);
+}
+function fxCheck() { if (MEASURE) return;
+  const now = { w:d.fxW || 0, l:d.fxL || 0, j:(d.jail && d.jail.id) || 0, c:d.clearAt || 0 }, was = fxSeen; fxSeen = now; if (!was) return;
+  if (now.c !== was.c) { $('fxLayer').textContent = ''; jailHide(); clearTimeout(rT); clearInterval(rI); $('raid').classList.remove('play'); }
+  if (now.w && now.w !== was.w) fxConfetti();
+  if (now.l && now.l !== was.l) fxLs();
+  if (now.j !== was.j) { if (now.j) jailShow(d.jail); else jailHide(); }
+}
 let snapN = 0;
 function boardDbg(has) {
   if (!chatDbg) return; snapN++; let e = $('boardDbg');
@@ -782,7 +838,7 @@ firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
   $('soon').classList.toggle('on', p === 'soon');
   const lo = !!d.lowOn && !!d.lowN; if (lo && lowPrev === false) snd('lowerIn'); lowPrev = lo;
   $('lower').classList.toggle('on', lo);
-  [['score', 's'], ['timer', 't'], ['lower', 'l'], ['pollBox', 'p'], ['cloudBox', 'c']].forEach(([id, k]) => {
+  [['score', 's'], ['timer', 't'], ['lower', 'l'], ['pollBox', 'p'], ['cloudBox', 'c'], ['jailBox', 'j']].forEach(([id, k]) => {
     const e = $(id), x = d[k + 'Mx'], y = d[k + 'My'], f = typeof x === 'number' && typeof y === 'number';
     e.classList.toggle('fp', f); if (f) { e.style.setProperty('--mx', Math.min(1, Math.max(0, x)) * 100 + '%'); e.style.setProperty('--my', Math.min(1, Math.max(0, y)) * 100 + '%'); }
   });
@@ -791,6 +847,7 @@ firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
   try { gmRender(); } catch (e) { console.error(e); }
   try { pollRender(); } catch (e) { console.error(e); }
   try { cloudRender(); } catch (e) { console.error(e); }
+  try { fxCheck(); } catch (e) { console.error(e); }
   tick(); boardDbg(snap.exists());
   const pk = [d.gAuto, d.gChan, d.gWorker].join('|'); if (pk !== pollKey) { pollKey = pk; autoN = null; poll(); }
 });

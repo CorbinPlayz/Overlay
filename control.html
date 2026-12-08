@@ -344,6 +344,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
   <div class="main">
     <nav class="nav" id="nav"></nav>
     <div id="content">
+      <div class="seg" id="subnav" style="display:none;margin-bottom:14px"></div>
       <div class="panel" id="noBoard"><h2>No board selected</h2><p class="hint">Open the Admin tab and create a board (or import Caleb's old one), then pick it in the menu at the top.</p></div>
 
       <section class="pane needs" data-pane="live">
@@ -374,7 +375,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <p class="hint" id="instHelp">To install: click the install icon at the right of the address bar (Chrome or Edge on a computer), or Share, then Add to Home Screen on iPhone / menu, then Install app on Android.</p>
           <a href="remote.html" target="_blank" rel="noopener"><button type="button">Open just the Remote</button></a></div>
         <div class="panel"><h2>App settings</h2>
-          <div class="fld"><span>When the app opens, go to</span><select id="startTab"><option value="last">The last page I was on</option><option value="live">Live</option><option value="score">Scoreboard</option><option value="screens">Screens</option><option value="goal">Goal</option><option value="raid">Raid</option><option value="clips">Clips</option><option value="game">Word game</option><option value="style">Style</option></select></div>
+          <div class="fld"><span>When the app opens, go to</span><select id="startTab"><option value="last">The last page I was on</option><option value="live">Live</option><option value="score">Scoreboard</option><option value="fun">Viewer fun</option><option value="mod">Moderation</option><option value="screens">Screens</option><option value="goal">Goal</option><option value="raid">Raid</option><option value="clips">Clips</option><option value="game">Word game</option><option value="style">Style</option></select></div>
           <div><button type="button" id="gsShowB">Show the Get started steps again</button><button type="button" id="skipIntroB" data-snd="toggle">Skip the intro screen</button><button type="button" id="startRemoteB" data-snd="toggle">Open the Remote on start</button></div>
           <div id="deskOnly" hidden><p class="hint">Windows app only:</p>
             <button type="button" id="autoStartB" data-snd="toggle">Start with Windows</button><button type="button" id="onTopB" data-snd="toggle">Keep this window on top</button><button type="button" id="widgetB" class="pri">Show the Remote on my desktop</button>
@@ -515,6 +516,25 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
         <div class="panel"><h2>Leaderboard</h2><div id="gmLb"></div><button class="danger" onclick="gmResetLb()">Reset leaderboard</button></div>
       </section>
 
+      <section class="pane needs" data-pane="fun">
+        <div class="panel"><h2>Viewer fun <small id="fxSt">off</small></h2>
+          <p class="hint" style="margin-top:0">When 3 different people type <b>W</b> within 10 seconds, confetti blasts in from both sides. When 3 type <b>L</b>, big L's fall. Each one then waits 30 seconds. No sound. Keep this panel open while you stream.</p>
+          <button type="button" class="fxon" data-snd="toggle" onclick="save({fxOn:!state.fxOn})">Viewer fun on</button></div>
+        <div class="panel"><h2>Try it</h2><p class="hint" style="margin-top:0">Plays on the overlay right away.</p>
+          <button type="button" onclick="save({fxW:Date.now()})">Test W confetti</button><button type="button" onclick="save({fxL:Date.now()})">Test falling L's</button></div>
+      </section>
+
+      <section class="pane needs" data-pane="mod">
+        <div class="panel"><h2>Clear the screen</h2>
+          <p class="hint" style="margin-top:0">Instantly removes effects, the jail, raid animations, clips, polls, the word cloud and the word game from the stream. Scoreboard, timer and goal stay.</p>
+          <button type="button" class="danger big-btn" onclick="modClear()">CLEAR THE SCREEN</button></div>
+        <div class="panel"><h2>Jail on timeout</h2>
+          <p class="hint" style="margin-top:0">When someone is timed out, jail bars show their name and a lock with the time for 8 seconds. Permanent bans and 1-second timeouts do not show. Keep this panel open while you stream.</p>
+          <button type="button" class="jailon" data-snd="toggle" onclick="save({jailOn:!state.jailOn})">Jail on</button><button type="button" onclick="modJail('test_viewer',600)">Test the jail</button>
+          <div data-move="jail"></div></div>
+        <div class="panel"><h2>Recent timeouts <small id="modSt">not connected</small></h2><div id="modList" class="hint">No timeouts since this panel was opened.</div></div>
+      </section>
+
       <section class="pane needs" data-pane="style">
         <div class="panel"><h2>One-tap themes</h2><p class="hint" style="margin:0 0 10px">Changes the scoreboard, goal, celebration and raid colors together.</p>
           <button onclick="theme('#19e3ff','#ff2e88','#19e3ff')">Neon</button><button onclick="theme('#ff3b3b','#3b82ff','#ffd23b')">Red / Blue</button><button onclick="theme('#39ff88','#b84dff','#39ff88')">Toxic</button><button onclick="theme('#ffb020','#20c8ff','#ffb020')">Gold</button></div>
@@ -638,6 +658,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.da
 
 /* ---------- sign-in, approval and access ---------- */
 const ICON = {
+  fun:'<svg viewBox="0 0 24 24"><path d="m4 20 5-12 7 7z"/><path d="M14 4v3M20 10h-3M19 4l-3 3"/></svg>',
+  mod:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   clips:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>',
   live:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/></svg>',
   score:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M12 6v12M7 12h.01M17 12h.01"/></svg>',
@@ -653,8 +675,10 @@ const ICON = {
   req:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>',
   admin:'<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>'
 };
-const NAV_GROUPS = { live:'Stream', goal:'Alerts', clips:'Chat', style:'Customize', guide:'Help', admin:'Owner' };
-const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['cloud','Word cloud'], ['style','Style'], ['sound','Sound'], ['guide','Setup guide'], ['req','Requests']];
+const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['cloud','Word cloud'], ['fun','Viewer fun'], ['mod','Moderation'], ['style','Style'], ['sound','Sound'], ['guide','Setup guide'], ['req','Requests']];
+/* The menu: [icon, name, pages inside]. A group with more than one page gets a row of buttons above it. */
+const GROUPS = [['live','Live',['live']], ['score','Scoreboard',['score','screens']], ['goal','Alerts',['goal','raid']], ['game','Chat fun',['clips','game','poll','cloud','fun']], ['mod','Moderation',['mod']], ['style','Look & sound',['style','sound']], ['guide','Help',['guide','req']], ['admin','Admin',['admin']]];
+const groupOf = t => GROUPS.findIndex(g => g[2].includes(t));
 
 /* ---------- boot sequence, access scenes and the voice ---------- */
 const BOOT_DEF = {
@@ -729,7 +753,7 @@ async function runScene(st, o) {
   if (DISC[st]) { $('bDisc').textContent = C.disc; $('bDisc').style.display = 'block'; }
   if (st === 'maint' && MAINT.msg) { $('bDisc').textContent = MAINT.msg; $('bDisc').style.display = 'block'; }
   if (st === 'granted' && !o.preview) {
-    $('bMenu').innerHTML = NAV.concat([['admin', 'Admin']]).map(([k, l], i) => '<button class="b-tile' + (k === 'admin' ? ' adm' : '') + '" style="--i:' + i + '" onclick="enterPanel(\'' + k + '\')">' + ICON[k] + '<span>' + esc(l) + '</span></button>').join('');
+    $('bMenu').innerHTML = GROUPS.map(([k, l, m], i) => '<button class="b-tile' + (k === 'admin' ? ' adm' : '') + '" style="--i:' + i + '" onclick="enterPanel(\'' + m[0] + '\')">' + ICON[k] + '<span>' + esc(l) + '</span></button>').join('');
   }
   (o.actions || sceneActions(st)).forEach(([label, fn, cls]) => { const b = document.createElement('button'); b.className = cls || ''; b.textContent = label; b.onclick = fn; $('bActs').appendChild(b); });
   if (st === 'granted' && !o.preview) { const l = document.createElement('label'); l.className = 'b-chk'; l.innerHTML = '<input type="checkbox" id="skipChk"> Skip this intro next time'; $('bActs').appendChild(l); $('skipChk').checked = store.get('skipIntro') === '1'; $('skipChk').onchange = e => store.set('skipIntro', e.target.checked ? '1' : '0'); }
@@ -765,19 +789,26 @@ db.ref('config').on('value', s => { const v = s.val() || {}; CFG = mergeCfg(v.bo
 
 function buildNav() {
   const n = $('nav'); n.innerHTML = '';
-  NAV.concat([['admin', 'Admin']]).forEach(([id, label]) => { if (NAV_GROUPS[id]) { const h = document.createElement('div'); h.className = 'navh'; h.textContent = NAV_GROUPS[id]; n.appendChild(h); } const b = document.createElement('button'); b.className = 'navbtn' + (id === 'admin' ? ' adm' : ''); b.dataset.go = id; b.innerHTML = ICON[id] + '<span>' + esc(label) + '</span>'; n.appendChild(b); });
+  GROUPS.forEach(([icon, label, pages], i) => { const b = document.createElement('button'); b.className = 'navbtn' + (icon === 'admin' ? ' adm' : ''); b.dataset.grp = i; b.dataset.go = pages[0]; b.innerHTML = ICON[icon] + '<span>' + esc(label) + '</span>'; n.appendChild(b); });
+  const cur = document.querySelector('.pane.show'); if (cur) navMark(cur.dataset.pane);
 }
 function tab(t) {
   if (t === 'admin' && role !== 'admin') return showRestricted();
   const p = document.querySelector('.pane[data-pane="' + t + '"]'); if (!p) return;
   $$('.pane').forEach(e => e.classList.remove('show')); p.classList.add('show');
   [...p.children].forEach((c, i) => c.style.setProperty('--i', i));
-  $$('.navbtn').forEach(b => b.classList.toggle('on', b.dataset.go === t));
+  navMark(t);
   $('noBoard').style.display = (!BID && p.classList.contains('needs')) ? 'block' : 'none';
   store.set('tab', t);
 }
+function navMark(t) {
+  const gi = groupOf(t), pages = gi < 0 ? [] : GROUPS[gi][2];
+  $$('.navbtn').forEach(b => { const on = +b.dataset.grp === gi; b.classList.toggle('on', on); if (on) b.dataset.go = t; });
+  const sn = $('subnav'); sn.innerHTML = ''; sn.style.display = pages.length > 1 ? '' : 'none';
+  if (pages.length > 1) pages.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.go = p; b.textContent = NAV.find(x => x[0] === p)[1]; if (p === t) b.className = 'on'; sn.appendChild(b); });
+}
 function clearSubs() { subs.forEach(f => f()); subs = []; }
-function leaveApp() { if (window.plReset) plReset(); if (window.cwReset) cwReset(); if (window.gmStop) gmStop(); if (window.clipReset) clipReset(); clearSubs(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; $$('[data-pane="admin"]').forEach(e => e.remove()); $('boardSel').style.display = 'none'; }
+function leaveApp() { if (window.modReset) modReset(); if (window.plReset) plReset(); if (window.cwReset) cwReset(); if (window.gmStop) gmStop(); if (window.clipReset) clipReset(); clearSubs(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; $$('[data-pane="admin"]').forEach(e => e.remove()); $('boardSel').style.display = 'none'; }
 function signOut() { auth.signOut(); }
 function listen(path, cb, label) { const r = db.ref(path), f = s => cb(s.val()), off = () => r.off('value', f); r.on('value', f, e => toast((label || path) + ' unavailable: ' + e.message, 'err')); subs.push(off); return off; }
 let reqOff = null;
@@ -815,7 +846,7 @@ function save(p) {
   Object.assign(state, p); ref.update(p).catch(e => toast(/permission/i.test(e.message) ? 'This account is not allowed to change board "' + BID + '". Ask the admin to use Move to board or Repair link.' : 'Save failed: ' + e.message, 'err'));
 }
 function loadBoard(id) {
-  if (window.gmReset) gmReset(); if (window.clipReset) clipReset(); if (window.plReset) plReset(); if (window.cwReset) cwReset();
+  if (window.modReset) modReset(); if (window.gmReset) gmReset(); if (window.clipReset) clipReset(); if (window.plReset) plReset(); if (window.cwReset) cwReset();
   if (offBoard) { offBoard(); offBoard = null; }
   BID = id || null; state = { page:'score', scoreA:0, scoreB:0 }; filled = false;
   $('boardChip').textContent = BID || 'none'; document.body.classList.toggle('nob', !BID);
@@ -830,6 +861,7 @@ function render() {
   const s = state;
   if (!filled) { filled = true; Object.keys(FILL).forEach(k => $(k).value = s[k] != null ? s[k] : FILL[k]); setTimeout(() => window.plResume && plResume(), 0); }
   if ($('cwWin')) { if (document.activeElement !== $('cwBlock')) $('cwBlock').value = s.cwBlock || ''; $('cwWin').value = String(s.cwWin == null ? 60 : s.cwWin); $('cwMax').value = String(s.cwMax || 14); $('cwCommonB').classList.toggle('on', s.cwKeepCommon !== true); $$('[data-cwstyle]').forEach(b => b.classList.toggle('on', b.dataset.cwstyle === (s.cwStyle === 'top' ? 'top' : 'cloud'))); }
+  if (window.modSync) modSync();
   if (window.plUI && !PL.on) plUI(); if (window.gsRender) gsRender();
   ['A', 'B'].forEach(t => { setScore('[data-s="' + t + '"]', s['score' + t] || 0); const n = s['name' + t] || 'TEAM ' + t; $$('[data-name="' + t + '"]').forEach(e => e.textContent = n); $('name' + t).placeholder = n; });
   colorIds.forEach(id => $(id).value = s[id] || COLORDEF[id]);
@@ -885,6 +917,8 @@ function gSize() {   // the goal's size in overlay pixels (an estimate for Class
   return { w:708 * sc, h:(state.gNoBar ? 112 : 152) * sc };
 }
 const MVK = {
+  jail:{ name:'jail', kx:'jMx', ky:'jMy', m:() => [40, 40, 40], size() { return { w:360, h:330 }; },
+    home() { return { x:(1920 - 40 - 180) / 1920, y:(200 + 165) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
   goal:{ name:'follower goal', kx:'gMx', ky:'gMy', m:() => state.gStyle === 'classic' ? [0, 0, 0] : [80, 60, 90], size:gSize,
     home() { const z = MVK.goal.size(), p = state.gPos || 'br', y = (1080 - 90 - z.h / 2) / 1080; return p === 'c' ? { x:.5, y:.5 } : p === 'bl' ? { x:(80 + z.w / 2) / 1920, y } : { x:(1920 - 80 - z.w / 2) / 1920, y }; },
     label() { return 'Preset: ' + ({ br:'bottom right', bl:'bottom left', c:'center' }[state.gPos || 'br']); }, reset:{ gPos:'br' } },
@@ -927,6 +961,7 @@ Object.keys(MVK).forEach(k => { const est = MVK[k].size; MVK[k].size = () => mvM
 const mvLive = {}, mvBusy = {};
 /* ---------- global hotkeys (Windows app) ---------- */
 const HK = {
+  clear:{ label:'Clear the screen', def:'', run() { modClear(); } },
   hide:{ label:'Hide or show everything', def:'', run() { if (state.page === 'off') save({ page:store.get('prevPage') || 'score' }); else { store.set('prevPage', state.page || 'score'); save({ page:'off' }); } } },
   a1:{ label:'Left team +1', def:'', run() { add('A', 1); } },
   b1:{ label:'Right team +1', def:'', run() { add('B', 1); } },
@@ -1642,7 +1677,7 @@ function twMap(type, ev) {   // a Twitch poll event -> the poll the overlay draw
   const closed = type === 'end', gone = closed && (ev.status === 'terminated' || ev.status === 'archived' || ev.status === 'moderated' || ev.status === 'invalid');
   return { src:'twitch', id:ev.id, on:!gone, q:ev.title || 'POLL', opts, counts, total:counts.reduce((a, b) => a + b, 0), state:closed ? 'closed' : 'open', dur:!closed && start && end ? end - start : null, endsAt:!closed ? end : null };
 }
-function twPoll(type, ev) { if (!ref) return; const p = twMap(type, ev); if (!p.opts.length) return; PL.on = false; clearTimeout(PL.endT); plClose(); state.poll = p; ref.update({ poll:p }).catch(() => {}); plUI(); }
+function twPoll(type, ev) { if (!ref) return; if (ev.started_at && Date.parse(ev.started_at) < MOD.clearedAt) return; const p = twMap(type, ev); if (!p.opts.length) return; PL.on = false; clearTimeout(PL.endT); plClose(); state.poll = p; ref.update({ poll:p }).catch(() => {}); plUI(); }
 async function twConnect(interactive) {
   const id = twClientId(); if (!id) { if (interactive) toast('Paste the Twitch app ID first (see the steps below it).', 'err'); return; }
   state.twClient = id; store.set('twClient', id); if (ref) ref.update({ twClient:id }).catch(() => {});
@@ -1873,6 +1908,62 @@ function clipSync() {
   if (ch !== clipCh) { $('clipSt').textContent = 'connecting'; clipOpen(ch); }
 }
 clipDraw();
+/* ---------- viewer fun (W / L) and moderation (timeouts) ---------- */
+const MOD = { ws:null, ch:'', t:null, ok:false, who:{ w:{}, l:{} }, last:{ w:0, l:0 }, list:[], clearedAt:0 };
+function modLine(line) {
+  const m = /^@(\S+) :\S+ (PRIVMSG|CLEARCHAT) #\w+(?: :?(.*))?$/.exec(line); if (!m) return;
+  const t = {}; m[1].split(';').forEach(p => { const i = p.indexOf('='); t[p.slice(0, i)] = p.slice(i + 1); });
+  const at = +t['tmi-sent-ts'] || Date.now();
+  if (m[2] === 'CLEARCHAT') {
+    const name = String(m[3] || '').replace(/\W/g, ''), secs = +t['ban-duration'] || 0; if (!name || !secs) return;
+    MOD.list.unshift({ name, secs, at }); MOD.list.length = Math.min(MOD.list.length, 20); modDraw();
+    if (state.jailOn && secs > 1) modJail(name, secs, at);
+    return;
+  }
+  if (!state.fxOn) return;
+  const text = String(m[3] || '').replace(/[\u200B-\u200D\u034F\u{E0000}]/gu, '').trim(), k = /^w[w\s!.]*$/i.test(text) ? 'w' : /^l[l\s!.]*$/i.test(text) ? 'l' : ''; if (!k) return;
+  const who = MOD.who[k], key = k === 'w' ? 'fxW' : 'fxL';
+  who[t['user-id'] || line.split(' ')[1]] = at;
+  Object.keys(who).forEach(u => { if (at - who[u] > 10000) delete who[u]; });
+  if (Object.keys(who).length < 3) return;
+  // the time of the third message is the event id, so two open panels play it once
+  if ([MOD.last[k], +state[key] || 0].some(p => at - p >= 0 && at - p < 30000)) return;
+  MOD.last[k] = at; MOD.who[k] = {}; save({ [key]:at });
+}
+function modJail(name, secs, at) { save({ jail:{ id:at || Date.now(), name, secs } }); }
+function modTime(s) { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + 'd ' + h + 'h' : h ? h + 'h ' + m + 'm' : m ? m + 'm ' + (s % 60) + 's' : s + 's'; }
+function modDraw() {
+  const el = $('modList'); el.textContent = MOD.list.length ? '' : 'No timeouts since this panel was opened.';
+  MOD.list.forEach(x => { const d = document.createElement('div'); d.textContent = x.name + ' — ' + modTime(x.secs) + ' — at ' + new Date(x.at).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); el.appendChild(d); });
+}
+function modUI() {
+  $('modSt').textContent = !MOD.ch ? 'set your channel on the Live tab' : MOD.ok ? 'watching #' + MOD.ch : 'connecting';
+  $('fxSt').textContent = !state.fxOn ? 'off' : !MOD.ch ? 'set your channel on the Live tab' : MOD.ok ? 'listening to #' + MOD.ch : 'connecting';
+}
+function modClose() { clearTimeout(MOD.t); if (MOD.ws) { MOD.ws.onclose = null; try { MOD.ws.close(); } catch (e) {} MOD.ws = null; } MOD.ok = false; }
+function modOpen() {
+  modClose(); const ch = MOD.ch; if (!ch) return modUI();
+  const ws = MOD.ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + ch); MOD.ok = true; modUI(); };
+  ws.onmessage = e => String(e.data).split('\r\n').forEach(l => { if (l.indexOf('PING') === 0) return ws.send('PONG :tmi.twitch.tv'); modLine(l); });
+  ws.onclose = () => { MOD.ok = false; modUI(); MOD.t = setTimeout(modOpen, 5000); };
+  modUI();
+}
+function modSync() {
+  $$('.fxon').forEach(b => b.classList.toggle('on', !!state.fxOn)); $$('.jailon').forEach(b => b.classList.toggle('on', !!state.jailOn));
+  const ch = String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+  if (ch !== MOD.ch) { MOD.ch = ch; modOpen(); } else modUI();
+}
+function modReset() { modClose(); Object.assign(MOD, { ch:'', who:{ w:{}, l:{} }, last:{ w:0, l:0 }, list:[], clearedAt:0 }); modDraw(); modUI(); }
+function modClear() {
+  if (!ref) return toast('Pick a board first.', 'err');
+  MOD.clearedAt = Date.now(); MOD.who = { w:{}, l:{} };
+  if (state.poll) plHide(); if (CW.run) cwStop(); if (GM.run) gmStop();
+  save({ clip:null, jail:null, clearAt:Date.now() });
+  if (state.cloud) ref.update({ 'cloud/on':false }); if (state.game) ref.update({ 'game/on':false });
+  toast('Screen cleared', 'ok');
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && MOD.ch) modOpen(); });
 // phones pause background tabs, so reconnect on return
 document.addEventListener('visibilitychange', () => { if (!document.hidden && clipCh) clipOpen(clipCh); });
 
