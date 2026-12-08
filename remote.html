@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Overlay Remote</title>
+<meta name="theme-color" content="#050914">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050914;--panel:rgba(12,20,42,.82);--line:rgba(70,110,170,.32);--ink:#e8f6ff;--dim:#8ea4c2;--cyan:#19e3ff;--pink:#ff2e88;--green:#2dff9a;--red:#ff4d5e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:'Oxanium','Segoe UI',Arial,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 10% -10%,rgba(25,227,255,.12),transparent 60%),radial-gradient(800px 600px at 100% 110%,rgba(255,46,136,.12),transparent 60%),var(--bg);background-attachment:fixed;padding:12px 12px calc(20px + env(safe-area-inset-bottom));user-select:none}
+.wrap{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+header h1{font-size:15px;letter-spacing:.22em;margin:0;flex:1}
+header select{background:#060a18;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit;font-size:13px;max-width:150px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim)}.dot.ok{background:var(--green);box-shadow:0 0 8px var(--green)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2{font-size:11px;letter-spacing:.24em;color:var(--dim);margin:0 0 10px;font-weight:700}
+.row{display:grid;gap:8px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+button{font:inherit;font-weight:700;color:var(--ink);background:linear-gradient(180deg,#1a2748,#111c38);border:1px solid var(--line);border-radius:12px;padding:16px 8px;font-size:16px;min-height:58px;cursor:pointer;transition:transform .08s,background .2s,border-color .2s}
+button:active{transform:scale(.95)}
+button.on{border-color:var(--cyan);color:var(--cyan);background:linear-gradient(180deg,rgba(25,227,255,.2),rgba(25,227,255,.08))}
+button.big{min-height:74px;font-size:20px}
+button.go{border-color:var(--green);color:var(--green)}
+button.stop{border-color:var(--red);color:var(--red)}
+.team{text-align:center}.team .nm{font-size:13px;letter-spacing:.14em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .sc{font-size:56px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.team.a .sc{color:var(--cyan)}.team.b .sc{color:var(--pink)}
+.tm{text-align:center;font-size:46px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums;margin-bottom:8px}
+.gate{text-align:center;padding:40px 10px}.gate p{color:var(--dim)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:#0d1630;border:1px solid var(--cyan);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+.sub{font-size:12px;color:var(--dim);text-align:center;margin-top:6px}
+#inst{display:none;width:100%;margin-top:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="wrap">
+<header><span class="dot" id="dot"></span><h1>REMOTE</h1><select id="brd" hidden></select><button id="out" style="min-height:0;padding:6px 10px;font-size:12px" hidden>Sign out</button></header>
+<div id="gate" class="card gate"><p id="gmsg">Loading…</p><button class="big on" id="in" hidden style="width:100%">Sign in with Google</button></div>
+<div id="app" hidden>
+  <div class="card"><h2>ON SCREEN</h2>
+    <div class="row c2"><button data-p="score">Scoreboard</button><button data-p="timer">Timer</button><button data-p="soon">Starting soon</button><button data-p="brb">BRB</button></div>
+    <div class="row" style="margin-top:8px"><button data-p="off" class="stop">Hide everything</button></div></div>
+  <div class="card"><h2>SCORE</h2>
+    <div class="row c2"><div class="team a"><div class="nm" id="nA"></div><div class="sc" id="sA">0</div></div><div class="team b"><div class="nm" id="nB"></div><div class="sc" id="sB">0</div></div></div>
+    <div class="row c4" style="margin-top:8px"><button data-s="A,1" class="big">+1</button><button data-s="A,-1">−1</button><button data-s="B,-1">−1</button><button data-s="B,1" class="big">+1</button></div></div>
+  <div class="card"><h2>TIMER</h2><div class="tm" id="tm">0:00</div>
+    <div class="row c3"><button id="tgo" class="go">Start</button><button id="tpa">Pause</button><button id="trs">Reset</button></div></div>
+  <div class="card"><h2>EXTRAS</h2>
+    <div class="row c2"><button id="low">Lower third</button><button id="gl">Follower goal</button></div>
+    <div class="row c3" style="margin-top:8px"><button data-g="1">Goal +1</button><button data-g="5">+5</button><button data-g="-1">−1</button></div>
+    <div class="sub" id="gtxt"></div></div>
+  <button id="inst" class="on">Install this as an app</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBKUIKlJFekXZBqGFDJPSbB26uyUc2erB4",authDomain:"scoreboard-64131.firebaseapp.com",databaseURL:"https://scoreboard-64131-default-rtdb.firebaseio.com",projectId:"scoreboard-64131",storageBucket:"scoreboard-64131.firebasestorage.app",messagingSenderId:"898885184342",appId:"1:898885184342:web:1434e53e5af35b18d4c4f7"});
+const db = firebase.database(), auth = firebase.auth(), $ = id => document.getElementById(id), ADMIN = 'f79YRm3DYdXp65GscuKB0MHJQvH2', TS = firebase.database.ServerValue.TIMESTAMP;
+const store = { get:k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set:(k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+let st = {}, ref = null, offRef = null, srv = 0, BID = null, tmr = null;
+db.ref('.info/serverTimeOffset').on('value', s => srv = s.val() || 0);
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 1600); }
+function buzz() { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }
+function save(p) { if (!ref) return; buzz(); Object.assign(st, p); if (p.tStart === TS) st.tStart = Date.now() + srv; draw(); ref.update(p).catch(e => toast(/permission/i.test(e.message) ? 'Not allowed on this board' : 'Failed: ' + e.message)); }
+function gate(msg, btn) { $('gate').hidden = false; $('app').hidden = true; $('gmsg').textContent = msg; $('in').hidden = !btn; }
+function cur() { const b = st.tBase || 0; if (!st.tRun || !st.tStart) return b; const e = Date.now() + srv - st.tStart; return st.tMode === 'up' ? b + e : Math.max(0, b - e); }
+function fmt(ms) { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+function draw() {
+  $('nA').textContent = st.nameA || 'TEAM A'; $('nB').textContent = st.nameB || 'TEAM B'; $('sA').textContent = st.scoreA || 0; $('sB').textContent = st.scoreB || 0;
+  document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === 'brb' ? st.page === 'soon' && /right back/i.test(st.soonH || '') : b.dataset.p === 'soon' ? st.page === 'soon' && !/right back/i.test(st.soonH || '') : st.page === b.dataset.p));
+  $('low').classList.toggle('on', !!st.lowOn); $('gl').classList.toggle('on', !!st.gOn);
+  $('gtxt').textContent = 'Followers ' + (st.gCur || 0) + ' / ' + (st.gGoal || 100);
+  $('tgo').textContent = st.tRun ? 'Running' : 'Start'; $('tm').textContent = fmt(cur());
+}
+function bind() {
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const p = b.dataset.p; if (p === 'brb') save({ soonH:'BE RIGHT BACK', page:'soon' }); else if (p === 'soon') save({ soonH:/right back/i.test(st.soonH || '') || !st.soonH ? 'STARTING SOON' : st.soonH, page:'soon' }); else save({ page:p }); });
+  document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const [t, n] = b.dataset.s.split(','), k = 'score' + t; save({ [k]:Math.max(0, (st[k] || 0) + +n) }); });
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => save({ gCur:Math.max(0, (st.gCur || 0) + +b.dataset.g) }));
+  $('tgo').onclick = () => { if (!st.tRun) save({ tRun:true, tStart:TS }); };
+  $('tpa').onclick = () => { if (st.tRun) save({ tBase:cur(), tRun:false, tStart:null }); };
+  $('trs').onclick = () => save({ tBase:st.tMode === 'up' ? 0 : (st.tInit || 0), tRun:false, tStart:null });
+  $('low').onclick = () => save({ lowOn:!st.lowOn }); $('gl').onclick = () => save({ gOn:!st.gOn });
+}
+function open_(id) {
+  if (offRef) { offRef(); offRef = null; } BID = id; st = {}; ref = db.ref('boards/' + id);
+  const f = s => { st = s.val() || {}; draw(); }; ref.on('value', f); offRef = () => ref.off('value', f);
+  $('gate').hidden = true; $('app').hidden = false; $('dot').classList.add('ok');
+  clearInterval(tmr); tmr = setInterval(() => { if (!document.hidden) $('tm').textContent = fmt(cur()); }, 250);
+}
+auth.onAuthStateChanged(async u => {
+  $('dot').classList.remove('ok'); $('out').hidden = !u; $('brd').hidden = true; clearInterval(tmr);
+  if (!u) return gate('Sign in once. This app remembers you after that.', true);
+  gate('Connecting…');
+  try {
+    if (u.uid === ADMIN) {
+      const list = (await db.ref('boardList').once('value')).val() || {}, ids = Object.keys(list), sel = $('brd');
+      if (!ids.length) return gate('No boards yet. Make one in the full control panel.');
+      sel.innerHTML = ids.map(i => '<option value="' + i + '">' + ((list[i] && list[i].label) || i).replace(/</g, '') + '</option>').join(''); sel.hidden = false;
+      const want = new URLSearchParams(location.search).get('id') || store.get('lastBoard'); sel.value = ids.includes(want) ? want : ids[0];
+      sel.onchange = () => { store.set('lastBoard', sel.value); open_(sel.value); }; open_(sel.value);
+    } else {
+      const v = (await db.ref('users/' + u.uid).once('value')).val() || {};
+      if (v.status === 'approved' && v.board) open_(v.board); else gate(v.status === 'paused' ? 'Your access is paused.' : 'Waiting for approval. Open the full control panel to request access.');
+    }
+  } catch (e) { gate('Could not connect: ' + e.message); }
+});
+$('in').onclick = () => { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt:'select_account' }); auth.signInWithPopup(p).catch(e => toast('Sign-in failed: ' + e.message)); };
+$('out').onclick = () => auth.signOut();
+bind();
+let ip = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ip = e; $('inst').style.display = 'block'; });
+$('inst').onclick = async () => { if (ip) { ip.prompt(); await ip.userChoice; ip = null; $('inst').style.display = 'none'; } };
+addEventListener('appinstalled', () => { $('inst').style.display = 'none'; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script></body></html>
