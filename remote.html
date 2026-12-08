@@ -41,12 +41,16 @@ body.mini button{min-height:46px;padding:10px 6px;font-size:14px}
 body.mini button.big{min-height:54px;font-size:17px}
 body.mini .team .sc{font-size:40px}body.mini .tm{font-size:34px;margin-bottom:6px}
 body.embed header{display:none}
+body.widget{padding-top:0}
+body.widget header{position:sticky;top:0;z-index:5;margin:0 -8px 8px;padding:8px 10px;background:rgba(5,9,20,.95);border-bottom:1px solid var(--line);-webkit-app-region:drag}
+body.widget header button,body.widget header select{-webkit-app-region:no-drag}
+#wbar{display:none;gap:6px}body.widget #wbar{display:flex}body.widget #dockb,body.widget #out{display:none}
 #dockb{display:none;min-height:0!important;padding:6px 10px!important;font-size:12px!important}
 body.win #dockb{display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div class="wrap">
-<header><span class="dot" id="dot"></span><h1>REMOTE</h1><select id="brd" hidden></select><button id="dockb" type="button">Dock back</button><button id="out" style="min-height:0;padding:6px 10px;font-size:12px" hidden>Sign out</button></header>
+<header><span class="dot" id="dot"></span><h1>REMOTE</h1><select id="brd" hidden></select><span id="wbar"><button type="button" id="wpin" style="min-height:0;padding:6px 10px;font-size:12px">Pin</button><button type="button" id="wx" style="min-height:0;padding:6px 10px;font-size:12px">&#10005;</button></span><button id="dockb" type="button">Dock back</button><button id="out" style="min-height:0;padding:6px 10px;font-size:12px" hidden>Sign out</button></header>
 <div id="gate" class="card gate"><p id="gmsg">Loading…</p><button class="big on" id="in" hidden style="width:100%">Sign in with Google</button></div>
 <div id="app" hidden>
   <div class="card"><h2>ON SCREEN</h2>
@@ -114,7 +118,7 @@ auth.onAuthStateChanged(async u => {
       sel.onchange = () => { store.set('lastBoard', sel.value); open_(sel.value); }; open_(sel.value);
     } else {
       const v = (await db.ref('users/' + u.uid).once('value')).val() || {};
-      if (v.status === 'approved' && v.board) open_(v.board); else gate(v.status === 'paused' ? 'Your access is paused.' : 'Waiting for approval. Open the full control panel to request access.');
+      if (v.status === 'approved' && v.board) { const q = new URLSearchParams(location.search); if (!(q.has('mini') || window.overlayApp || matchMedia('(display-mode: standalone)').matches || navigator.standalone)) return gate('Please use the Overlay app. Open the control panel and download it from there.'); open_(v.board); } else gate(v.status === 'paused' ? 'Your access is paused.' : 'Waiting for approval. Open the full control panel to request access.');
     }
   } catch (e) { gate('Could not connect: ' + e.message); }
 });
@@ -123,6 +127,7 @@ $('out').onclick = () => auth.signOut();
 bind();
 { const q = new URLSearchParams(location.search); if (q.get('mini')) document.body.classList.add('mini'); if (q.get('win')) document.body.classList.add('win'); else if (q.get('mini')) document.body.classList.add('embed'); }
 $('dockb').onclick = () => window.close();
+if (new URLSearchParams(location.search).get('widget') && window.overlayApp) { document.body.classList.add('widget'); const w = overlayApp.widget; let pinned = true; $('wpin').classList.add('on'); $('wpin').onclick = async () => { pinned = await w.pin(!pinned); $('wpin').classList.toggle('on', pinned); }; $('wx').onclick = () => w.close(); }
 let ip = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ip = e; $('inst').style.display = 'block'; });
 $('inst').onclick = async () => { if (ip) { ip.prompt(); await ip.userChoice; ip = null; $('inst').style.display = 'none'; } };
 addEventListener('appinstalled', () => { $('inst').style.display = 'none'; });

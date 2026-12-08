@@ -1,6 +1,7 @@
 /* Overlay Control as a Windows app. It opens the live website, so every update you push shows up here automatically. */
-const { app, BrowserWindow, shell, session } = require('electron');
+const { app, BrowserWindow, shell, session, ipcMain, screen } = require('electron');
 const path = require('path');
+const fs = require('fs');
 
 const SITE = 'https://corbinplayz.github.io/Overlay/';
 const HOST = new URL(SITE).host;
@@ -9,12 +10,33 @@ const UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
-let win = null;
+let win = null, widget = null, widgetPinned = true;
+const WP = { contextIsolation: true, sandbox: true, backgroundThrottling: false, preload: path.join(__dirname, 'preload.js') };
+const stateFile = () => path.join(app.getPath('userData'), 'widget.json');
+const readState = () => { try { return JSON.parse(fs.readFileSync(stateFile(), 'utf8')); } catch (e) { return {}; } };
+const writeState = o => { try { fs.writeFileSync(stateFile(), JSON.stringify(Object.assign(readState(), o))); } catch (e) {} };
+function toggleWidget() {
+  if (widget) { widget.close(); return false; }
+  const st = readState(), wa = screen.getPrimaryDisplay().workArea, b = st.bounds || { x: wa.x + wa.width - 350, y: wa.y + 60, width: 330, height: 720 };
+  widgetPinned = st.pinned !== false;
+  widget = new BrowserWindow({ x: b.x, y: b.y, width: b.width, height: b.height, minWidth: 260, minHeight: 360, frame: false, resizable: true, skipTaskbar: true, alwaysOnTop: widgetPinned, backgroundColor: '#050914', title: 'Remote', webPreferences: WP });
+  widget.webContents.setUserAgent(UA);
+  widget.loadURL(SITE + 'remote.html?mini=1&win=1&widget=1');
+  const keep = () => { if (widget) writeState({ bounds: widget.getBounds() }); };
+  widget.on('moved', keep); widget.on('resized', keep); widget.on('closed', () => { widget = null; });
+  return true;
+}
+ipcMain.handle('w:toggle', () => toggleWidget());
+ipcMain.handle('w:pin', (e, v) => { widgetPinned = v; writeState({ pinned: v }); if (widget) widget.setAlwaysOnTop(v); return v; });
+ipcMain.handle('w:close', () => { if (widget) widget.close(); });
+ipcMain.handle('as:get', () => app.getLoginItemSettings().openAtLogin);
+ipcMain.handle('as:set', (e, v) => { app.setLoginItemSettings({ openAtLogin: v }); return app.getLoginItemSettings().openAtLogin; });
+ipcMain.handle('top:set', (e, v) => { if (win) win.setAlwaysOnTop(v); return v; });
 function make() {
   win = new BrowserWindow({
     width: 1320, height: 880, minWidth: 420, minHeight: 520, title: 'Overlay Control', backgroundColor: '#050914',
     icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false }
+    webPreferences: WP
   });
   win.setMenuBarVisibility(false);
   win.webContents.setUserAgent(UA);
@@ -25,7 +47,7 @@ function make() {
     let u; try { u = new URL(url); } catch (e) { return { action: 'deny' }; }
     // The Remote pop-out: a small window that stays on top of the game and OBS.
     if (u.host === HOST && /remote\.html/.test(u.pathname)) {
-      return { action: 'allow', overrideBrowserWindowOptions: { width: 330, height: 720, alwaysOnTop: true, autoHideMenuBar: true, title: 'Remote', icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false } } };
+      return { action: 'allow', overrideBrowserWindowOptions: { width: 330, height: 720, alwaysOnTop: true, autoHideMenuBar: true, title: 'Remote', icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: WP } };
     }
     // Google sign-in opens a pop-up; keep it inside the app so it can hand the result back.
     if (/(^|\.)(google\.com|googleapis\.com|firebaseapp\.com|gstatic\.com)$/.test(u.hostname) || u.host === HOST) return { action: 'allow' };

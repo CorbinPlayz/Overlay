@@ -361,6 +361,13 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <button class="pri" type="button" id="instApp" style="display:none">Install the app</button>
           <p class="hint" id="instHelp">To install: click the install icon at the right of the address bar (Chrome or Edge on a computer), or Share, then Add to Home Screen on iPhone / menu, then Install app on Android.</p>
           <a href="remote.html" target="_blank" rel="noopener"><button type="button">Open just the Remote</button></a></div>
+        <div class="panel"><h2>App settings</h2>
+          <div class="fld"><span>When the app opens, go to</span><select id="startTab"><option value="last">The last page I was on</option><option value="live">Live</option><option value="score">Scoreboard</option><option value="screens">Screens</option><option value="goal">Goal</option><option value="raid">Raid</option><option value="clips">Clips</option><option value="game">Word game</option><option value="style">Style</option></select></div>
+          <div><button type="button" id="skipIntroB" data-snd="toggle">Skip the intro screen</button><button type="button" id="startRemoteB" data-snd="toggle">Open the Remote on start</button></div>
+          <div id="deskOnly" hidden><p class="hint">Windows app only:</p>
+            <button type="button" id="autoStartB" data-snd="toggle">Start with Windows</button><button type="button" id="onTopB" data-snd="toggle">Keep this window on top</button><button type="button" id="widgetB" class="pri">Show the Remote on my desktop</button>
+            <p class="hint">The desktop Remote is a small frameless window you can drag anywhere and leave sitting on your desktop. It remembers where you put it.</p></div>
+          <p class="hint">Phone home screen: install the app, then long-press its icon for quick links to the Remote, Scoreboard and Goal.</p></div>
       </section>
 
       <section class="pane needs" data-pane="score">
@@ -605,11 +612,11 @@ const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['g
 const BOOT_DEF = {
   on:true, voiceOn:true, rate:.92, pitch:.75, vol:1, voiceName:'', stagger:280, rows:5, bright:1, lineMs:600,
   disc:'If you are seeing this message and you believe you should have access, please contact an administrator to let them know.',
-  title:{ boot:'INITIALIZING', out:'AUTHENTICATION REQUIRED', granted:'ACCESS GRANTED', pending:'WAITING FOR APPROVAL', paused:'ACCESS PAUSED', maint:'MAINTENANCE MODE', denied:'ACCESS DENIED', restricted:'ACCESS RESTRICTED' },
-  color:{ boot:'#19e3ff', out:'#19e3ff', granted:'#2dff9a', pending:'#ffb84d', paused:'#ff8a3d', maint:'#ffb84d', denied:'#ff2a3a', restricted:'#ff2a3a' },
-  style:{ boot:'warehouse', out:'warehouse', granted:'warehouse', pending:'pulse', paused:'pulse', maint:'pulse', denied:'alarm', restricted:'alarm' },
-  say:{ boot:'Initializing systems. Please stand by.', out:'Authentication required. Please sign in to continue.', granted:'{greet}, {name}. Access granted. Welcome back.', pending:'Authorization pending. An administrator will review your request shortly.', paused:'Access paused. Please contact an administrator.', maint:'System maintenance in progress. Please try again later.', denied:'Access denied. This account is not authorized.', restricted:'Access restricted. Please return to the main panels.', badpin:'Authorization code incorrect.', lock:'Too many failed attempts. Authorization locked.', nochannel:'Configuration incomplete. Please set your Twitch channel first.' },
-  lines:{ boot:'> POWER BUS ........ OK\n> NEURAL GRID ....... ONLINE\n> OVERLAY CORE ...... LOADING', out:'> IDENTITY CHECK ..... REQUIRED', granted:'> IDENTITY ........... VERIFIED\n> CLEARANCE .......... GRANTED\n> LOADING PANELS ..... OK', pending:'> IDENTITY ........... RECEIVED\n> APPROVAL ........... PENDING\n> STANDING BY ........', paused:'> ACCOUNT ............ PAUSED\n> ACCESS ............. SUSPENDED', maint:'> SYSTEM ............. MAINTENANCE\n> PANELS ............. LOCKED', denied:'> IDENTITY ........... UNVERIFIED\n> CLEARANCE .......... DENIED\n> ACCESS ............. BLOCKED', restricted:'> SECTOR ............. ADMIN\n> CLEARANCE .......... INSUFFICIENT\n> ACCESS ............. RESTRICTED' }
+  title:{ getapp:'GET THE APP', boot:'INITIALIZING', out:'AUTHENTICATION REQUIRED', granted:'ACCESS GRANTED', pending:'WAITING FOR APPROVAL', paused:'ACCESS PAUSED', maint:'MAINTENANCE MODE', denied:'ACCESS DENIED', restricted:'ACCESS RESTRICTED' },
+  color:{ getapp:'#19e3ff', boot:'#19e3ff', out:'#19e3ff', granted:'#2dff9a', pending:'#ffb84d', paused:'#ff8a3d', maint:'#ffb84d', denied:'#ff2a3a', restricted:'#ff2a3a' },
+  style:{ getapp:'pulse', boot:'warehouse', out:'warehouse', granted:'warehouse', pending:'pulse', paused:'pulse', maint:'pulse', denied:'alarm', restricted:'alarm' },
+  say:{ getapp:'This panel runs as an app. Please download it to continue.', boot:'Initializing systems. Please stand by.', out:'Authentication required. Please sign in to continue.', granted:'{greet}, {name}. Access granted. Welcome back.', pending:'Authorization pending. An administrator will review your request shortly.', paused:'Access paused. Please contact an administrator.', maint:'System maintenance in progress. Please try again later.', denied:'Access denied. This account is not authorized.', restricted:'Access restricted. Please return to the main panels.', badpin:'Authorization code incorrect.', lock:'Too many failed attempts. Authorization locked.', nochannel:'Configuration incomplete. Please set your Twitch channel first.' },
+  lines:{ getapp:'> ACCOUNT ........... APPROVED\n> BROWSER ACCESS ..... ADMINS ONLY\n> THE APP ........... REQUIRED', boot:'> POWER BUS ........ OK\n> NEURAL GRID ....... ONLINE\n> OVERLAY CORE ...... LOADING', out:'> IDENTITY CHECK ..... REQUIRED', granted:'> IDENTITY ........... VERIFIED\n> CLEARANCE .......... GRANTED\n> LOADING PANELS ..... OK', pending:'> IDENTITY ........... RECEIVED\n> APPROVAL ........... PENDING\n> STANDING BY ........', paused:'> ACCOUNT ............ PAUSED\n> ACCESS ............. SUSPENDED', maint:'> SYSTEM ............. MAINTENANCE\n> PANELS ............. LOCKED', denied:'> IDENTITY ........... UNVERIFIED\n> CLEARANCE .......... DENIED\n> ACCESS ............. BLOCKED', restricted:'> SECTOR ............. ADMIN\n> CLEARANCE .......... INSUFFICIENT\n> ACCESS ............. RESTRICTED' }
 };
 let CFG = JSON.parse(JSON.stringify(BOOT_DEF)), MAINT = {}, BCAST = {}, TPL = null;
 function mergeCfg(v) { const o = JSON.parse(JSON.stringify(BOOT_DEF)); if (v) Object.keys(v).forEach(k => { if (o[k] && typeof o[k] === 'object') Object.assign(o[k], v[k] || {}); else o[k] = v[k]; }); return o; }
@@ -632,7 +639,17 @@ const sleep = ms => new Promise(r => { if (skipFlag) return r(); let t; const do
 function skipNow() { skipFlag = true; sleepers.slice().forEach(f => f()); if (TTS) { try { TTS.cancel(); } catch (e) {} } }
 const rgba = (h, a) => { const n = parseInt(String(h).slice(1), 16) || 0; return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
 function buildLamps(R) { const c = $('bCeil'); c.innerHTML = ''; for (let r = 0; r < R; r++) { const l = document.createElement('i'); l.className = 'lamp'; l.dataset.r = r; c.appendChild(l); } }
+const APP_URL = 'https://github.com/CorbinPlayz/Overlay/releases/download/windows-app/Overlay-Control-Setup-1.0.0.exe';
+/* The panel is meant to run as an installed app (Windows app, or installed from the browser). Admins can still use a normal tab.
+   This is a convenience gate in the page, not a security lock. */
+const isApp = () => !!window.overlayApp || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true;
+let deferInstall = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferInstall = e; });
+async function installHelp() {
+  if (deferInstall) { deferInstall.prompt(); await deferInstall.userChoice; deferInstall = null; return; }
+  toast('Phone: Android menu, then Install app. iPhone: Share, then Add to Home Screen. Computer: the install icon at the right of the address bar.', 'ok');
+}
 function sceneActions(st) {
+  if (st === 'getapp') return [['DOWNLOAD FOR WINDOWS', () => { location.href = APP_URL; }, 'pri'], ['INSTALL ON PHONE OR PC', installHelp, ''], ['USE A DIFFERENT ACCOUNT', signOut, '']];
   if (st === 'out') return [['SIGN IN WITH GOOGLE', signIn, 'pri']];
   if (st === 'granted') return [['ENTER CONTROL', () => enterPanel('live'), 'pri']];
   return [['USE A DIFFERENT ACCOUNT', signOut, '']];
@@ -718,12 +735,13 @@ function enterApp(board) {
   showGate(null); buildNav(); $('uname').textContent = me.displayName || me.email || 'User'; $('uav').src = me.photoURL || ''; $('uav').style.display = me.photoURL ? '' : 'none'; $('uiSndBtn').classList.toggle('on', UIS.on);
   reqOff = listen('requests', v => { REQ = v || {}; renderReq(); }, 'Requests');
   if (role === 'admin') buildAdmin(); else loadBoard(board);
-  const want = store.get('tab'); tab(want && want !== 'admin' && document.querySelector('.pane[data-pane="' + want + '"]') || (want === 'admin' && role === 'admin') ? want : 'live');
+  const sp = store.get('startTab'), qt = new URLSearchParams(location.search).get('tab'), want = qt || (sp && sp !== 'last' ? sp : store.get('tab')); tab(want && want !== 'admin' && document.querySelector('.pane[data-pane="' + want + '"]') || (want === 'admin' && role === 'admin') ? want : 'live');
 }
 function watchUser(u) {
   let live = false;
   listen('users/' + u.uid, v => {
     v = v || {};
+    if (v.status === 'approved' && v.board && !isApp()) { if (live) { live = false; if (reqOff) reqOff(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; } role = 'user'; showGate('getapp'); return; }
     if (v.status === 'approved' && v.board) { if (!live) { live = true; role = 'user'; enterApp(v.board); } else if (v.board !== BID) loadBoard(v.board); return; }
     if (live) { live = false; if (reqOff) reqOff(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; }
     role = v.status || 'pending'; showGate(v.status === 'paused' ? 'paused' : v.status === 'denied' ? 'denied' : 'pending');
@@ -892,6 +910,17 @@ function mvBuild() {
   addEventListener('resize', mvDrawAll);
 }
 mvBuild();
+{ const sel = $('startTab'), flip = (b, on) => b.classList.toggle('on', on), D = window.overlayApp;
+  sel.value = store.get('startTab') || 'last'; sel.onchange = () => store.set('startTab', sel.value);
+  const si = $('skipIntroB'), sr = $('startRemoteB'); flip(si, store.get('skipIntro') === '1'); flip(sr, store.get('rdock') === '1');
+  si.onclick = () => { const v = store.get('skipIntro') !== '1'; store.set('skipIntro', v ? '1' : '0'); flip(si, v); };
+  sr.onclick = () => { const v = store.get('rdock') !== '1'; store.set('rdock', v ? '1' : '0'); flip(sr, v); };
+  if (D && D.desktop) {
+    $('deskOnly').hidden = false; const as = $('autoStartB'), ot = $('onTopB');
+    D.autoStart.get().then(v => flip(as, !!v)); as.onclick = async () => flip(as, await D.autoStart.set(!as.classList.contains('on')));
+    ot.onclick = async () => flip(ot, await D.onTop(!ot.classList.contains('on')));
+    $('widgetB').onclick = () => D.widget.toggle();
+  } }
 { let ip = null; const b = $('instApp');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ip = e; b.style.display = ''; });
   b.onclick = async () => { if (ip) { ip.prompt(); await ip.userChoice; ip = null; b.style.display = 'none'; } };
