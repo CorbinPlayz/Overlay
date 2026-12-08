@@ -464,6 +464,19 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
         <div class="panel"><h2>Rules</h2><button class="clipall" data-snd="toggle" onclick="save({clipAll:!state.clipAll})">Accept from everyone</button><span class="hint"> Off means mods and streamer only.</span><div class="fld"><span>Stop long clips after</span><div><button data-ck="clipMax" data-cv="0" onclick="save({clipMax:'0'})">No limit</button><button data-ck="clipMax" data-cv="30" onclick="save({clipMax:'30'})">30 sec</button><button data-ck="clipMax" data-cv="60" onclick="save({clipMax:'60'})">1 min</button><button data-ck="clipMax" data-cv="180" onclick="save({clipMax:'180'})">3 min</button></div></div><div class="fld"><span>Waiting clips per viewer</span><div><button data-ck="clipPer" data-cv="1" onclick="save({clipPer:'1'})">1</button><button data-ck="clipPer" data-cv="2" onclick="save({clipPer:'2'})">2</button><button data-ck="clipPer" data-cv="3" onclick="save({clipPer:'3'})">3</button></div></div><div class="fld"><span>Blocked viewers (tap to unblock)</span><div id="clipBlocked"></div></div></div>
       </section>
 
+      <section class="pane needs" data-pane="cloud">
+        <div class="panel"><h2>Chat word cloud <small id="cwState">stopped</small></h2>
+          <p class="hint" style="margin-top:0">Counts the words viewers type in chat and shows the most-said ones on stream, growing as more people say them. It counts words only, never who said them. Keep the app open while it runs. Needs your Twitch channel on the Live tab.</p>
+          <button class="pri" id="cwGo" type="button" onclick="cwStart()">Start and show</button><button type="button" onclick="cwStop()">Stop and hide</button><button type="button" onclick="cwClear()">Start the count over</button>
+          <div class="fld" style="margin-top:12px"><span>Look</span><div><button data-cwstyle="cloud" onclick="save({cwStyle:'cloud'});cwPub()">Word cloud</button><button data-cwstyle="top" onclick="save({cwStyle:'top'});cwPub()">Just the top word</button></div></div>
+          <div class="fld"><span>Count words from the last</span><select id="cwWin"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="0">The whole stream</option></select></div>
+          <div class="fld"><span>How many words to show</span><select id="cwMax"><option value="6">6</option><option value="10">10</option><option value="14">14</option><option value="20">20</option></select></div>
+          <div><button type="button" id="cwCommonB" data-snd="toggle">Skip little words (the, and, is…)</button></div>
+          <div class="fld"><span>Words to never show (separate with commas)</span><input type="text" id="cwBlock" maxlength="300" placeholder="example: badword, spoiler"></div>
+          <p class="hint">Links, @names and commands that start with ! are ignored. Each person can add a word once every few seconds, so spamming does not take over.</p></div>
+        <div class="panel"><h2>Right now</h2><div id="cwRes" class="hint">Nothing counted yet.</div><div data-move="cloud"></div></div>
+      </section>
+
       <section class="pane needs" data-pane="poll">
         <div class="panel"><h2>Chat poll <small id="plState">not running</small></h2>
           <div class="fld"><span>Question</span><input type="text" id="plQ" maxlength="60" placeholder="What should we play next?"></div>
@@ -634,13 +647,14 @@ const ICON = {
   style:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="11" r="1"/></svg>',
   sound:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
   guide:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg>',
+  cloud:'<svg viewBox="0 0 24 24"><path d="M6 17a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.4A4.5 4.5 0 0 1 18 17z"/></svg>',
   poll:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
   game:'<svg viewBox="0 0 24 24"><path d="M3 20h4M10 20h4M17 20h4"/><path d="M4 15l2-7 2 7M14 15V9h3a2 2 0 0 1 0 4h-3"/></svg>',
   req:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>',
   admin:'<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>'
 };
 const NAV_GROUPS = { live:'Stream', goal:'Alerts', clips:'Chat', style:'Customize', guide:'Help', admin:'Owner' };
-const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['style','Style'], ['sound','Sound'], ['guide','Setup guide'], ['req','Requests']];
+const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['cloud','Word cloud'], ['style','Style'], ['sound','Sound'], ['guide','Setup guide'], ['req','Requests']];
 
 /* ---------- boot sequence, access scenes and the voice ---------- */
 const BOOT_DEF = {
@@ -763,7 +777,7 @@ function tab(t) {
   store.set('tab', t);
 }
 function clearSubs() { subs.forEach(f => f()); subs = []; }
-function leaveApp() { if (window.plReset) plReset(); if (window.gmStop) gmStop(); if (window.clipReset) clipReset(); clearSubs(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; $$('[data-pane="admin"]').forEach(e => e.remove()); $('boardSel').style.display = 'none'; }
+function leaveApp() { if (window.plReset) plReset(); if (window.cwReset) cwReset(); if (window.gmStop) gmStop(); if (window.clipReset) clipReset(); clearSubs(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; $$('[data-pane="admin"]').forEach(e => e.remove()); $('boardSel').style.display = 'none'; }
 function signOut() { auth.signOut(); }
 function listen(path, cb, label) { const r = db.ref(path), f = s => cb(s.val()), off = () => r.off('value', f); r.on('value', f, e => toast((label || path) + ' unavailable: ' + e.message, 'err')); subs.push(off); return off; }
 let reqOff = null;
@@ -801,7 +815,7 @@ function save(p) {
   Object.assign(state, p); ref.update(p).catch(e => toast(/permission/i.test(e.message) ? 'This account is not allowed to change board "' + BID + '". Ask the admin to use Move to board or Repair link.' : 'Save failed: ' + e.message, 'err'));
 }
 function loadBoard(id) {
-  if (window.gmReset) gmReset(); if (window.clipReset) clipReset(); if (window.plReset) plReset();
+  if (window.gmReset) gmReset(); if (window.clipReset) clipReset(); if (window.plReset) plReset(); if (window.cwReset) cwReset();
   if (offBoard) { offBoard(); offBoard = null; }
   BID = id || null; state = { page:'score', scoreA:0, scoreB:0 }; filled = false;
   $('boardChip').textContent = BID || 'none'; document.body.classList.toggle('nob', !BID);
@@ -815,6 +829,7 @@ function setScore(sel, v) { $$(sel).forEach(e => { if (e.textContent !== String(
 function render() {
   const s = state;
   if (!filled) { filled = true; Object.keys(FILL).forEach(k => $(k).value = s[k] != null ? s[k] : FILL[k]); setTimeout(() => window.plResume && plResume(), 0); }
+  if ($('cwWin')) { if (document.activeElement !== $('cwBlock')) $('cwBlock').value = s.cwBlock || ''; $('cwWin').value = String(s.cwWin == null ? 60 : s.cwWin); $('cwMax').value = String(s.cwMax || 14); $('cwCommonB').classList.toggle('on', s.cwKeepCommon !== true); $$('[data-cwstyle]').forEach(b => b.classList.toggle('on', b.dataset.cwstyle === (s.cwStyle === 'top' ? 'top' : 'cloud'))); }
   if (window.plUI && !PL.on) plUI(); if (window.gsRender) gsRender();
   ['A', 'B'].forEach(t => { setScore('[data-s="' + t + '"]', s['score' + t] || 0); const n = s['name' + t] || 'TEAM ' + t; $$('[data-name="' + t + '"]').forEach(e => e.textContent = n); $('name' + t).placeholder = n; });
   colorIds.forEach(id => $(id).value = s[id] || COLORDEF[id]);
@@ -885,12 +900,14 @@ const MVK = {
     home() { return gpCenter(state.gmPos || 'bc', this.size()); }, label() { return 'Preset: ' + (state.gmPos || 'bc'); }, reset:{} },
   poll:{ name:'poll', kx:'pMx', ky:'pMy', m:() => [40, 40, 40], size() { const n = (state.poll && state.poll.opts && state.poll.opts.length) || 3; return { w:560, h:90 + 62 * n }; },
     home() { const z = this.size(); return { x:(40 + z.w / 2) / 1920, y:.5 }; }, label() { return 'Default position'; }, reset:{} },
+  cloud:{ name:'word cloud', kx:'cMx', ky:'cMy', m:() => [40, 40, 40], size() { return { w:560, h:300 }; },
+    home() { const z = this.size(); return { x:(1920 - 40 - z.w / 2) / 1920, y:.5 }; }, label() { return 'Default position'; }, reset:{} },
   gl:{ name:'leaderboard', kx:'glMx', ky:'glMy', m:() => [40, 40, 40], size() { const s = clampSc(state.glScale, .4, 2); return { w:400 * s, h:(86 + 41 * Math.min(10, Math.max(3, +state.gmTop || 5))) * s }; },
     home() { return gpCenter(state.glPos || 'cr', this.size()); }, label() { return 'Preset: ' + (state.glPos || 'cr'); }, reset:{} }
 };
 /* Sizes come from a hidden copy of the real overlay (so they match exactly); the estimates above are the fallback. */
 let mvFrame = null, mvFrameId = null;
-const MVID = { goal:'goal', score:'score', timer:'timer', lower:'lower', poll:'pollBox' };
+const MVID = { goal:'goal', score:'score', timer:'timer', lower:'lower', poll:'pollBox', cloud:'cloudBox' };
 function mvEnsureFrame() {
   if (!BID || (mvFrame && mvFrameId === BID)) return;
   if (mvFrame) mvFrame.remove();
@@ -1556,6 +1573,49 @@ function gmChat() {
   ws.onclose = () => { GM.wsOk = false; gmUI(); if (GM.ws === ws && GM.run) GM.wsT = setTimeout(() => { GM.ws = null; GM.wsCh = ''; gmChat(); }, 5000); };
   ws.onerror = () => { try { ws.close(); } catch (e) {} };
 }
+/* ---------- chat word cloud ---------- */
+const CW = { run:false, ws:null, wsCh:'', wsT:null, tick:null, ev:[], last:{}, sig:'' };
+const CW_COMMON = new Set('the a an and or but if so to of in on at for with from by as is are was were be been am it its this that these those i you he she we they me my your our their him her them us not no do does did have has had will would can could just im ive dont thats what when how why who which there here then than too very'.split(' '));
+function cwTokens(t) {
+  t = String(t || '').replace(/https?:\/\/\S+/gi, ' ').replace(/@\w+/g, ' '); if (/^\s*!/.test(t)) return [];
+  const bl = new Set(String(state.cwBlock || '').toLowerCase().split(/[,\n]/).map(x => x.trim()).filter(Boolean)), out = new Set();
+  (t.match(/[A-Za-z0-9][A-Za-z0-9'_-]*/g) || []).forEach(w => { w = w.toLowerCase().replace(/^['_-]+|['_-]+$/g, ''); if (w.length < 2 || w.length > 20 || /^\d+$/.test(w) || bl.has(w)) return; if (state.cwKeepCommon !== true && CW_COMMON.has(w)) return; out.add(w); });
+  return [...out];
+}
+function cwIngest(user, text, now) {
+  now = now || Date.now(); cwTokens(text).forEach(w => { const k = user + '|' + w; if (CW.last[k] && now - CW.last[k] < 8000) return; CW.last[k] = now; CW.ev.push({ t:now, w }); });
+  if (CW.ev.length > 20000) CW.ev.splice(0, 5000);
+}
+function cwTop(now) {
+  now = now || Date.now(); const win = (+state.cwWin === 0 ? 0 : (+state.cwWin || 60)) * 1000, m = new Map();
+  if (win) CW.ev = CW.ev.filter(e => now - e.t <= win); CW.ev.forEach(e => m.set(e.w, (m.get(e.w) || 0) + 1));
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, Math.min(24, Math.max(3, +state.cwMax || 14)));
+}
+function cwPub(force) {
+  if (!ref) return; const w = CW.run ? cwTop() : [], sig = (CW.run ? 1 : 0) + '|' + (state.cwStyle || '') + '|' + JSON.stringify(w);
+  const res = $('cwRes'); if (res) res.innerHTML = w.length ? w.slice(0, 8).map(x => '<div>' + x[0].replace(/</g, '') + ' — ' + x[1] + '</div>').join('') : 'Nothing counted yet.';
+  if (sig === CW.sig && !force) return; CW.sig = sig; ref.update({ cloud:{ on:CW.run, style:state.cwStyle === 'top' ? 'top' : 'cloud', words:w } }).catch(() => {});
+}
+function cwStart() {
+  if (!ref) return toast('Pick a board first.', 'err'); if (!String(state.gChan || '').trim()) return toast('Set your Twitch channel on the Live tab first.', 'err');
+  CW.run = true; cwChat(); clearInterval(CW.tick); CW.tick = setInterval(() => cwPub(), 2000); cwPub(true); cwUI();
+}
+function cwStop() { CW.run = false; clearInterval(CW.tick); clearTimeout(CW.wsT); if (CW.ws) { CW.ws.onclose = null; try { CW.ws.close(); } catch (e) {} } CW.ws = null; CW.wsCh = ''; cwPub(true); cwUI(); }
+function cwClear() { CW.ev = []; CW.last = {}; cwPub(true); toast('Count started over', 'ok'); }
+function cwReset() { clearInterval(CW.tick); clearTimeout(CW.wsT); CW.run = false; CW.ev = []; CW.last = {}; CW.sig = ''; if (CW.ws) { CW.ws.onclose = null; try { CW.ws.close(); } catch (e) {} } CW.ws = null; CW.wsCh = ''; }
+function cwUI() { const s = $('cwState'); if (s) s.textContent = CW.run ? (CW.wsOk ? 'counting' : 'connecting to chat…') : 'stopped'; }
+function cwChat() {
+  const ch = String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); if (!CW.run || !ch) return; if (CW.ws && CW.wsCh === ch) return;
+  if (CW.ws) { CW.ws.onclose = null; try { CW.ws.close(); } catch (e) {} } CW.wsCh = ch;
+  const ws = CW.ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands'); ws.send('PASS SCHMOOZE'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + ch); CW.wsOk = true; cwUI(); };
+  ws.onmessage = e => String(e.data).split('\r\n').forEach(l => { if (l.indexOf('PING') === 0) return ws.send('PONG :tmi.twitch.tv'); const m = /^@(\S+) :(\w+)!\w+@\w+\.tmi\.twitch\.tv PRIVMSG #\w+ :(.*)$/.exec(l); if (m && CW.run) cwIngest(m[2].toLowerCase(), m[3]); });
+  ws.onclose = () => { CW.wsOk = false; cwUI(); if (CW.ws === ws && CW.run) CW.wsT = setTimeout(() => { CW.ws = null; CW.wsCh = ''; cwChat(); }, 4000); };
+  ws.onerror = () => { try { ws.close(); } catch (e) {} };
+}
+{ const w = $('cwWin'), m = $('cwMax'), bl = $('cwBlock'), cm = $('cwCommonB'); if (w) {
+  w.onchange = () => save({ cwWin:+w.value }); m.onchange = () => save({ cwMax:+m.value }); bl.onchange = () => save({ cwBlock:bl.value.trim() }); cm.onclick = () => save({ cwKeepCommon:state.cwKeepCommon === true ? false : true });
+} }
 /* ---------- Get started checklist ---------- */
 const gsK = k => 'gs_' + k + '_' + BID, gsDone = k => k === 'chan' ? !!String(state.gChan || '').trim() : store.get(gsK(k)) === '1';
 function gsRender() {
