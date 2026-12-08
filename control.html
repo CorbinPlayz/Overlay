@@ -226,6 +226,11 @@ button:active{transform:scale(.95)}
 .mvbox:active{cursor:grabbing}
 .mvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:360px;margin-bottom:10px}.mvgrid button{margin:0;padding:8px 4px;font-size:12px}
 
+.gs{display:flex;gap:12px;margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:12px;transition:border-color .3s,opacity .3s}
+.gs>b{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--cyan);color:#06101c;font-size:16px}
+.gs .gt{font-weight:700;margin-bottom:4px}.gs .hint{margin:2px 0 8px}
+.gs.done{border-color:rgba(45,255,154,.5);opacity:.78}.gs.done>b{background:var(--green)}
+
 /* ---- docked Remote ---- */
 #rtab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:120;writing-mode:vertical-rl;margin:0;padding:16px 8px;font-size:12px;letter-spacing:.3em;border-radius:12px 0 0 12px;border-right:0;color:var(--cyan);border-color:var(--cyan);transition:transform .25s,opacity .25s}
 #rtab:hover{padding-right:12px}
@@ -342,6 +347,13 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
       <div class="panel" id="noBoard"><h2>No board selected</h2><p class="hint">Open the Admin tab and create a board (or import Caleb's old one), then pick it in the menu at the top.</p></div>
 
       <section class="pane needs" data-pane="live">
+        <div class="panel" id="gsPanel"><h2>Get started <small id="gsCount"></small></h2>
+          <p class="hint" style="margin-top:0">Four quick steps. Tap each button. No tech knowledge needed.</p>
+          <div class="gs" data-gs="chan"><b>1</b><div><div class="gt">Tell us your Twitch name</div><div class="inl"><input type="text" id="gsChan" maxlength="30" placeholder="your Twitch name, like caleb" data-enter="#gsChanB"><button id="gsChanB" type="button" class="pri">Save</button></div></div></div>
+          <div class="gs" data-gs="copy"><b>2</b><div><div class="gt">Put the overlay in OBS</div><p class="hint">Tap Copy. In OBS press the + under Sources, pick Browser, paste the link in the URL box, set Width 1920 and Height 1080, then OK.</p><button id="gsCopyB" type="button" class="pri">Copy the overlay link</button></div></div>
+          <div class="gs" data-gs="test"><b>3</b><div><div class="gt">Check it shows on stream</div><p class="hint">This flashes a hello message on the overlay for a few seconds.</p><button id="gsTestB" type="button" class="pri">Send a test</button></div></div>
+          <div class="gs" data-gs="remote"><b>4</b><div><div class="gt">Meet the Remote</div><p class="hint">The REMOTE tab on the right edge has big buttons for everything you will use during a stream.</p><button id="gsRemB" type="button" class="pri">Show me the Remote</button></div></div>
+          <button type="button" id="gsHide">I'm all set, hide this</button></div>
         <div class="panel"><h2>Your Twitch channel <small data-chan>not set</small></h2>
           <div class="inl"><input type="text" id="gChan" placeholder="Twitch channel name" maxlength="30" data-enter="#gSave"><button id="gSave" onclick="gAutoSave()">Save</button></div>
           <p class="hint">Used by the follower goal, automatic raids, clips and the word game.</p></div>
@@ -363,7 +375,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <a href="remote.html" target="_blank" rel="noopener"><button type="button">Open just the Remote</button></a></div>
         <div class="panel"><h2>App settings</h2>
           <div class="fld"><span>When the app opens, go to</span><select id="startTab"><option value="last">The last page I was on</option><option value="live">Live</option><option value="score">Scoreboard</option><option value="screens">Screens</option><option value="goal">Goal</option><option value="raid">Raid</option><option value="clips">Clips</option><option value="game">Word game</option><option value="style">Style</option></select></div>
-          <div><button type="button" id="skipIntroB" data-snd="toggle">Skip the intro screen</button><button type="button" id="startRemoteB" data-snd="toggle">Open the Remote on start</button></div>
+          <div><button type="button" id="gsShowB">Show the Get started steps again</button><button type="button" id="skipIntroB" data-snd="toggle">Skip the intro screen</button><button type="button" id="startRemoteB" data-snd="toggle">Open the Remote on start</button></div>
           <div id="deskOnly" hidden><p class="hint">Windows app only:</p>
             <button type="button" id="autoStartB" data-snd="toggle">Start with Windows</button><button type="button" id="onTopB" data-snd="toggle">Keep this window on top</button><button type="button" id="widgetB" class="pri">Show the Remote on my desktop</button>
             <div class="fld" style="margin-top:12px"><span>Hotkeys (work even while a game is in front)</span><div id="hkList"></div></div>
@@ -622,6 +634,7 @@ const ICON = {
   style:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="11" r="1"/></svg>',
   sound:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
   guide:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg>',
+  poll:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
   game:'<svg viewBox="0 0 24 24"><path d="M3 20h4M10 20h4M17 20h4"/><path d="M4 15l2-7 2 7M14 15V9h3a2 2 0 0 1 0 4h-3"/></svg>',
   req:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>',
   admin:'<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>'
@@ -802,7 +815,7 @@ function setScore(sel, v) { $$(sel).forEach(e => { if (e.textContent !== String(
 function render() {
   const s = state;
   if (!filled) { filled = true; Object.keys(FILL).forEach(k => $(k).value = s[k] != null ? s[k] : FILL[k]); setTimeout(() => window.plResume && plResume(), 0); }
-  if (window.plUI && !PL.on) plUI();
+  if (window.plUI && !PL.on) plUI(); if (window.gsRender) gsRender();
   ['A', 'B'].forEach(t => { setScore('[data-s="' + t + '"]', s['score' + t] || 0); const n = s['name' + t] || 'TEAM ' + t; $$('[data-name="' + t + '"]').forEach(e => e.textContent = n); $('name' + t).placeholder = n; });
   colorIds.forEach(id => $(id).value = s[id] || COLORDEF[id]);
   $$('[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === (s.page || 'score')));
@@ -962,6 +975,7 @@ mvBuild();
 { const sel = $('startTab'), flip = (b, on) => b.classList.toggle('on', on), D = window.overlayApp;
   sel.value = store.get('startTab') || 'last'; sel.onchange = () => store.set('startTab', sel.value);
   const si = $('skipIntroB'), sr = $('startRemoteB'); flip(si, store.get('skipIntro') === '1'); flip(sr, store.get('rdock') === '1');
+  $('gsShowB').onclick = () => { store.set(gsK('hide'), '0'); gsRender(); toast('Steps are back at the top of the Live tab.', 'ok'); };
   si.onclick = () => { const v = store.get('skipIntro') !== '1'; store.set('skipIntro', v ? '1' : '0'); flip(si, v); };
   sr.onclick = () => { const v = store.get('rdock') !== '1'; store.set('rdock', v ? '1' : '0'); flip(sr, v); };
   if (D && D.desktop) {
@@ -1541,6 +1555,21 @@ function gmChat() {
   });
   ws.onclose = () => { GM.wsOk = false; gmUI(); if (GM.ws === ws && GM.run) GM.wsT = setTimeout(() => { GM.ws = null; GM.wsCh = ''; gmChat(); }, 5000); };
   ws.onerror = () => { try { ws.close(); } catch (e) {} };
+}
+/* ---------- Get started checklist ---------- */
+const gsK = k => 'gs_' + k + '_' + BID, gsDone = k => k === 'chan' ? !!String(state.gChan || '').trim() : store.get(gsK(k)) === '1';
+function gsRender() {
+  const P = $('gsPanel'); if (!P) return; const hid = store.get(gsK('hide')) === '1', keys = ['chan', 'copy', 'test', 'remote'];
+  P.style.display = hid || !BID ? 'none' : ''; if (hid) return;
+  let n = 0; keys.forEach(k => { const d = gsDone(k); n += d; const e = P.querySelector('[data-gs="' + k + '"]'); e.classList.toggle('done', d); e.querySelector('b').textContent = d ? '\u2713' : keys.indexOf(k) + 1; });
+  $('gsCount').textContent = n + ' of 4 done'; if (document.activeElement !== $('gsChan')) $('gsChan').value = state.gChan || '';
+}
+{ const P = $('gsPanel');
+  $('gsChanB').onclick = () => { const v = $('gsChan').value.trim().toLowerCase().replace(/^@|^https?:\/\/(www\.)?twitch\.tv\//, '').replace(/[^a-z0-9_]/g, ''); if (!v) return toast('Type your Twitch name first.', 'err'); save({ gChan:v }); if ($('gChan')) $('gChan').value = v; gsRender(); toast('Saved', 'ok'); };
+  $('gsCopyB').onclick = async () => { const t = $('boardLink').value; if (!t) return toast('Nothing to copy yet.', 'err'); try { await navigator.clipboard.writeText(t); } catch (e) { $('boardLink').select && $('boardLink').select(); document.execCommand && document.execCommand('copy'); } store.set(gsK('copy'), '1'); gsRender(); toast('Link copied. Paste it into OBS.', 'ok'); };
+  $('gsTestB').onclick = () => { const was = { lowN:state.lowN, lowR:state.lowR, lowOn:state.lowOn, page:state.page }; save({ lowN:'Hello from Overlay', lowR:'It works!', lowOn:true, page:'score' }); store.set(gsK('test'), '1'); gsRender(); toast('Look at your stream for a moment.', 'ok'); setTimeout(() => save({ lowOn:!!was.lowOn, lowN:was.lowN || '', lowR:was.lowR || '' }), 6000); };
+  $('gsRemB').onclick = () => { store.set(gsK('remote'), '1'); document.body.classList.add('rd-open'); $('rdock').setAttribute('aria-hidden', 'false'); const f = $('rdb'); if (!f.firstChild) $('rtab').click(); gsRender(); };
+  $('gsHide').onclick = () => { store.set(gsK('hide'), '1'); gsRender(); };
 }
 /* ---------- Twitch polls (mods start them on Twitch, this mirrors them to the stream) ---------- */
 const TW = { ws:null, tok:null, user:null, ok:false, t:null, keep:null };
