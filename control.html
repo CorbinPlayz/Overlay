@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Overlay Control</title>
+<meta name="theme-color" content="#050914"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -355,10 +356,11 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <p class="hint">Quick times:</p>
           <button class="sm" onclick="quickT(60)">1:00</button><button class="sm" onclick="quickT(180)">3:00</button><button class="sm" onclick="quickT(300)">5:00</button><button class="sm" onclick="quickT(600)">10:00</button><button class="sm" onclick="quickT(900)">15:00</button>
         </div>
-      <div class="panel"><h2>Quick Remote app</h2>
-          <p class="hint" style="margin-top:0">Big one-tap buttons (scores, timer, screens, lower third, goal) in a small window. No browser tabs: install it once and it opens like a normal app from the desktop, taskbar or phone home screen. It stays signed in.</p>
-          <a href="remote.html" target="_blank" rel="noopener"><button class="pri" type="button">Open the Remote</button></a>
-          <p class="hint">To install: open it, then click the install icon at the right of the address bar (Chrome or Edge on a computer), or Share, then Add to Home Screen on iPhone / menu, then Install app on Android.</p></div>
+      <div class="panel"><h2>Install as an app</h2>
+          <p class="hint" style="margin-top:0">Installs this whole control panel as a normal app: its own window, no browser tabs, opens from the desktop or taskbar and stays signed in. The Remote tab on the right edge comes with it, and Release pops it into a small window of its own.</p>
+          <button class="pri" type="button" id="instApp" style="display:none">Install the app</button>
+          <p class="hint" id="instHelp">To install: click the install icon at the right of the address bar (Chrome or Edge on a computer), or Share, then Add to Home Screen on iPhone / menu, then Install app on Android.</p>
+          <a href="remote.html" target="_blank" rel="noopener"><button type="button">Open just the Remote</button></a></div>
       </section>
 
       <section class="pane needs" data-pane="score">
@@ -890,6 +892,11 @@ function mvBuild() {
   addEventListener('resize', mvDrawAll);
 }
 mvBuild();
+{ let ip = null; const b = $('instApp');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ip = e; b.style.display = ''; });
+  b.onclick = async () => { if (ip) { ip.prompt(); await ip.userChoice; ip = null; b.style.display = 'none'; } };
+  addEventListener('appinstalled', () => { b.style.display = 'none'; $('instHelp').textContent = 'Installed. Open it from your desktop or taskbar.'; });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); }
 /* Remote: clipped to the side of the panel; Release pops it out into a small window of its own */
 (function () {
   let win = null, watch = null, frame = null;
