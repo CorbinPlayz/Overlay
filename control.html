@@ -518,7 +518,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
 
       <section class="pane needs" data-pane="fun">
         <div class="panel"><h2>Viewer fun <small id="fxSt">off</small></h2>
-          <p class="hint" style="margin-top:0">When 3 different people type <b>W</b> within 10 seconds, confetti blasts in from both sides. When 3 type <b>L</b>, big L's fall. Each one then waits 30 seconds. No sound. Keep this panel open while you stream.</p>
+          <p class="hint" style="margin-top:0"><b>Paused for now</b> while these get a better look.</p><p class="hint">When 3 different people type <b>W</b> within 10 seconds, confetti blasts in from both sides. When 3 type <b>L</b>, big L's fall. Each one then waits 30 seconds. No sound. Keep this panel open while you stream.</p>
           <button type="button" class="fxon" data-snd="toggle" onclick="save({fxOn:!state.fxOn})">Viewer fun on</button></div>
         <div class="panel"><h2>Try it</h2><p class="hint" style="margin-top:0">Plays on the overlay right away.</p>
           <button type="button" onclick="save({fxW:Date.now()})">Test W confetti</button><button type="button" onclick="save({fxL:Date.now()})">Test falling L's</button></div>
@@ -1909,6 +1909,7 @@ function clipSync() {
 }
 clipDraw();
 /* ---------- viewer fun (W / L) and moderation (timeouts) ---------- */
+const FX_PAUSED = true;   // W / L effects are off while they are redesigned
 const MOD = { ws:null, ch:'', t:null, ok:false, who:{ w:{}, l:{} }, last:{ w:0, l:0 }, list:[], clearedAt:0 };
 function modLine(line) {
   const m = /^@(\S+) :\S+ (PRIVMSG|CLEARCHAT) #\w+(?: :?(.*))?$/.exec(line); if (!m) return;
@@ -1920,7 +1921,7 @@ function modLine(line) {
     if (state.jailOn && secs > 1) modJail(name, secs, at);
     return;
   }
-  if (!state.fxOn) return;
+  if (FX_PAUSED || !state.fxOn) return;
   const text = String(m[3] || '').replace(/[\u200B-\u200D\u034F\u{E0000}]/gu, '').trim(), k = /^w[w\s!.]*$/i.test(text) ? 'w' : /^l[l\s!.]*$/i.test(text) ? 'l' : ''; if (!k) return;
   const who = MOD.who[k], key = k === 'w' ? 'fxW' : 'fxL';
   who[t['user-id'] || line.split(' ')[1]] = at;
@@ -1938,7 +1939,7 @@ function modDraw() {
 }
 function modUI() {
   $('modSt').textContent = !MOD.ch ? 'set your channel on the Live tab' : MOD.ok ? 'watching #' + MOD.ch : 'connecting';
-  $('fxSt').textContent = !state.fxOn ? 'off' : !MOD.ch ? 'set your channel on the Live tab' : MOD.ok ? 'listening to #' + MOD.ch : 'connecting';
+  $('fxSt').textContent = FX_PAUSED ? 'paused' : !state.fxOn ? 'off' : !MOD.ch ? 'set your channel on the Live tab' : MOD.ok ? 'listening to #' + MOD.ch : 'connecting';
 }
 function modClose() { clearTimeout(MOD.t); if (MOD.ws) { MOD.ws.onclose = null; try { MOD.ws.close(); } catch (e) {} MOD.ws = null; } MOD.ok = false; }
 function modOpen() {
@@ -1950,7 +1951,7 @@ function modOpen() {
   modUI();
 }
 function modSync() {
-  $$('.fxon').forEach(b => b.classList.toggle('on', !!state.fxOn)); $$('.jailon').forEach(b => b.classList.toggle('on', !!state.jailOn));
+  $$('.fxon').forEach(b => b.classList.toggle('on', !FX_PAUSED && !!state.fxOn)); if (FX_PAUSED) $$('[data-pane="fun"] button').forEach(b => b.disabled = true); $$('.jailon').forEach(b => b.classList.toggle('on', !!state.jailOn));
   const ch = String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
   if (ch !== MOD.ch) { MOD.ch = ch; modOpen(); } else modUI();
 }
