@@ -1,5 +1,5 @@
 /* Overlay Control as a Windows app. It opens the live website, so every update you push shows up here automatically. */
-const { app, BrowserWindow, shell, session, ipcMain, screen } = require('electron');
+const { app, BrowserWindow, shell, session, ipcMain, screen, globalShortcut } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -31,6 +31,12 @@ ipcMain.handle('w:pin', (e, v) => { widgetPinned = v; writeState({ pinned: v });
 ipcMain.handle('w:close', () => { if (widget) widget.close(); });
 ipcMain.handle('as:get', () => app.getLoginItemSettings().openAtLogin);
 ipcMain.handle('as:set', (e, v) => { app.setLoginItemSettings({ openAtLogin: v }); return app.getLoginItemSettings().openAtLogin; });
+ipcMain.handle('hk:set', (e, map) => {   // global hotkeys: work while another program (a game) is in front
+  globalShortcut.unregisterAll(); const failed = [];
+  Object.entries(map || {}).forEach(([id, acc]) => { if (!acc) return; let ok = false; try { ok = globalShortcut.register(acc, () => { if (win) win.webContents.send('hk', id); }); } catch (er) {} if (!ok) failed.push(id); });
+  return failed;
+});
+app.on('will-quit', () => globalShortcut.unregisterAll());
 ipcMain.handle('top:set', (e, v) => { if (win) win.setAlwaysOnTop(v); return v; });
 function make() {
   win = new BrowserWindow({

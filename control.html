@@ -366,6 +366,9 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <div><button type="button" id="skipIntroB" data-snd="toggle">Skip the intro screen</button><button type="button" id="startRemoteB" data-snd="toggle">Open the Remote on start</button></div>
           <div id="deskOnly" hidden><p class="hint">Windows app only:</p>
             <button type="button" id="autoStartB" data-snd="toggle">Start with Windows</button><button type="button" id="onTopB" data-snd="toggle">Keep this window on top</button><button type="button" id="widgetB" class="pri">Show the Remote on my desktop</button>
+            <div class="fld" style="margin-top:12px"><span>Hotkeys (work even while a game is in front)</span><div id="hkList"></div></div>
+            <button type="button" id="hkSave" class="pri">Save hotkeys</button><button type="button" id="hkReset">Back to defaults</button>
+            <p class="hint">Click a box and press the keys you want. Use at least Ctrl or Alt so it does not clash with typing.</p>
             <p class="hint">The desktop Remote is a small frameless window you can drag anywhere and leave sitting on your desktop. It remembers where you put it.</p></div>
           <p class="hint">Phone home screen: install the app, then long-press its icon for quick links to the Remote, Scoreboard and Goal.</p></div>
       </section>
@@ -447,6 +450,17 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
         <div class="panel"><h2>Waiting <small id="clipN"></small></h2><div id="clipList"></div><button class="sm" onclick="clipClear()">Clear list</button></div>
         <div class="panel"><h2>Player look</h2><div class="fld"><span>Video size</span><div><button data-ck="clipSize" data-cv="100" onclick="save({clipSize:'100'})">Full</button><button data-ck="clipSize" data-cv="85" onclick="save({clipSize:'85'})">Large</button><button data-ck="clipSize" data-cv="70" onclick="save({clipSize:'70'})">Medium</button></div></div><div class="fld"><span>Frame</span><div><button data-ck="clipFrame" data-cv="none" onclick="save({clipFrame:'none'})">None</button><button data-ck="clipFrame" data-cv="line" onclick="save({clipFrame:'line'})">Thin line</button><button data-ck="clipFrame" data-cv="glow" onclick="save({clipFrame:'glow'})">Neon glow</button></div></div><div class="fld"><span>Pop in</span><div><button data-ck="clipAnim" data-cv="zoom" onclick="save({clipAnim:'zoom'})">Zoom</button><button data-ck="clipAnim" data-cv="slide" onclick="save({clipAnim:'slide'})">Slide up</button><button data-ck="clipAnim" data-cv="none" onclick="save({clipAnim:'none'})">None</button></div></div><div class="fld"><span>Name tag</span><div><button data-ck="clipTag" data-cv="on" onclick="save({clipTag:'on'})">Show who sent it</button><button data-ck="clipTag" data-cv="off" onclick="save({clipTag:'off'})">Hide</button></div></div><p class="hint">The frame and name tag use the accent color from the Style tab. No sounds are added.</p></div>
         <div class="panel"><h2>Rules</h2><button class="clipall" data-snd="toggle" onclick="save({clipAll:!state.clipAll})">Accept from everyone</button><span class="hint"> Off means mods and streamer only.</span><div class="fld"><span>Stop long clips after</span><div><button data-ck="clipMax" data-cv="0" onclick="save({clipMax:'0'})">No limit</button><button data-ck="clipMax" data-cv="30" onclick="save({clipMax:'30'})">30 sec</button><button data-ck="clipMax" data-cv="60" onclick="save({clipMax:'60'})">1 min</button><button data-ck="clipMax" data-cv="180" onclick="save({clipMax:'180'})">3 min</button></div></div><div class="fld"><span>Waiting clips per viewer</span><div><button data-ck="clipPer" data-cv="1" onclick="save({clipPer:'1'})">1</button><button data-ck="clipPer" data-cv="2" onclick="save({clipPer:'2'})">2</button><button data-ck="clipPer" data-cv="3" onclick="save({clipPer:'3'})">3</button></div></div><div class="fld"><span>Blocked viewers (tap to unblock)</span><div id="clipBlocked"></div></div></div>
+      </section>
+
+      <section class="pane needs" data-pane="poll">
+        <div class="panel"><h2>Chat poll <small id="plState">not running</small></h2>
+          <div class="fld"><span>Question</span><input type="text" id="plQ" maxlength="60" placeholder="What should we play next?"></div>
+          <div class="grid2" style="gap:10px"><div class="fld"><span>Option 1</span><input type="text" id="plO0" maxlength="28"></div><div class="fld"><span>Option 2</span><input type="text" id="plO1" maxlength="28"></div><div class="fld"><span>Option 3 (optional)</span><input type="text" id="plO2" maxlength="28"></div><div class="fld"><span>Option 4 (optional)</span><input type="text" id="plO3" maxlength="28"></div></div>
+          <div class="fld"><span>Voting time</span><select id="plDur"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="0">Until I end it</option></select></div>
+          <button class="pri" onclick="plStart()">Start poll</button><button onclick="plEnd()">End now</button><button class="danger" onclick="plHide()">Hide from screen</button>
+          <p class="hint">Viewers vote by typing 1, 2, 3 or 4 in chat (or !vote 2). One vote each, and they can change it. This panel counts the votes, so keep the app open while a poll runs. Needs your Twitch channel set on the Live tab.</p></div>
+        <div class="panel"><h2>Live results</h2><div id="plRes" class="hint">No poll yet.</div>
+          <div data-move="poll"></div></div>
       </section>
 
       <section class="pane needs" data-pane="game">
@@ -606,7 +620,7 @@ const ICON = {
   admin:'<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>'
 };
 const NAV_GROUPS = { live:'Stream', goal:'Alerts', clips:'Chat', style:'Customize', guide:'Help', admin:'Owner' };
-const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['clips','Clips'], ['game','Word game'], ['style','Style'], ['sound','Sound'], ['guide','Setup guide'], ['req','Requests']];
+const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['style','Style'], ['sound','Sound'], ['guide','Setup guide'], ['req','Requests']];
 
 /* ---------- boot sequence, access scenes and the voice ---------- */
 const BOOT_DEF = {
@@ -729,7 +743,7 @@ function tab(t) {
   store.set('tab', t);
 }
 function clearSubs() { subs.forEach(f => f()); subs = []; }
-function leaveApp() { if (window.gmStop) gmStop(); if (window.clipReset) clipReset(); clearSubs(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; $$('[data-pane="admin"]').forEach(e => e.remove()); $('boardSel').style.display = 'none'; }
+function leaveApp() { if (window.plReset) plReset(); if (window.gmStop) gmStop(); if (window.clipReset) clipReset(); clearSubs(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; $$('[data-pane="admin"]').forEach(e => e.remove()); $('boardSel').style.display = 'none'; }
 function signOut() { auth.signOut(); }
 function listen(path, cb, label) { const r = db.ref(path), f = s => cb(s.val()), off = () => r.off('value', f); r.on('value', f, e => toast((label || path) + ' unavailable: ' + e.message, 'err')); subs.push(off); return off; }
 let reqOff = null;
@@ -767,7 +781,7 @@ function save(p) {
   Object.assign(state, p); ref.update(p).catch(e => toast(/permission/i.test(e.message) ? 'This account is not allowed to change board "' + BID + '". Ask the admin to use Move to board or Repair link.' : 'Save failed: ' + e.message, 'err'));
 }
 function loadBoard(id) {
-  if (window.gmReset) gmReset(); if (window.clipReset) clipReset();
+  if (window.gmReset) gmReset(); if (window.clipReset) clipReset(); if (window.plReset) plReset();
   if (offBoard) { offBoard(); offBoard = null; }
   BID = id || null; state = { page:'score', scoreA:0, scoreB:0 }; filled = false;
   $('boardChip').textContent = BID || 'none'; document.body.classList.toggle('nob', !BID);
@@ -780,7 +794,8 @@ function loadBoard(id) {
 function setScore(sel, v) { $$(sel).forEach(e => { if (e.textContent !== String(v)) { e.textContent = v; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } }); }
 function render() {
   const s = state;
-  if (!filled) { filled = true; Object.keys(FILL).forEach(k => $(k).value = s[k] != null ? s[k] : FILL[k]); }
+  if (!filled) { filled = true; Object.keys(FILL).forEach(k => $(k).value = s[k] != null ? s[k] : FILL[k]); setTimeout(() => window.plResume && plResume(), 0); }
+  if (window.plUI && !PL.on) plUI();
   ['A', 'B'].forEach(t => { setScore('[data-s="' + t + '"]', s['score' + t] || 0); const n = s['name' + t] || 'TEAM ' + t; $$('[data-name="' + t + '"]').forEach(e => e.textContent = n); $('name' + t).placeholder = n; });
   colorIds.forEach(id => $(id).value = s[id] || COLORDEF[id]);
   $$('[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === (s.page || 'score')));
@@ -848,12 +863,14 @@ const MVK = {
     home() { const z = this.size(); return { x:(80 + z.w / 2) / 1920, y:(1080 - 90 - z.h / 2) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
   gm:{ name:'word box', kx:'gmMx', ky:'gmMy', m:() => [40, 40, 40], size() { const s = clampSc(state.gmScale, .4, 2); return { w:940 * s, h:300 * s }; },
     home() { return gpCenter(state.gmPos || 'bc', this.size()); }, label() { return 'Preset: ' + (state.gmPos || 'bc'); }, reset:{} },
+  poll:{ name:'poll', kx:'pMx', ky:'pMy', m:() => [40, 40, 40], size() { const n = (state.poll && state.poll.opts && state.poll.opts.length) || 3; return { w:560, h:90 + 62 * n }; },
+    home() { const z = this.size(); return { x:(40 + z.w / 2) / 1920, y:.5 }; }, label() { return 'Default position'; }, reset:{} },
   gl:{ name:'leaderboard', kx:'glMx', ky:'glMy', m:() => [40, 40, 40], size() { const s = clampSc(state.glScale, .4, 2); return { w:400 * s, h:(86 + 41 * Math.min(10, Math.max(3, +state.gmTop || 5))) * s }; },
     home() { return gpCenter(state.glPos || 'cr', this.size()); }, label() { return 'Preset: ' + (state.glPos || 'cr'); }, reset:{} }
 };
 /* Sizes come from a hidden copy of the real overlay (so they match exactly); the estimates above are the fallback. */
 let mvFrame = null, mvFrameId = null;
-const MVID = { goal:'goal', score:'score', timer:'timer', lower:'lower' };
+const MVID = { goal:'goal', score:'score', timer:'timer', lower:'lower', poll:'pollBox' };
 function mvEnsureFrame() {
   if (!BID || (mvFrame && mvFrameId === BID)) return;
   if (mvFrame) mvFrame.remove();
@@ -871,6 +888,29 @@ function mvMeasured(k) {
 }
 Object.keys(MVK).forEach(k => { const est = MVK[k].size; MVK[k].size = () => mvMeasured(k) || est.call(MVK[k]); });
 const mvLive = {}, mvBusy = {};
+/* ---------- global hotkeys (Windows app) ---------- */
+const HK = {
+  hide:{ label:'Hide or show everything', def:'Control+Alt+H', run() { if (state.page === 'off') save({ page:store.get('prevPage') || 'score' }); else { store.set('prevPage', state.page || 'score'); save({ page:'off' }); } } },
+  a1:{ label:'Left team +1', def:'Control+Alt+1', run() { add('A', 1); } },
+  b1:{ label:'Right team +1', def:'Control+Alt+2', run() { add('B', 1); } },
+  timer:{ label:'Timer start or pause', def:'Control+Alt+T', run() { state.tRun ? pauseT() : startT(); } },
+  lower:{ label:'Lower third on or off', def:'Control+Alt+L', run() { toggleLower(); } },
+  goal:{ label:'Follower goal +1', def:'Control+Alt+G', run() { gAdd(1); } },
+  pollend:{ label:'End the poll', def:'Control+Alt+P', run() { plEnd(); } }
+};
+function hkMap() { let m = {}; try { m = JSON.parse(store.get('hotkeys') || '{}'); } catch (e) {} const o = {}; Object.keys(HK).forEach(k => o[k] = m[k] != null ? m[k] : HK[k].def); return o; }
+function hkInit(D) {
+  const L = $('hkList'), cur = hkMap(); L.innerHTML = '';
+  Object.keys(HK).forEach(k => { const r = document.createElement('div'); r.style.cssText = 'display:grid;grid-template-columns:1fr 170px;gap:8px;align-items:center;margin-top:6px'; r.innerHTML = '<span>' + HK[k].label + '</span><input type="text" readonly data-k="' + k + '" value="' + cur[k] + '">'; L.appendChild(r); });
+  L.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => {
+    e.preventDefault(); if (e.key === 'Backspace' || e.key === 'Delete') { i.value = ''; return; } if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) return;
+    const k = e.key.length === 1 ? e.key.toUpperCase() : ({ ' ':'Space', ArrowUp:'Up', ArrowDown:'Down', ArrowLeft:'Left', ArrowRight:'Right' }[e.key] || e.key);
+    i.value = [e.ctrlKey && 'Control', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Super', k].filter(Boolean).join('+');
+  }));
+  const apply = async () => { const m = {}; L.querySelectorAll('input').forEach(i => m[i.dataset.k] = i.value); store.set('hotkeys', JSON.stringify(m)); const bad = await D.hotkeys.set(m); toast(bad.length ? 'Could not claim: ' + bad.map(k => HK[k].label).join(', ') + ' (another program uses it).' : 'Hotkeys saved.', bad.length ? 'err' : 'ok'); };
+  $('hkSave').onclick = apply; $('hkReset').onclick = () => { store.set('hotkeys', '{}'); hkInit(D); apply(); };
+  D.hotkeys.on(id => { if (!HK[id] || !ref) return; HK[id].run(); toast(HK[id].label, 'ok'); }); D.hotkeys.set(cur);
+}
 const mvFree = k => typeof state[MVK[k].kx] === 'number' && typeof state[MVK[k].ky] === 'number';
 const mvCenter = k => mvLive[k] || (mvFree(k) ? { x:state[MVK[k].kx], y:state[MVK[k].ky] } : MVK[k].home());
 function mvDraw(k) {
@@ -922,6 +962,7 @@ mvBuild();
     D.autoStart.get().then(v => flip(as, !!v)); as.onclick = async () => flip(as, await D.autoStart.set(!as.classList.contains('on')));
     ot.onclick = async () => flip(ot, await D.onTop(!ot.classList.contains('on')));
     $('widgetB').onclick = () => D.widget.toggle();
+    hkInit(D);
   } }
 { let ip = null; const b = $('instApp');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ip = e; b.style.display = ''; });
@@ -1493,6 +1534,56 @@ function gmChat() {
   });
   ws.onclose = () => { GM.wsOk = false; gmUI(); if (GM.ws === ws && GM.run) GM.wsT = setTimeout(() => { GM.ws = null; GM.wsCh = ''; gmChat(); }, 5000); };
   ws.onerror = () => { try { ws.close(); } catch (e) {} };
+}
+/* ---------- chat poll ---------- */
+const PL = { ws:null, wsCh:'', wsT:null, votes:{}, pubT:null, endT:null, on:false };
+const plKey = () => 'pl_' + BID;
+function plCounts() { const o = (state.poll && state.poll.opts) || [], n = o.map(() => 0); Object.values(PL.votes).forEach(i => { if (n[i] != null) n[i]++; }); return n; }
+function plPublish(extra) {
+  if (!ref || !state.poll) return; const p = Object.assign({}, state.poll, extra || {}); p.counts = plCounts(); p.total = p.counts.reduce((a, b) => a + b, 0);
+  state.poll = p; ref.update({ poll:p }).catch(() => {}); plUI(); store.set(plKey(), JSON.stringify({ votes:PL.votes }));
+}
+function plUI() {
+  const p = state.poll, st = $('plState'), res = $('plRes'); if (!st) return;
+  if (!p) { st.textContent = 'not running'; res.textContent = 'No poll yet.'; return; }
+  st.textContent = p.state === 'closed' ? 'finished' : PL.ws && PL.wsOk ? 'counting votes' : 'connecting to chat…';
+  const best = Math.max(0, ...(p.counts || [0]));
+  res.innerHTML = '<b>' + String(p.q || 'Poll').replace(/</g, '') + '</b>' + p.opts.map((o, i) => { const n = (p.counts || [])[i] || 0; return '<div style="margin-top:6px' + (p.state === 'closed' && best && n === best ? ';color:var(--green)' : '') + '">' + (i + 1) + '. ' + String(o).replace(/</g, '') + ' — ' + n + ' vote' + (n === 1 ? '' : 's') + '</div>'; }).join('') + '<div style="margin-top:8px">' + (p.total || 0) + ' total</div>';
+}
+function plStart() {
+  if (!ref) return toast('Pick a board first.', 'err');
+  const opts = [0, 1, 2, 3].map(i => $('plO' + i).value.trim()).filter(Boolean), q = $('plQ').value.trim();
+  if (!q) return toast('Type a question first.', 'err'); if (opts.length < 2) return toast('Add at least two options.', 'err');
+  if (!String(state.gChan || '').trim()) return toast('Set your Twitch channel on the Live tab first.', 'err');
+  const dur = (+$('plDur').value || 0) * 1000; PL.votes = {}; PL.on = true; clearTimeout(PL.endT);
+  state.poll = { on:true, q, opts, counts:opts.map(() => 0), total:0, state:'open', dur:dur || null, endsAt:dur ? Date.now() + srvNow() + dur : null };
+  plPublish(); plChat(); if (dur) PL.endT = setTimeout(plEnd, dur); toast('Poll started', 'ok');
+}
+const srvNow = () => off || 0;
+function plEnd() { if (!state.poll || state.poll.state === 'closed') return; clearTimeout(PL.endT); PL.on = false; plPublish({ state:'closed', endsAt:null }); plClose(); }
+function plHide() { clearTimeout(PL.endT); PL.on = false; plClose(); if (state.poll) { state.poll.on = false; if (ref) ref.update({ 'poll/on':false }); plUI(); } }
+function plClose() { clearTimeout(PL.wsT); if (PL.ws) { PL.ws.onclose = null; try { PL.ws.close(); } catch (e) {} } PL.ws = null; PL.wsCh = ''; PL.wsOk = false; plUI(); }
+function plChat() {
+  const ch = String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); if (!PL.on || !ch) return;
+  if (PL.ws && PL.wsCh === ch) return; plClose(); PL.wsCh = ch;
+  const ws = PL.ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands'); ws.send('PASS SCHMOOZE'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + ch); PL.wsOk = true; plUI(); };
+  let pend = null;
+  ws.onmessage = e => String(e.data).split('\r\n').forEach(l => {
+    if (l.indexOf('PING') === 0) return ws.send('PONG :tmi.twitch.tv');
+    const m = /^@(\S+) :(\w+)!\w+@\w+\.tmi\.twitch\.tv PRIVMSG #\w+ :(.*)$/.exec(l); if (!m || !PL.on || !state.poll) return;
+    const v = /^(?:!vote\s*)?([1-4])$/i.exec(m[3].trim()); if (!v) return; const i = +v[1] - 1; if (i >= state.poll.opts.length) return;
+    PL.votes[m[2].toLowerCase()] = i; clearTimeout(pend); pend = setTimeout(() => plPublish(), 350);
+  });
+  ws.onclose = () => { PL.wsOk = false; plUI(); if (PL.ws === ws && PL.on) PL.wsT = setTimeout(() => { PL.ws = null; PL.wsCh = ''; plChat(); }, 4000); };
+  ws.onerror = () => { try { ws.close(); } catch (e) {} };
+}
+function plReset() { clearTimeout(PL.endT); clearTimeout(PL.pubT); PL.on = false; PL.votes = {}; plClose(); }
+function plResume() {   // after a refresh: keep counting a poll that is still open
+  const p = state.poll; if (!p || p.state !== 'open' || !p.on) return;
+  if (p.endsAt && p.endsAt <= Date.now() + srvNow()) { plPublish({ state:'closed', endsAt:null }); return; }
+  try { PL.votes = JSON.parse(store.get(plKey()) || '{}').votes || {}; } catch (e) { PL.votes = {}; }
+  PL.on = true; plChat(); if (p.endsAt) { clearTimeout(PL.endT); PL.endT = setTimeout(plEnd, Math.max(0, p.endsAt - Date.now() - srvNow())); }
 }
 function gmReset() { clearTimeout(GM.t); clearTimeout(GM.wsT); if (GM.ws) { GM.ws.onclose = null; try { GM.ws.close(); } catch (e) {} } Object.assign(GM, { run:false, word:'', hint:'', cat:'', rev:[], round:0, st:'idle', nextAt:0, t:null, ws:null, wsCh:'', wsOk:false, used:{} }); }
 function gmLoad() {
