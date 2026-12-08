@@ -225,6 +225,20 @@ button:active{transform:scale(.95)}
 .mvbox:active{cursor:grabbing}
 .mvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:360px;margin-bottom:10px}.mvgrid button{margin:0;padding:8px 4px;font-size:12px}
 
+/* ---- docked Remote ---- */
+#rtab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:120;writing-mode:vertical-rl;margin:0;padding:16px 8px;font-size:12px;letter-spacing:.3em;border-radius:12px 0 0 12px;border-right:0;color:var(--cyan);border-color:var(--cyan);transition:transform .25s,opacity .25s}
+#rtab:hover{padding-right:12px}
+#rdock{position:fixed;top:0;right:0;bottom:0;z-index:130;width:min(340px,100vw);display:flex;flex-direction:column;background:rgba(5,9,20,.97);border-left:1px solid var(--cyan);box-shadow:-12px 0 40px rgba(0,0,0,.5);transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.9,.2,1);visibility:hidden}
+body.rd-open #rdock{transform:none;visibility:visible}
+body.rd-open #rtab{transform:translate(120%,-50%);opacity:0;pointer-events:none}
+.rdh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.rdh b{flex:1;font-size:12px;letter-spacing:.26em;color:var(--dim)}
+.rdh button{margin:0;padding:7px 11px;font-size:12px}
+.rdb{flex:1;min-height:0;position:relative}
+.rdb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+.rdb .out{padding:30px 18px;text-align:center;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){#rdock,#rtab{transition:none}}
+
 /* ---- boot / access scenes ---- */
 body.red{--cyan:#ff3b4d;--pink:#ff1f3d;--green:#ff3b4d;--amber:#ff6a3d;--line:rgba(255,70,90,.38);background:radial-gradient(1200px 700px at 12% -10%,rgba(255,40,60,.17),transparent 60%),radial-gradient(1000px 700px at 100% 110%,rgba(255,20,40,.15),transparent 60%),#0a0306}
 body.red::before{background-image:linear-gradient(rgba(255,60,80,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,60,80,.08) 1px,transparent 1px)}
@@ -485,6 +499,11 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
       </section>
     </div>
   </div>
+  <button id="rtab" type="button" aria-label="Open the Remote">REMOTE</button>
+  <aside id="rdock" aria-label="Remote" aria-hidden="true">
+    <div class="rdh"><b>REMOTE</b><button type="button" id="rrel" title="Pop it out into its own small window">Release &#8599;</button><button type="button" id="rcls" aria-label="Close">&#10005;</button></div>
+    <div class="rdb" id="rdb"></div>
+  </aside>
 </div>
 <div id="modal"></div><div id="toasts"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -871,6 +890,26 @@ function mvBuild() {
   addEventListener('resize', mvDrawAll);
 }
 mvBuild();
+/* Remote: clipped to the side of the panel; Release pops it out into a small window of its own */
+(function () {
+  let win = null, watch = null, frame = null;
+  const body = $('rdb'), open = v => { document.body.classList.toggle('rd-open', v); $('rdock').setAttribute('aria-hidden', !v); store.set('rdock', v ? '1' : '0'); if (v && !win) show(); };
+  function show() {
+    if (win && !win.closed) { body.innerHTML = '<div class="out">The Remote is open in its own window.<br><br><button type="button" id="rback" class="pri">Bring it back</button></div>'; $('rback').onclick = dock; return; }
+    if (!frame) { frame = document.createElement('iframe'); frame.title = 'Remote'; frame.src = 'remote.html?mini=1'; }
+    body.innerHTML = ''; body.appendChild(frame);
+  }
+  function dock() { if (win && !win.closed) win.close(); win = null; clearInterval(watch); show(); open(true); }
+  function release() {
+    win = window.open('remote.html?mini=1&win=1', 'overlayRemote', 'popup=yes,width=330,height=720');
+    if (!win) return toast('Your browser blocked the pop-out. Allow pop-ups for this site and try again.', 'err');
+    if (frame) { frame.remove(); } show(); open(false);
+    clearInterval(watch); watch = setInterval(() => { if (!win || win.closed) { win = null; clearInterval(watch); show(); open(true); } }, 800);
+  }
+  $('rtab').onclick = () => open(true); $('rcls').onclick = () => open(false); $('rrel').onclick = release;
+  addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('rd-open')) open(false); });
+  if (store.get('rdock') === '1') open(true);
+})();
 function winSave() { save({ wHead:$('wHead').value.trim().toUpperCase() || 'GOAL REACHED', wSub:$('wSub').value.trim().toUpperCase(), wLen:Math.min(20, Math.max(6, +$('wLen').value || 10)), wInt:Math.min(10, Math.max(1, +$('wInt').value || 10)) }); toast('Saved', 'ok'); }
 function winTest() { winSave(); save({ gWinTrig:TS }); }
 function playRaid() { save({ rName:$('rName').value.trim().toUpperCase(), rHead:$('rHead').value.trim().toUpperCase() || 'INCOMING RAID', rMsg:$('rMsg').value.trim(), rCount:+$('rCount').value || 0, rDur:Math.min(30, Math.max(4, +$('rDur').value || 8)), rTrig:TS }); }
