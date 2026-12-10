@@ -75,6 +75,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .panel::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--pink);border-right:2px solid var(--pink);border-bottom-right-radius:12px}
 .panel h2{margin:0 0 12px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panel h2 small{color:var(--ink);letter-spacing:.04em;font-size:15px;text-transform:none;font-variant-numeric:tabular-nums}
+.fxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 14px;margin-top:12px}#cusMenu summary{cursor:pointer;font-weight:600;padding:6px 0}
 .cusrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.cushead{display:flex;justify-content:space-between;align-items:center;gap:8px}.cuspages{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;color:var(--dim)}.cuspages label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .cusdot{width:26px!important;height:26px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:2px solid transparent;margin:0 6px 0 0;vertical-align:middle}.cusdot.on{border-color:#fff}#cusCol{width:34px;height:28px;padding:0;border:0;background:none;vertical-align:middle}
 body.compact .panel{padding:10px 12px;margin-bottom:8px}body.compact .fld{margin:4px 0}
@@ -522,11 +523,11 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
 
       <section class="pane needs" data-pane="fun">
         <div class="panel"><h2>Viewer fun <small id="fxSt">off</small></h2>
-          <p class="hint" style="margin-top:0">When 3 different people type <b>W</b> within 10 seconds, a big glowing W slams onto the screen and confetti blasts in from both sides. When 3 type <b>L</b>, a heavy red L drops in and L's rain down. Each one then waits before it can play again. Very quiet sound (change it in the Sounds tab). Keep this panel open while you stream.</p>
+          <p class="hint" style="margin-top:0">When enough different people type <b>W</b> at about the same time, a big glowing W slams onto the screen with confetti from both sides. When enough type <b>L</b>, a heavy red L drops in and L's rain down. Pick how many people, how fast, and the wait below. Very quiet sound (change it in the Sounds tab). Keep this panel open while you stream.</p>
           <button type="button" class="fxon" data-snd="toggle" onclick="save({fxOn:!state.fxOn})">Viewer fun on</button>
-          <div class="fld" style="margin-top:12px"><span>People needed</span><select id="fxNeed"></select></div>
-          <div class="fld"><span>They must all type it within</span><select id="fxWinS"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></div>
-          <div class="fld"><span>Wait before it can play again</span><select id="fxWait"><option value="0">No wait</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></div>
+          <div class="fxgrid"><div class="fld"><span>People needed</span><select id="fxNeed"></select></div>
+          <div class="fld"><span>Within</span><select id="fxWinS"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></div>
+          <div class="fld"><span>Wait before it can play again</span><select id="fxWait"><option value="0">No wait</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></div></div>
           <div><button type="button" id="fxRepB" data-snd="toggle" onclick="save({fxRep:!state.fxRep})">One person can count more than once</button></div>
           <p class="hint">Turn the last one on to test by yourself: every W or L you type counts as a new person.</p></div>
         <div class="panel"><h2>Try it</h2><p class="hint" style="margin-top:0">Plays on the overlay right away.</p>
@@ -545,7 +546,6 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
       </section>
 
       <section class="pane needs" data-pane="style">
-        <div class="panel" id="cusPanel"><h2>Make this panel yours</h2><div id="cusBox"></div></div>
         <div class="panel"><h2>One-tap themes</h2><p class="hint" style="margin:0 0 10px">Changes the scoreboard, goal, celebration and raid colors together.</p>
           <button onclick="theme('#19e3ff','#ff2e88','#19e3ff')">Neon</button><button onclick="theme('#ff3b3b','#3b82ff','#ffd23b')">Red / Blue</button><button onclick="theme('#39ff88','#b84dff','#39ff88')">Toxic</button><button onclick="theme('#ffb020','#20c8ff','#ffb020')">Gold</button></div>
         <div class="panel"><h2>Scoreboard colors</h2><div class="colors">
@@ -554,6 +554,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <label>Bar / numbers<input type="color" id="cGF"></label><label>Bar background<input type="color" id="cGT"></label><label>Panel<input type="color" id="cGB"></label><label>Text<input type="color" id="cGK"></label></div></div>
         <div class="panel"><h2>Celebration and raid colors</h2><div class="colors">
           <label>Celebration main<input type="color" id="cW1"></label><label>Celebration accent<input type="color" id="cW2"></label><label>Raid headline<input type="color" id="cR1"></label><label>Raid name<input type="color" id="cR2"></label></div></div>
+              <div class="panel" id="cusPanel"><h2>Make this panel yours</h2><div id="cusBox"></div></div>
       </section>
 
       <section class="pane needs" data-pane="sound">
@@ -810,14 +811,15 @@ function cusApply() {
 }
 const CUS_COLORS = ['#19e3ff', '#2dff9a', '#ff2e88', '#ffb84d', '#a78bff', '#ff4d5e'];
 function cusDraw() {
-  const box = $('cusBox'); if (!box) return; const ord = cusOrder(); let h = '<div class="fld"><span>Menu order and pages (tick the ones you want to see)</span></div>', k = 0;
+  const box = $('cusBox'); if (!box) return; const ord = cusOrder(); let h = '<details' + (CUS.open ? ' open' : '') + ' id="cusMenu"><summary>Menu order and pages</summary><p class="hint">Tick the pages you want to see, and use Up and Down to change the order.</p>', k = 0;
   ord.forEach(id => { const g = GROUPS.find(x => x[0] === id); if (id === 'admin' && role !== 'admin') return; const first = k === 0; k++;
     h += '<div class="cusrow"><div class="cushead"><b>' + esc(g[1]) + '</b><span><button type="button" class="sm" data-cu="up" data-id="' + id + '"' + (first ? ' disabled' : '') + '>Up</button><button type="button" class="sm" data-cu="dn" data-id="' + id + '">Down</button></span></div><div class="cuspages">' +
       g[2].map(p => { const nm = (NAV.find(x => x[0] === p) || [0, g[1]])[1], lock = CUS_KEEP.includes(p); return '<label><input type="checkbox" data-cu="pg" data-p="' + p + '"' + (cusHidden(p) ? '' : ' checked') + (lock ? ' disabled' : '') + '> ' + esc(nm) + '</label>'; }).join('') + '</div></div>'; });
+  h += '</details>';
   h += '<div class="fld" style="margin-top:12px"><span>Panel color</span><div>' + CUS_COLORS.map(c => '<button type="button" class="cusdot' + ((CUS.accent || '#19e3ff').toLowerCase() === c ? ' on' : '') + '" data-cu="col" data-c="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('') + '<input type="color" id="cusCol" value="' + (CUS.accent || '#19e3ff') + '" aria-label="Pick any color"></div></div>';
   h += '<div class="fld"><span>Text size</span><div><button type="button" data-cu="size" data-v="s"' + (CUS.size === 's' ? ' class="on"' : '') + '>Small</button><button type="button" data-cu="size" data-v="m"' + (!CUS.size || CUS.size === 'm' ? ' class="on"' : '') + '>Normal</button><button type="button" data-cu="size" data-v="l"' + (CUS.size === 'l' ? ' class="on"' : '') + '>Large</button></div></div>';
   h += '<div><button type="button" data-cu="compact"' + (CUS.compact ? ' class="on"' : '') + '>Tighter spacing</button><button type="button" data-cu="reset">Put everything back</button></div><p class="hint">These choices are saved on this device only.</p>';
-  box.innerHTML = h;
+  box.innerHTML = h; const dt = $('cusMenu'); if (dt) dt.ontoggle = () => { CUS.open = dt.open; cusSave(); };
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-cu]'); if (!b || !$('cusBox') || !$('cusBox').contains(b) || b.tagName === 'INPUT') return; const a = b.dataset.cu;
