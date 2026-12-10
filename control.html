@@ -75,9 +75,15 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .panel::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--pink);border-right:2px solid var(--pink);border-bottom-right-radius:12px}
 .panel h2{margin:0 0 12px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panel h2 small{color:var(--ink);letter-spacing:.04em;font-size:15px;text-transform:none;font-variant-numeric:tabular-nums}
+.cusoff{display:none!important}.cusdet{border:1px solid var(--line);border-radius:10px;padding:2px 12px;margin:8px 0}.cusdet>summary{cursor:pointer;font-weight:600;padding:10px 0}
+.cusnm{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 8px;font:inherit;min-width:0;width:150px}.cusnm.sm{width:120px;padding:3px 6px}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}body.calm #bg{display:none}body.calm .panel{backdrop-filter:none}
+body.r-sq .panel,body.r-sq button,body.r-sq input,body.r-sq select,body.r-sq .navbtn,body.r-sq .onair,body.r-sq .top,body.r-sq .seg{border-radius:3px!important}
+body.r-rd .panel,body.r-rd .onair,body.r-rd .top{border-radius:22px!important}body.r-rd button,body.r-rd input,body.r-rd select,body.r-rd .navbtn,body.r-rd .seg{border-radius:99px!important}
+body.f-sys,body.f-sys *{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif!important}body.f-mono,body.f-mono *{font-family:ui-monospace,Consolas,Menlo,monospace!important}
 .fxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 14px;margin-top:12px}#cusMenu summary{cursor:pointer;font-weight:600;padding:6px 0}
 .cusrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.cushead{display:flex;justify-content:space-between;align-items:center;gap:8px}.cuspages{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;color:var(--dim)}.cuspages label{display:flex;align-items:center;gap:6px;cursor:pointer}
-.cusdot{width:26px!important;height:26px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:2px solid transparent;margin:0 6px 0 0;vertical-align:middle}.cusdot.on{border-color:#fff}#cusCol{width:34px;height:28px;padding:0;border:0;background:none;vertical-align:middle}
+.cusdot{width:26px!important;height:26px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:2px solid transparent;margin:0 6px 0 0;vertical-align:middle}.cusdot.on{border-color:#fff}#cusBox input[type=color]{width:38px!important;height:30px!important;padding:0!important;border:0!important;background:none!important;vertical-align:middle}
 body.compact .panel{padding:10px 12px;margin-bottom:8px}body.compact .fld{margin:4px 0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid2>.panel{margin-bottom:14px}
 @media(max-width:700px){.grid2{grid-template-columns:1fr}}
@@ -804,38 +810,66 @@ const cusSave = () => store.set('ovlCus', JSON.stringify(CUS));
 const CUS_KEEP = ['live', 'style'];
 const cusHidden = p => (CUS.hide || []).includes(p) && !CUS_KEEP.includes(p);
 const cusPages = g => g[2].filter(p => !cusHidden(p));
+const cusName = (id, def) => (CUS.names && CUS.names[id]) || def;
+const navName = p => cusName(p, (NAV.find(x => x[0] === p) || [0, p])[1]);
 function cusOrder() { const ids = GROUPS.map(g => g[0]), o = (CUS.order || []).filter(i => ids.includes(i)); ids.forEach(i => { if (!o.includes(i)) o.push(i); }); return o; }
+const cusCardKey = (pane, pn) => { const h = pn.querySelector(':scope > h2'); if (!h) return ''; const n = [...h.childNodes].find(x => x.nodeType === 3 && x.textContent.trim()); return pane + '|' + (n ? n.textContent.trim() : h.textContent.trim()); };
+function cusCards() {
+  const off = new Set(CUS.hideCards || []);
+  $$('.pane[data-pane]').forEach(pane => { [...pane.children].forEach(pn => { if (!pn.classList.contains('panel') || pn.id === 'cusPanel') return; const k = cusCardKey(pane.dataset.pane, pn); pn.classList.toggle('cusoff', !!k && off.has(k)); }); });
+}
+function cusBar() { const off = new Set(CUS.hideBar || []); $$('.onair button').forEach(b => b.classList.toggle('cusoff', off.has(b.dataset.page || b.className.split(' ')[0]))); }
 function cusApply() {
-  const r = document.documentElement.style; if (CUS.accent && /^#[0-9a-f]{6}$/i.test(CUS.accent)) r.setProperty('--cyan', CUS.accent); else r.removeProperty('--cyan');
-  document.body.style.zoom = CUS.size === 's' ? .9 : CUS.size === 'l' ? 1.15 : ''; document.body.classList.toggle('compact', CUS.compact === true);
+  const r = document.documentElement.style, hex = v => /^#[0-9a-f]{6}$/i.test(v || '');
+  hex(CUS.accent) ? r.setProperty('--cyan', CUS.accent) : r.removeProperty('--cyan'); hex(CUS.pink) ? r.setProperty('--pink', CUS.pink) : r.removeProperty('--pink');
+  const c = document.body.classList; document.body.style.zoom = CUS.size === 's' ? .9 : CUS.size === 'l' ? 1.15 : '';
+  c.toggle('compact', CUS.compact === true); c.toggle('calm', CUS.calm === true); c.toggle('r-sq', CUS.round === 'sq'); c.toggle('r-rd', CUS.round === 'rd'); c.toggle('f-sys', CUS.font === 'sys'); c.toggle('f-mono', CUS.font === 'mono');
+  cusCards(); cusBar();
 }
 const CUS_COLORS = ['#19e3ff', '#2dff9a', '#ff2e88', '#ffb84d', '#a78bff', '#ff4d5e'];
+const cusSec = (id, title, body) => '<details class="cusdet" data-d="' + id + '"' + ((CUS.open || {})[id] ? ' open' : '') + '><summary>' + title + '</summary>' + body + '</details>';
+const cusBtns = (act, cur, list) => list.map(([v, l]) => '<button type="button" data-cu="' + act + '" data-v="' + v + '"' + (cur === v ? ' class="on"' : '') + '>' + l + '</button>').join('');
+const cusDots = (act, cur, def) => CUS_COLORS.map(c => '<button type="button" class="cusdot' + ((cur || def).toLowerCase() === c ? ' on' : '') + '" data-cu="' + act + '" data-v="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('');
 function cusDraw() {
-  const box = $('cusBox'); if (!box) return; const ord = cusOrder(); let h = '<details' + (CUS.open ? ' open' : '') + ' id="cusMenu"><summary>Menu order and pages</summary><p class="hint">Tick the pages you want to see, and use Up and Down to change the order.</p>', k = 0;
-  ord.forEach(id => { const g = GROUPS.find(x => x[0] === id); if (id === 'admin' && role !== 'admin') return; const first = k === 0; k++;
-    h += '<div class="cusrow"><div class="cushead"><b>' + esc(g[1]) + '</b><span><button type="button" class="sm" data-cu="up" data-id="' + id + '"' + (first ? ' disabled' : '') + '>Up</button><button type="button" class="sm" data-cu="dn" data-id="' + id + '">Down</button></span></div><div class="cuspages">' +
-      g[2].map(p => { const nm = (NAV.find(x => x[0] === p) || [0, g[1]])[1], lock = CUS_KEEP.includes(p); return '<label><input type="checkbox" data-cu="pg" data-p="' + p + '"' + (cusHidden(p) ? '' : ' checked') + (lock ? ' disabled' : '') + '> ' + esc(nm) + '</label>'; }).join('') + '</div></div>'; });
-  h += '</details>';
-  h += '<div class="fld" style="margin-top:12px"><span>Panel color</span><div>' + CUS_COLORS.map(c => '<button type="button" class="cusdot' + ((CUS.accent || '#19e3ff').toLowerCase() === c ? ' on' : '') + '" data-cu="col" data-c="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('') + '<input type="color" id="cusCol" value="' + (CUS.accent || '#19e3ff') + '" aria-label="Pick any color"></div></div>';
-  h += '<div class="fld"><span>Text size</span><div><button type="button" data-cu="size" data-v="s"' + (CUS.size === 's' ? ' class="on"' : '') + '>Small</button><button type="button" data-cu="size" data-v="m"' + (!CUS.size || CUS.size === 'm' ? ' class="on"' : '') + '>Normal</button><button type="button" data-cu="size" data-v="l"' + (CUS.size === 'l' ? ' class="on"' : '') + '>Large</button></div></div>';
-  h += '<div><button type="button" data-cu="compact"' + (CUS.compact ? ' class="on"' : '') + '>Tighter spacing</button><button type="button" data-cu="reset">Put everything back</button></div><p class="hint">These choices are saved on this device only.</p>';
-  box.innerHTML = h; const dt = $('cusMenu'); if (dt) dt.ontoggle = () => { CUS.open = dt.open; cusSave(); };
+  const box = $('cusBox'); if (!box) return; const ord = cusOrder(), isAdmin = role === 'admin';
+  const look = '<div class="fld"><span>Main color</span><div>' + cusDots('col', CUS.accent, '#19e3ff') + '<input type="color" data-cu="colp" value="' + (CUS.accent || '#19e3ff') + '" aria-label="Pick any main color"></div></div>' +
+    '<div class="fld"><span>Second color</span><div>' + cusDots('pk', CUS.pink, '#ff2e88') + '<input type="color" data-cu="pkp" value="' + (CUS.pink || '#ff2e88') + '" aria-label="Pick any second color"></div></div>' +
+    '<div class="fld"><span>Text size</span><div>' + cusBtns('size', CUS.size || 'm', [['s', 'Small'], ['m', 'Normal'], ['l', 'Large']]) + '</div></div>' +
+    '<div class="fld"><span>Corners</span><div>' + cusBtns('round', CUS.round || 'md', [['sq', 'Square'], ['md', 'Normal'], ['rd', 'Round']]) + '</div></div>' +
+    '<div class="fld"><span>Letters</span><div>' + cusBtns('font', CUS.font || 'def', [['def', 'Default'], ['sys', 'Plain'], ['mono', 'Typewriter']]) + '</div></div>' +
+    '<div><button type="button" data-cu="compact"' + (CUS.compact ? ' class="on"' : '') + '>Tighter spacing</button><button type="button" data-cu="calm"' + (CUS.calm ? ' class="on"' : '') + '>Calm mode (no moving background or animations)</button></div>';
+  let menu = '<p class="hint">Type a new name, tick the pages you want to see, and use Up and Down to change the order.</p>', k = 0;
+  ord.forEach(id => { const g = GROUPS.find(x => x[0] === id); if (id === 'admin' && !isAdmin) return; const first = k === 0; k++;
+    menu += '<div class="cusrow"><div class="cushead"><input type="text" class="cusnm" data-cu="name" data-id="' + id + '" maxlength="16" value="' + esc(cusName(id, g[1])) + '" aria-label="Name of ' + esc(g[1]) + '"><span><button type="button" class="sm" data-cu="up" data-id="' + id + '"' + (first ? ' disabled' : '') + '>Up</button><button type="button" class="sm" data-cu="dn" data-id="' + id + '">Down</button></span></div><div class="cuspages">' +
+      g[2].map(p => { const lock = CUS_KEEP.includes(p); return '<label><input type="checkbox" data-cu="pg" data-p="' + p + '"' + (cusHidden(p) ? '' : ' checked') + (lock ? ' disabled' : '') + '> ' + (g[2].length > 1 ? '<input type="text" class="cusnm sm" data-cu="name" data-id="' + p + '" maxlength="16" value="' + esc(navName(p)) + '" aria-label="Name of ' + esc(navName(p)) + '">' : esc(navName(p))) + '</label>'; }).join('') + '</div></div>'; });
+  const off = new Set(CUS.hideBar || []);
+  const bar = '<p class="hint">Tick the buttons you want in the bar across the top.</p><div class="cuspages">' + $$('.onair button').map(b => { const key = b.dataset.page || b.className.split(' ')[0]; return '<label><input type="checkbox" data-cu="bar" data-k="' + esc(key) + '"' + (off.has(key) ? '' : ' checked') + '> ' + esc(b.textContent.trim()) + '</label>'; }).join('') + '</div>';
+  const hc = new Set(CUS.hideCards || []); let cards = '<p class="hint">Hide the boxes you never use. They are only hidden from view, and your settings in them stay as they are.</p>';
+  ord.forEach(id => { const g = GROUPS.find(x => x[0] === id); if (id === 'admin') return; g[2].forEach(pg => { const pane = document.querySelector('.pane[data-pane="' + pg + '"]'); if (!pane) return; const items = [...pane.children].filter(pn => pn.classList.contains('panel') && pn.id !== 'cusPanel').map(pn => cusCardKey(pg, pn)).filter(Boolean); if (!items.length) return;
+    cards += '<div class="cusrow"><div class="cushead"><b>' + esc(navName(pg)) + '</b></div><div class="cuspages">' + items.map(kk => '<label><input type="checkbox" data-cu="card" data-k="' + esc(kk) + '"' + (hc.has(kk) ? '' : ' checked') + '> ' + esc(kk.split('|')[1]) + '</label>').join('') + '</div></div>'; }); });
+  box.innerHTML = cusSec('look', 'Colors and look', look) + cusSec('menu', 'Menu: names, order and pages', menu) + cusSec('bar', 'Top bar buttons', bar) + cusSec('cards', 'Boxes on each page', cards) + '<div style="margin-top:10px"><button type="button" data-cu="reset">Put everything back</button></div><p class="hint">These choices are saved on this device only.</p>';
+  $$('#cusBox details').forEach(d => { d.ontoggle = () => { CUS.open = CUS.open || {}; CUS.open[d.dataset.d] = d.open; cusSave(); }; });
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-cu]'); if (!b || !$('cusBox') || !$('cusBox').contains(b) || b.tagName === 'INPUT') return; const a = b.dataset.cu;
+  const b = e.target.closest && e.target.closest('button[data-cu]'); if (!b || !$('cusBox') || !$('cusBox').contains(b)) return; const a = b.dataset.cu, v = b.dataset.v;
   if (a === 'up' || a === 'dn') { const o = cusOrder(), i = o.indexOf(b.dataset.id), j = a === 'up' ? i - 1 : i + 1; if (j >= 0 && j < o.length) { [o[i], o[j]] = [o[j], o[i]]; CUS.order = o; } }
-  else if (a === 'col') CUS.accent = b.dataset.c; else if (a === 'size') CUS.size = b.dataset.v; else if (a === 'compact') CUS.compact = !CUS.compact; else if (a === 'reset') CUS = {};
+  else if (a === 'col') CUS.accent = v; else if (a === 'pk') CUS.pink = v; else if (a === 'size') CUS.size = v; else if (a === 'round') CUS.round = v; else if (a === 'font') CUS.font = v;
+  else if (a === 'compact') CUS.compact = !CUS.compact; else if (a === 'calm') CUS.calm = !CUS.calm; else if (a === 'reset') { const o = CUS.open; CUS = { open:o }; } else return;
   cusSave(); cusApply(); buildNav(); cusDraw();
 });
 document.addEventListener('change', e => {
-  const i = e.target; if (!i.dataset || !$('cusBox') || !$('cusBox').contains(i)) return;
-  if (i.dataset.cu === 'pg') { const h = new Set(CUS.hide || []); i.checked ? h.delete(i.dataset.p) : h.add(i.dataset.p); CUS.hide = [...h]; cusSave(); buildNav(); }
-  else if (i.id === 'cusCol') { CUS.accent = i.value; cusSave(); cusApply(); cusDraw(); }
+  const i = e.target; if (!i.dataset || !i.dataset.cu || !$('cusBox') || !$('cusBox').contains(i)) return; const a = i.dataset.cu, toggle = (key, val, on) => { const h = new Set(CUS[key] || []); on ? h.delete(val) : h.add(val); CUS[key] = [...h]; };
+  if (a === 'pg') { toggle('hide', i.dataset.p, i.checked); cusSave(); buildNav(); }
+  else if (a === 'bar') { toggle('hideBar', i.dataset.k, i.checked); cusSave(); cusBar(); }
+  else if (a === 'card') { toggle('hideCards', i.dataset.k, i.checked); cusSave(); cusCards(); }
+  else if (a === 'colp') { CUS.accent = i.value; cusSave(); cusApply(); cusDraw(); }
+  else if (a === 'pkp') { CUS.pink = i.value; cusSave(); cusApply(); cusDraw(); }
+  else if (a === 'name') { CUS.names = CUS.names || {}; const v = i.value.trim(); v ? CUS.names[i.dataset.id] = v : delete CUS.names[i.dataset.id]; cusSave(); buildNav(); }
 });
 try { cusApply(); } catch (e) {}
 function buildNav() {
   const n = $('nav'); n.innerHTML = '';
-  cusOrder().forEach(id => { const gi = GROUPS.findIndex(g => g[0] === id), [icon, label, all] = GROUPS[gi], pages = cusPages(GROUPS[gi]), i = gi; if (!pages.length) return; const b = document.createElement('button'); b.className = 'navbtn' + (icon === 'admin' ? ' adm' : ''); b.dataset.grp = i; b.dataset.go = pages[0]; b.innerHTML = ICON[icon] + '<span>' + esc(label) + '</span>'; n.appendChild(b); });
+  cusOrder().forEach(id => { const gi = GROUPS.findIndex(g => g[0] === id), [icon, label, all] = GROUPS[gi], pages = cusPages(GROUPS[gi]), i = gi; if (!pages.length) return; const b = document.createElement('button'); b.className = 'navbtn' + (icon === 'admin' ? ' adm' : ''); b.dataset.grp = i; b.dataset.go = pages[0]; b.innerHTML = ICON[icon] + '<span>' + esc(cusName(icon, label)) + '</span>'; n.appendChild(b); });
   const cur = document.querySelector('.pane.show'); if (cur) navMark(cur.dataset.pane);
 }
 function tab(t) {
@@ -843,7 +877,7 @@ function tab(t) {
   const p = document.querySelector('.pane[data-pane="' + t + '"]'); if (!p) return;
   $$('.pane').forEach(e => e.classList.remove('show')); p.classList.add('show');
   [...p.children].forEach((c, i) => c.style.setProperty('--i', i));
-  navMark(t); if (t === 'style') cusDraw();
+  navMark(t); cusCards(); if (t === 'style') cusDraw();
   $('noBoard').style.display = (!BID && p.classList.contains('needs')) ? 'block' : 'none';
   store.set('tab', t);
 }
@@ -851,7 +885,7 @@ function navMark(t) {
   const gi = groupOf(t), pages = gi < 0 ? [] : GROUPS[gi][2].filter(p => !cusHidden(p) || p === t);
   $$('.navbtn').forEach(b => { const on = +b.dataset.grp === gi; b.classList.toggle('on', on); if (on) b.dataset.go = t; });
   const sn = $('subnav'); sn.innerHTML = ''; sn.style.display = pages.length > 1 ? '' : 'none';
-  if (pages.length > 1) pages.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.go = p; b.textContent = NAV.find(x => x[0] === p)[1]; if (p === t) b.className = 'on'; sn.appendChild(b); });
+  if (pages.length > 1) pages.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.go = p; b.textContent = navName(p); if (p === t) b.className = 'on'; sn.appendChild(b); });
 }
 function clearSubs() { subs.forEach(f => f()); subs = []; }
 function leaveApp() { if (window.modReset) modReset(); if (window.plReset) plReset(); if (window.cwReset) cwReset(); if (window.gmStop) gmStop(); if (window.clipReset) clipReset(); clearSubs(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; $$('[data-pane="admin"]').forEach(e => e.remove()); $('boardSel').style.display = 'none'; }
