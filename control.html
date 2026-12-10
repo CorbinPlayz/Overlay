@@ -529,7 +529,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <p class="hint" style="margin-top:0">Instantly removes effects, the jail, raid animations, clips, polls, the word cloud and the word game from the stream. Scoreboard, timer and goal stay.</p>
           <button type="button" class="danger big-btn" onclick="modClear()">CLEAR THE SCREEN</button></div>
         <div class="panel"><h2>Jail on timeout</h2>
-          <p class="hint" style="margin-top:0">When someone is timed out, jail bars show their name and a lock with the time for 8 seconds. Permanent bans and 1-second timeouts do not show. Keep this panel open while you stream.</p>
+          <p class="hint" style="margin-top:0">When someone is timed out, jail bars slam down with their name and a lock with the time for 3 seconds. Permanent bans and 1-second timeouts do not show. Keep this panel open while you stream.</p>
           <button type="button" class="jailon" data-snd="toggle" onclick="save({jailOn:!state.jailOn})">Jail on</button><button type="button" onclick="modJail('test_viewer',600)">Test the jail</button>
           <div data-move="jail"></div></div>
         <div class="panel"><h2>Recent timeouts <small id="modSt">not connected</small></h2><div id="modList" class="hint">No timeouts since this panel was opened.</div></div>
@@ -1116,6 +1116,13 @@ const SFX = (() => {
     l.connect(lg); lg.connect(fl.frequency); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(fl); fl.connect(g); g.connect(out); o.start(t); l.start(t); o.stop(t + dur + .05); l.stop(t + dur + .05);
   };
+  /* Recorded sounds from the sounds/ folder. If the file is not there, nothing plays. */
+  const bufs = {};
+  const rec = (name, vol) => (t) => {
+    const go = b => { if (!b || !c) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol || 1; s.connect(g); g.connect(out); s.start(Math.max(t, c.currentTime)); };
+    if (!(name in bufs)) bufs[name] = fetch('sounds/' + name + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(a => a ? c.decodeAudioData(a) : null).catch(() => null);
+    bufs[name].then(go);
+  };
   const D = {
     scoreUp: ['Score goes up', 'Scoreboard', [
       ['Neon blip', t => { T('square', 660, 990, t, .09, .13); T('square', 990, 1480, t + .08, .13, .13); }],
@@ -1240,7 +1247,9 @@ const SFX = (() => {
     gameWin: ['Someone got the word', 'Word game', [
       ['Fanfare', t => { [60, 64, 67, 72, 76].forEach((n, i) => T('triangle', N(n), N(n), t + i * .12, .5, .17)); bell(t + .6, 1000, .18); }],
       ['Crowd cheer', t => { Z(t, 1.2, .25, 600, 1800, .8); horn(t, .4, .1); K(t, .4); }],
-      ['Arcade win', t => { for (let i = 0; i < 10; i++) { const n = 76 + i * 1.2; T('square', N(n), N(n), t + i * .07, .08, .07); } bell(t + .75, 1200, .18); }]]]
+      ['Arcade win', t => { for (let i = 0; i < 10; i++) { const n = 76 + i * 1.2; T('square', N(n), N(n), t + i * .07, .08, .07); } bell(t + .75, 1200, .18); }]]],
+    jailSlam: ['Jail door slam', 'Moderation', [
+      ['Recorded door clank', rec('jail', 1)]]]
   });
   const play = (id, v, a, vol) => {
     const e = D[id]; if (!e || !v || !e[2][v - 1] || !vol || !ctx()) return;
