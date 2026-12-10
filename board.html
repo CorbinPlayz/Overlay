@@ -269,6 +269,69 @@
   @keyframes fly { 0%{transform:translate(0,0) rotate(0);opacity:1} 100%{transform:translate(var(--x),var(--y)) rotate(540deg) scale(.2);opacity:0} }
   @media (prefers-reduced-motion:reduce){ .score.pop,.gn.bump,#gPlus.go,.gbar i::after,#gTip.go,#gFill.surge,#goal .gn.spin,#gCard.warp{animation:none} #gFx{display:none} .pg{transition:none} }
   body.away { visibility:hidden; }
+
+  /* ---- goal countdown (hangs from the top) ---- */
+  #cdBox { left:50%; top:14px; width:1020px; margin-left:-510px; z-index:44; --cd:var(--gf); transform:translateY(-40px); transition:opacity .6s, transform .8s cubic-bezier(.2,.9,.3,1.1); }
+  #cdBox.on { transform:none; }
+  #cdBox.fp { left:var(--mx); top:var(--my); margin-left:0; translate:-50% -50%; }
+  #cdBox.near { --cd:#ffb84d; } #cdBox.final { --cd:#ff4d5e; } #cdBox.done { --cd:#ffd166; }
+  #cdGlow { position:absolute; left:-140px; right:-140px; top:-70px; bottom:-90px; border-radius:50%; background:radial-gradient(closest-side,var(--cd),transparent 72%); opacity:.2; filter:blur(20px); animation:cdBreath 3.4s ease-in-out infinite; }
+  #cdBox.final #cdGlow { opacity:.34; animation-duration:.95s; } #cdBox.last3 #cdGlow { opacity:.5; animation-duration:.45s; } #cdBox.done #cdGlow { opacity:.5; animation-duration:1.6s; }
+  #cdPlate { position:relative; z-index:1; overflow:hidden; height:176px; box-sizing:border-box; padding:12px 78px 34px; display:grid; grid-template-columns:122px 1fr 214px; align-items:center; column-gap:22px; color:var(--ink);
+    background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 45%),var(--solid); clip-path:polygon(0 0,100% 0,calc(100% - 46px) 100%,46px 100%); }
+  #cdBox.on #cdPlate { animation:cdIn .95s cubic-bezier(.2,.9,.3,1) both; }
+  #cdPlate::after { content:""; position:absolute; top:0; bottom:0; left:-320px; width:260px; background:linear-gradient(100deg,transparent,rgba(255,255,255,.17),transparent); animation:cdSweep 4.6s ease-in-out 1.2s infinite; pointer-events:none; }
+  #cdScan { position:absolute; inset:0; background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px); pointer-events:none; }
+  #cdEdge { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+  .cde1 { fill:none; stroke:var(--cd); stroke-width:4; opacity:.5; }
+  .cde2 { fill:none; stroke:#fff; stroke-width:4; stroke-dasharray:220 2400; filter:drop-shadow(0 0 6px var(--cd)); animation:cdRun 3.8s linear infinite; }
+  #cdFlash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+  #cdRing { position:relative; width:122px; height:122px; }
+  #cdRingS { width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
+  .cdtr { fill:none; stroke:var(--gt); stroke-width:9; }
+  .cdar { fill:none; stroke:var(--cd); stroke-width:9; stroke-linecap:round; stroke-dasharray:295.31; stroke-dashoffset:295.31; transition:stroke-dashoffset 1.1s cubic-bezier(.2,.9,.3,1); filter:drop-shadow(0 0 7px var(--cd)); }
+  .cdorb { fill:none; stroke:var(--cd); stroke-width:2; stroke-dasharray:2 8; opacity:.75; transform-origin:60px 60px; animation:cdSpin 18s linear infinite; }
+  #cdBox.final .cdorb { animation-duration:5s; }
+  #cdPct { position:absolute; inset:0; display:grid; place-items:center; font-size:34px; font-weight:800; font-variant-numeric:tabular-nums; text-shadow:0 0 14px var(--cd); }
+  #cdMid { position:relative; text-align:center; min-width:0; }
+  #cdKick { font-size:22px; line-height:24px; letter-spacing:.52em; padding-left:.52em; font-weight:700; color:var(--cd); text-shadow:0 0 12px var(--cd); }
+  #cdNum { display:flex; justify-content:center; align-items:flex-start; height:78px; font-size:86px; line-height:78px; font-weight:800; color:var(--gk); text-shadow:0 0 26px var(--cd),0 0 64px var(--cd); font-variant-numeric:tabular-nums; }
+  .cdd { display:inline-block; height:78px; } .cdd b, .cdc b { display:block; font-weight:800; } .cdc { display:inline-block; height:78px; width:.34em; text-align:center; }
+  .cdd.roll b { animation:cdRoll .55s cubic-bezier(.2,.9,.3,1); }
+  #cdBox.final #cdNum { animation:cdBeat .95s ease-in-out infinite; } #cdBox.last3 #cdNum { animation-duration:.45s; } #cdBox.done #cdNum { animation:cdBeat 1.4s ease-in-out infinite; }
+  #cdWhat { font-size:24px; line-height:26px; font-weight:700; letter-spacing:.34em; padding-left:.34em; }
+  #cdDelta { position:absolute; right:2%; top:34px; font-size:44px; font-weight:800; color:var(--cd); text-shadow:0 0 16px var(--cd); opacity:0; }
+  #cdDelta.go { animation:cdChip 1.3s cubic-bezier(.2,.8,.2,1) both; }
+  #cdGoal { text-align:center; }
+  #cdGoal .k { font-size:22px; line-height:24px; letter-spacing:.5em; padding-left:.5em; font-weight:700; color:var(--cd); text-shadow:0 0 12px var(--cd); }
+  #cdGoal .n { font-size:64px; line-height:70px; font-weight:800; color:var(--gk); text-shadow:0 0 22px var(--cd); font-variant-numeric:tabular-nums; }
+  #cdTrack { position:absolute; left:78px; right:78px; bottom:13px; height:11px; transform:skewX(-20deg); background:repeating-linear-gradient(90deg,var(--gt) 0 14px,transparent 14px 18px); }
+  #cdFill { position:absolute; left:0; top:0; bottom:0; width:0; overflow:hidden; background:repeating-linear-gradient(90deg,var(--cd) 0 14px,transparent 14px 18px); filter:drop-shadow(0 0 7px var(--cd)); transition:width 1.1s cubic-bezier(.2,.9,.3,1); }
+  #cdFill::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%); animation:shine 2.4s linear infinite; }
+  #cdBack, #cdFront { position:absolute; left:50%; top:88px; width:0; height:0; pointer-events:none; }
+  #cdBack { z-index:0; } #cdFront { z-index:3; }
+  #cdRays { position:absolute; left:-800px; top:-800px; width:1600px; height:1600px; opacity:0; background:repeating-conic-gradient(var(--cd) 0 5deg,transparent 5deg 15deg); -webkit-mask:radial-gradient(circle,#000 0,transparent 62%); mask:radial-gradient(circle,#000 0,transparent 62%); }
+  .cdwave { position:absolute; left:-260px; top:-100px; width:520px; height:200px; border:5px solid var(--cd); border-radius:50%; box-shadow:0 0 26px var(--cd); opacity:0; }
+  #cdSp i { position:absolute; left:-6px; top:-6px; width:12px; height:12px; opacity:0; box-shadow:0 0 12px 2px var(--cd); }
+  #cdBox.boom #cdRays { animation:cdRays 3.4s linear both; } #cdBox.boom .cdwave { animation:cdWave 1.6s ease-out both; }
+  #cdBox.boom .cdwave:nth-child(2) { animation-delay:.2s; } #cdBox.boom .cdwave:nth-child(3) { animation-delay:.4s; }
+  #cdBox.boom #cdSp i { animation:cdFly 1.5s ease-out var(--del) forwards; } #cdBox.boom #cdFlash { animation:cdFlash .9s ease-out; }
+  @keyframes cdBreath { 50% { transform:scale(1.07); opacity:.34; } }
+  @keyframes cdIn { 0% { transform:scaleX(.2); opacity:0; filter:brightness(3); } 55% { transform:scaleX(1.025); opacity:1; } 100% { transform:none; filter:none; } }
+  @keyframes cdSweep { 0% { left:-320px; } 55%,100% { left:1100px; } }
+  @keyframes cdRun { to { stroke-dashoffset:-2420; } }
+  @keyframes cdSpin { to { transform:rotate(360deg); } }
+  @keyframes cdRoll { 0% { transform:translateY(-75%); opacity:0; filter:blur(5px); } 55% { opacity:1; } 100% { transform:none; filter:none; } }
+  @keyframes cdBeat { 50% { transform:scale(1.07); } }
+  @keyframes cdChip { 0% { opacity:0; transform:translateY(14px) scale(.4); } 16% { opacity:1; transform:translateY(0) scale(1.35); } 30% { transform:scale(1); } 70% { opacity:1; transform:translateY(-8px); } 100% { opacity:0; transform:translateY(-26px); } }
+  @keyframes cdRays { 0% { opacity:0; transform:rotate(0) scale(.3); } 14% { opacity:.55; } 60% { opacity:.4; } 100% { opacity:0; transform:rotate(70deg) scale(1.1); } }
+  @keyframes cdWave { 0% { opacity:.95; transform:scale(.2); } 100% { opacity:0; transform:scale(4.2); } }
+  @keyframes cdFly { 0% { opacity:1; transform:translate(0,0) scale(1); } 100% { opacity:0; transform:translate(var(--x),var(--y)) scale(.3); } }
+  @keyframes cdFlash { 0% { opacity:.9; } 100% { opacity:0; } }
+  /* +1 under the goal when the goal sits too near the top of the screen */
+  #goal.classic.below #gPlus { top:auto; bottom:-50px; }
+  #goal.classic.below #gPlus.go { animation:cplusd 1.5s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes cplusd { 0%{opacity:0;transform:translateY(-26px) scale(.4)} 18%{opacity:1;transform:translateY(4px) scale(1.3)} 32%{transform:translateY(0) scale(1)} 75%{opacity:1;transform:translateY(30px) scale(1)} 100%{opacity:0;transform:translateY(58px) scale(.9)} }
   #fxLayer { position:absolute; inset:0; z-index:45; overflow:hidden; pointer-events:none; }
   #fxLayer i { position:absolute; left:0; top:0; display:block; }
   #fxLayer i.fxL { font:800 150px/1 Oxanium,Arial,sans-serif; font-style:normal; color:var(--b); text-shadow:0 6px 0 rgba(0,0,0,.45); }
@@ -301,6 +364,14 @@
 <div id="gmBox" class="gm"><div class="gm-top"><span id="gmCat"></span><span id="gmRnd"></span></div><div class="gm-hint" id="gmHint"></div><div class="gm-word" id="gmWord"></div><div class="gm-bar"><b id="gmBarF"></b></div><div class="gm-foot" id="gmFoot"></div></div>
 <div id="cloudBox" class="pg"><div id="cwTag"></div><div id="cwWords"></div><div id="cwCount"></div></div>
 <div id="pollBox" class="pg"><div id="plQ"></div><div id="plRows"></div><div id="plFoot"></div><div id="plBar"><b id="plBarF"></b></div></div>
+<div id="cdBox" class="pg"><div id="cdBack"><div id="cdRays"></div></div><div id="cdGlow"></div>
+<div id="cdPlate"><div id="cdScan"></div>
+<svg id="cdEdge" viewBox="0 0 1020 176" preserveAspectRatio="none"><polygon class="cde1" points="0,0 1020,0 974,176 46,176"/><polygon class="cde2" points="0,0 1020,0 974,176 46,176"/></svg>
+<div id="cdRing"><svg id="cdRingS" viewBox="0 0 120 120"><circle class="cdorb" cx="60" cy="60" r="57"/><circle class="cdtr" cx="60" cy="60" r="47"/><circle id="cdArc" class="cdar" cx="60" cy="60" r="47"/></svg><div id="cdPct">0%</div></div>
+<div id="cdMid"><div id="cdKick">COUNTDOWN</div><div id="cdNum"></div><div id="cdWhat"></div><div id="cdDelta"></div></div>
+<div id="cdGoal"><div class="k">GOAL</div><div class="n" id="cdGoalN"></div></div>
+<div id="cdTrack"><i id="cdFill"></i></div><div id="cdFlash"></div></div>
+<div id="cdFront"><b class="cdwave"></b><b class="cdwave"></b><b class="cdwave"></b><div id="cdSp"></div></div></div>
 <div id="fxLayer"></div>
 <div id="jailBox" class="pg"><div id="jailCell"><div id="jailName"></div></div><div id="jailLock"></div></div>
 <div id="glBox" class="gm"><div class="gl-h">LEADERBOARD</div><ol id="glList"></ol></div>
@@ -386,6 +457,8 @@ function intro(delta) {
   const bw = 1100 * (1 + .9 * k), bh = 520 * (1 + .9 * k), rs = 1500 * (1 + .7 * k);
   B.style.cssText = `width:${bw}px;height:${bh}px;left:${-bw/2}px;top:${-bh/2}px`; R.style.cssText = `width:${rs}px;height:${rs}px;left:${-rs/2}px;top:${-rs/2}px`;
   document.querySelectorAll('.gring').forEach((e, i) => e.style.display = i < 2 + Math.round(3 * k) ? '' : 'none');
+  { const g = $('goal'), r = c.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, ph = 160 + 60 * k, sc = parseFloat(g.style.getPropertyValue('--gs')) || 1;
+    const ny = Math.min(1080 - ph, Math.max(ph + 40, cy)), nx = Math.min(1600, Math.max(320, cx)); f.style.translate = (nx - cx) / sc + 'px ' + (ny - cy) / sc + 'px'; }
   sparks(k); swapped = false; clearTimeout(swapT); swapT = setTimeout(swapNum, 970);
   [f, c].forEach(e => e.classList.remove('go', 'warp')); void f.offsetWidth; f.classList.add('go'); c.classList.add('warp');
 }
@@ -395,6 +468,7 @@ function render(cur, tot, delta) {
   $('goal').classList.toggle('done', cur >= tot); shown = cur;
   if (delta > 0) {
     const p = $('gPlus'), t = $('gTip'), f = $('gFill'); p.textContent = t.textContent = '+' + delta;
+    { const r = $('gCard').getBoundingClientRect(); $('goal').classList.toggle('below', r.top < 110 && 1080 - r.bottom > r.top); }
     [p, n, t, f].forEach(e => e.classList.remove('go', 'bump', 'spin', 'surge')); void p.offsetWidth;
     p.classList.add('go'); t.classList.add('go'); f.classList.add('surge'); n.classList.add('bump'); snd('followFill');
   }
@@ -422,6 +496,7 @@ function goal() {
   if (rose && d.gOn) { if (d.gMode === 'always') render(cur, tot, delta); else pop(delta); }
   else if (!pendT) render(cur, tot, 0);
   updOn();
+  try { cdUpdate(); } catch (e) {}
 }
 /* Two OBS scenes can each hold a copy of this page. Only the copy that is on screen shows and makes sound. */
 let away = false, setMute = () => {};
@@ -813,6 +888,57 @@ function fxCheck() { if (MEASURE) return;
   if (now.l && now.l !== was.l) fxLs();
   if (now.j !== was.j) { if (now.j) jailShow(d.jail); else jailHide(); }
 }
+/* ---- goal countdown: followers left until a number the owner picks. Only changes seen while open play effects, so a refresh stays quiet. ---- */
+let cdPrev = null, cdPrevT = null, cdDemo = null, cdDemoT = null, cdTestSeen = null, cdLate = false;
+setTimeout(() => { cdLate = true; try { cdUpdate(); } catch (e) {} }, 10000);
+const cdFmt = n => Math.max(0, Math.round(n)).toLocaleString('en-US');
+function cdNum(str) {
+  const R = $('cdNum'), ch = [...R.children];
+  if (ch.length !== str.length) { R.innerHTML = ''; [...str].forEach(c => { const s = document.createElement('span'); s.className = c === ',' ? 'cdc' : 'cdd'; s.innerHTML = '<b></b>'; s.firstChild.textContent = c; R.appendChild(s); }); return; }
+  [...str].forEach((c, i) => { const b = ch[i].firstChild; if (b.textContent !== c) { b.textContent = c; if (ch[i].classList.contains('cdd')) { ch[i].classList.remove('roll'); void ch[i].offsetWidth; ch[i].classList.add('roll'); } } });
+}
+function cdCelebrate(t) {
+  const B = $('cdBox'), P = $('cdSp'); P.innerHTML = '';
+  for (let i = 0; i < 110; i++) {
+    const e = document.createElement('i'), a = Math.random() * 6.283, m = 260 + Math.random() * 780;
+    e.style.cssText = `--x:${Math.cos(a)*m}px;--y:${Math.sin(a)*m*.55}px;--del:${Math.random()*.35}s;background:var(${i % 3 ? '--cd' : '--gk'})`; P.appendChild(e);
+  }
+  B.classList.remove('boom'); void B.offsetWidth; B.classList.add('boom');
+  if (!(d.gOn && d.gWinOff !== true && totNow() === t)) snd('goalWin', 1);
+}
+function cdDraw(rem, t) {
+  const B = $('cdBox'), prev = cdPrev, same = cdPrevT === t, done = rem <= 0, p = Math.min(1, Math.max(0, (t - rem) / t));
+  cdPrev = rem; cdPrevT = t;
+  if (!done) B.classList.remove('boom');
+  B.classList.toggle('done', done); B.classList.toggle('final', !done && rem <= 10); B.classList.toggle('last3', !done && rem <= 3); B.classList.toggle('near', !done && rem > 10 && rem <= Math.max(25, Math.round(t * .02)));
+  const word = String(d.cdLabel || 'FOLLOWERS').toUpperCase();
+  $('cdKick').textContent = done ? 'GOAL REACHED' : rem <= 10 ? 'FINAL STRETCH' : 'COUNTDOWN';
+  cdNum(done ? cdFmt(t) : cdFmt(rem));
+  $('cdWhat').textContent = done ? word + '!' : word + ' TO GO';
+  $('cdGoalN').textContent = cdFmt(t);
+  $('cdArc').style.strokeDashoffset = 295.31 * (1 - p); $('cdFill').style.width = p * 100 + '%';
+  $('cdPct').textContent = (done ? 100 : Math.min(99, Math.floor(p * 100))) + '%';
+  if (prev !== null && same && rem < prev) {
+    const e = $('cdDelta'); e.textContent = '-' + (prev - rem); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go');
+    if (done) cdCelebrate(t); else snd(rem <= 10 ? 'timerTick' : 'followFill');
+  }
+}
+function cdUpdate() {
+  const B = $('cdBox'); if (!B) return;
+  let t = Math.max(0, Math.floor(+d.cdTarget || 1000)), on = !!d.cdOn, rem;
+  if (cdDemo) { on = true; rem = cdDemo.rem; t = cdDemo.t; }
+  else { on = on && (!(d.gAuto && autoN === null) || cdLate); rem = Math.max(0, t - curNow()); }
+  on = on && t > 0; B.classList.toggle('on', on);
+  if (!on) { cdPrev = null; return; }
+  cdDraw(rem, t);
+}
+function cdTestCheck() {
+  const v = d.cdTest || 0, was = cdTestSeen; cdTestSeen = v; if (was === null || !v || v === was || MEASURE) return;
+  clearTimeout(cdDemoT); let n = 12; const t = Math.max(13, Math.floor(+d.cdTarget || 1000));
+  const end = () => { cdDemo = null; cdPrev = null; cdUpdate(); };
+  const step = () => { n--; cdDemo = { rem:n, t }; cdUpdate(); cdDemoT = setTimeout(n > 0 ? step : end, n > 0 ? 750 : 7000); };
+  cdDemo = { rem:n, t }; cdPrev = null; cdUpdate(); cdDemoT = setTimeout(step, 1600);
+}
 let snapN = 0;
 function boardDbg(has) {
   if (!chatDbg) return; snapN++; let e = $('boardDbg');
@@ -838,7 +964,7 @@ firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
   $('soon').classList.toggle('on', p === 'soon');
   const lo = !!d.lowOn && !!d.lowN; if (lo && lowPrev === false) snd('lowerIn'); lowPrev = lo;
   $('lower').classList.toggle('on', lo);
-  [['score', 's'], ['timer', 't'], ['lower', 'l'], ['pollBox', 'p'], ['cloudBox', 'c'], ['jailBox', 'j']].forEach(([id, k]) => {
+  [['score', 's'], ['timer', 't'], ['lower', 'l'], ['pollBox', 'p'], ['cloudBox', 'c'], ['jailBox', 'j'], ['cdBox', 'd']].forEach(([id, k]) => {
     const e = $(id), x = d[k + 'Mx'], y = d[k + 'My'], f = typeof x === 'number' && typeof y === 'number';
     e.classList.toggle('fp', f); if (f) { e.style.setProperty('--mx', Math.min(1, Math.max(0, x)) * 100 + '%'); e.style.setProperty('--my', Math.min(1, Math.max(0, y)) * 100 + '%'); }
   });
@@ -848,6 +974,7 @@ firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
   try { pollRender(); } catch (e) { console.error(e); }
   try { cloudRender(); } catch (e) { console.error(e); }
   try { fxCheck(); } catch (e) { console.error(e); }
+  try { cdTestCheck(); cdUpdate(); } catch (e) { console.error(e); }
   tick(); boardDbg(snap.exists());
   const pk = [d.gAuto, d.gChan, d.gWorker].join('|'); if (pk !== pollKey) { pollKey = pk; autoN = null; poll(); }
 });

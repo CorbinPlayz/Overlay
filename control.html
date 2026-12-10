@@ -861,7 +861,7 @@ function render() {
   const s = state;
   if (!filled) { filled = true; Object.keys(FILL).forEach(k => $(k).value = s[k] != null ? s[k] : FILL[k]); setTimeout(() => window.plResume && plResume(), 0); }
   if ($('cwWin')) { if (document.activeElement !== $('cwBlock')) $('cwBlock').value = s.cwBlock || ''; $('cwWin').value = String(s.cwWin == null ? 60 : s.cwWin); $('cwMax').value = String(s.cwMax || 14); $('cwCommonB').classList.toggle('on', s.cwKeepCommon !== true); $$('[data-cwstyle]').forEach(b => b.classList.toggle('on', b.dataset.cwstyle === (s.cwStyle === 'top' ? 'top' : 'cloud'))); }
-  if (window.modSync) modSync();
+  if (window.modSync) modSync(); cdSync();
   if (window.plUI && !PL.on) plUI(); if (window.gsRender) gsRender();
   ['A', 'B'].forEach(t => { setScore('[data-s="' + t + '"]', s['score' + t] || 0); const n = s['name' + t] || 'TEAM ' + t; $$('[data-name="' + t + '"]').forEach(e => e.textContent = n); $('name' + t).placeholder = n; });
   colorIds.forEach(id => $(id).value = s[id] || COLORDEF[id]);
@@ -917,6 +917,8 @@ function gSize() {   // the goal's size in overlay pixels (an estimate for Class
   return { w:708 * sc, h:(state.gNoBar ? 112 : 152) * sc };
 }
 const MVK = {
+  cd:{ name:'countdown', kx:'dMx', ky:'dMy', m:() => [40, 14, 40], size() { return { w:1020, h:176 }; },
+    home() { return { x:.5, y:(14 + 88) / 1080 }; }, label() { return 'Default position (top center)'; }, reset:{} },
   jail:{ name:'jail', kx:'jMx', ky:'jMy', m:() => [40, 40, 40], size() { return { w:360, h:330 }; },
     home() { return { x:(1920 - 40 - 180) / 1920, y:(200 + 165) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
   goal:{ name:'follower goal', kx:'gMx', ky:'gMy', m:() => state.gStyle === 'classic' ? [0, 0, 0] : [80, 60, 90], size:gSize,
@@ -941,7 +943,7 @@ const MVK = {
 };
 /* Sizes come from a hidden copy of the real overlay (so they match exactly); the estimates above are the fallback. */
 let mvFrame = null, mvFrameId = null;
-const MVID = { goal:'goal', score:'score', timer:'timer', lower:'lower', poll:'pollBox', cloud:'cloudBox' };
+const MVID = { cd:'cdBox', goal:'goal', score:'score', timer:'timer', lower:'lower', poll:'pollBox', cloud:'cloudBox' };
 function mvEnsureFrame() {
   if (!BID || (mvFrame && mvFrameId === BID)) return;
   if (mvFrame) mvFrame.remove();
@@ -997,9 +999,10 @@ function mvTo(k, cx, cy) {
   save({ [C.kx]:+x.toFixed(4), [C.ky]:+y.toFixed(4) });
 }
 function mvReset(k) { const C = MVK[k]; delete mvLive[k]; save(Object.assign({}, C.reset, { [C.kx]:null, [C.ky]:null })); }
-function mvBuild() {
+function mvBuild(root) {
   const names = { l:'Top left', c:'Top center', r:'Top right' }, rows = [['t', 'Top'], ['m', 'Middle'], ['b', 'Bottom']], cols = [['l', 'left'], ['c', 'center'], ['r', 'right']];
-  document.querySelectorAll('[data-move]').forEach(h => {
+  (root || document).querySelectorAll('[data-move]').forEach(h => {
+    if (h.dataset.built) return; h.dataset.built = '1';
     const k = h.dataset.move, C = MVK[k];
     h.innerHTML = '<details class="adv"><summary>Move the ' + C.name + '</summary><div class="advin"><div class="mv"><i class="mvc v"></i><i class="mvc h"></i><div class="mvbox"></div></div><p class="hint mvinfo" style="margin:0 0 10px"></p><div class="mvgrid">'
       + rows.map(r => cols.map(q => '<button data-cx="' + q[0] + '" data-cy="' + r[0] + '">' + (r[0] === 'm' && q[0] === 'c' ? 'Center' : r[1] + ' ' + q[1]) + '</button>').join('')).join('')
@@ -1021,7 +1024,7 @@ function mvBuild() {
     b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
     h.querySelector('details').addEventListener('toggle', () => mvDraw(k));
   });
-  addEventListener('resize', mvDrawAll);
+  if (!mvBuild.rs) { mvBuild.rs = 1; addEventListener('resize', mvDrawAll); }
 }
 mvBuild();
 { const sel = $('startTab'), flip = (b, on) => b.classList.toggle('on', on), D = window.overlayApp;
@@ -1321,7 +1324,7 @@ $('rqList').addEventListener('click', e => {
 async function sha(pin) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ADMIN_UID + ':' + pin)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 let pinTries = 0, pinLock = 0, NOTES = {}, bootDirty = false;
 const STATES = [['boot', 'Startup boot'], ['out', 'Sign-in screen'], ['granted', 'Access granted and start menu'], ['pending', 'Waiting for approval'], ['paused', 'Access paused'], ['maint', 'Maintenance'], ['denied', 'Access denied (red)'], ['restricted', 'Admin area restricted (red)']];
-const TPL_SKIP = ['scoreA', 'scoreB', 'tRun', 'tStart', 'tBase', 'tInit', 'gTrig', 'gTrigN', 'gWinTrig', 'rTrig', 'rSimTrig', 'rSimName', 'rSimCount', 'gCur', 'gChan', 'gAuto', 'rAuto', 'rName', 'rCount', 'gOn', 'lowOn', 'page', 'clip', 'clipOn', 'clipAll', 'clipBlock'];
+const TPL_SKIP = ['cdOn', 'cdTest', 'scoreA', 'scoreB', 'tRun', 'tStart', 'tBase', 'tInit', 'gTrig', 'gTrigN', 'gWinTrig', 'rTrig', 'rSimTrig', 'rSimName', 'rSimCount', 'gCur', 'gChan', 'gAuto', 'rAuto', 'rName', 'rCount', 'gOn', 'lowOn', 'page', 'clip', 'clipOn', 'clipAll', 'clipBlock'];
 const newBoardData = () => Object.assign({}, TPL || {}, { page:'score', scoreA:0, scoreB:0 });
 function askPin(msg) {
   return new Promise(res => {
@@ -1377,11 +1380,33 @@ function renderStats() {
   const el = $('stats'); if (!el) return; const us = Object.values(USERS).filter(u => u.info), c = s => us.filter(u => (u.status || 'pending') === s).length, rq = Object.values(REQ), n = s => rq.filter(r => (r.status || 'open') === s).length;
   el.innerHTML = [[c('approved'), 'Approved'], [c('pending'), 'Waiting'], [c('paused') + c('denied'), 'Paused / denied'], [Object.keys(BL).length, 'Boards'], [n('open'), 'Requests open'], [n('planned'), 'Planned'], [n('done'), 'Done']].map(([v, l]) => '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>').join('');
 }
+/* ---------- goal countdown (Admin tab) ---------- */
+function cdPanelHtml() {
+  return '<div class="panel"><h2>Goal countdown <small id="cdSt">off</small></h2>'
+    + '<p class="hint" style="margin-top:0">A big countdown at the top of the stream: how many followers are left until the number you pick. It counts down by itself as followers arrive, using the same follower count as the goal bar, and celebrates at zero.</p>'
+    + '<div class="inl"><label class="fld"><span>Count down to (followers)</span><input type="number" id="cdTarget" min="1" max="100000000" step="1" placeholder="1000"></label><label class="fld"><span>Word shown</span><input type="text" id="cdLabel" maxlength="20" placeholder="FOLLOWERS"></label><button class="pri" type="button" onclick="cdSave()">Save</button></div>'
+    + '<p class="hint" id="cdNow" style="margin:10px 0"></p>'
+    + '<button type="button" class="cdon big-btn" data-snd="toggle" onclick="cdToggle()">Show the countdown on stream</button><button type="button" onclick="cdPreview()">Preview it</button>'
+    + '<div data-move="cd"></div></div>';
+}
+function cdSave() {
+  const n = Math.floor(+$('cdTarget').value); if (!(n >= 1)) return toast('Type the number of followers to count down to.', 'err');
+  save({ cdTarget:n, cdLabel:$('cdLabel').value.trim().toUpperCase().slice(0, 20) || null }); toast('Countdown saved', 'ok');
+}
+function cdToggle() { save({ cdOn:!state.cdOn, cdTarget:state.cdTarget || Math.floor(+$('cdTarget').value) || 1000 }); }
+function cdPreview() { save({ cdTest:Date.now(), cdTarget:state.cdTarget || Math.floor(+$('cdTarget').value) || 1000 }); toast('Playing a 12-second preview on the stream', 'ok'); }
+function cdSync() {
+  const t = $('cdTarget'); if (!t) return;
+  if (document.activeElement !== t) t.value = state.cdTarget || ''; if (document.activeElement !== $('cdLabel')) $('cdLabel').value = state.cdLabel || '';
+  $$('.cdon').forEach(b => b.classList.toggle('on', !!state.cdOn)); $('cdSt').textContent = state.cdOn ? 'showing' : 'off';
+  const g = state.cdTarget || 1000, c = state.gCur || 0;
+  $('cdNow').textContent = 'Board: ' + (BID || 'none') + '. ' + (state.gAuto ? 'Counting followers automatically from Twitch.' : c + ' followers now, ' + Math.max(0, g - c) + ' to go.');
+}
 function buildAdmin() {
   if ($$('[data-pane="admin"]').length) return;
   const p = document.createElement('section'); p.className = 'pane'; p.dataset.pane = 'admin';
   p.innerHTML = '<div class="seg" id="admSeg" style="margin-bottom:14px">' + [['ov', 'Overview'], ['ac', 'Access'], ['bd', 'Boards'], ['bt', 'Boot &amp; voice'], ['bc', 'Broadcast']].map(([k, l], i) => '<button data-sub="' + k + '"' + (i ? '' : ' class="on"') + '>' + l + '</button>').join('') + '</div>'
-    + '<div class="sub show" data-sub="ov"><div class="panel"><h2>At a glance</h2><div class="stats" id="stats"></div></div>'
+    + '<div class="sub show" data-sub="ov">' + cdPanelHtml() + '<div class="panel"><h2>At a glance</h2><div class="stats" id="stats"></div></div>'
     + '<div class="panel"><h2>Maintenance mode <small id="mnSt"></small></h2><p class="hint" style="margin:0 0 10px">While on, everyone except you sees a maintenance screen and cannot change anything.</p><div class="fld"><span>Message (optional)</span><input type="text" id="mnMsg" maxlength="120" placeholder="Back in a few minutes"></div><button class="mnt" data-snd="toggle" data-act="mnt">Maintenance mode</button></div></div>'
     + '<div class="sub" data-sub="ac"><div class="panel"><h2>Approval PIN <small id="pinSt"></small></h2><div id="pinBox"></div></div><div class="panel"><h2>Access requests <small id="usN"></small></h2><div id="admUsers"></div></div></div>'
     + '<div class="sub" data-sub="bd"><div class="panel"><h2>Boards</h2><div id="admBoards"></div><div class="inl" style="margin-top:12px"><label class="fld"><span>New board id</span><input type="text" id="nbId" maxlength="24" placeholder="e.g. caleb"></label><label class="fld"><span>Display name</span><input type="text" id="nbLabel" maxlength="40" placeholder="e.g. Caleb"></label><button class="pri" data-act="mkboard">Create board</button></div><div style="margin-top:12px"><button data-act="import">Import Caleb\'s old board (one time)</button></div></div>'
@@ -1389,7 +1414,7 @@ function buildAdmin() {
     + '<div class="panel"><h2>Backup and restore</h2><p class="hint" style="margin:0 0 10px">Works on the board shown at the top.</p><button data-act="bkExport">Download backup</button><button data-act="bkPick">Restore from file</button><input type="file" id="bkFile" accept="application/json,.json" style="display:none"></div></div>'
     + '<div class="sub" data-sub="bt" id="bootEd">' + bootEditorHtml() + '</div>'
     + '<div class="sub" data-sub="bc"><div class="panel"><h2>Message to all streamers</h2><p class="hint" style="margin:0 0 10px">Shows as a banner at the top of every signed-in panel until you clear it.</p><div class="fld"><span>Message</span><input type="text" id="bcText" maxlength="200" placeholder="New sounds added. Check the Sound tab!"></div><div class="inl"><label class="fld"><span>Style</span><select id="bcLvl"><option value="info">Info</option><option value="warn">Warning</option></select></label><button class="pri" data-act="bcSend">Send</button><button data-act="bcClear">Clear</button></div></div></div>';
-  $('content').appendChild(p);
+  $('content').appendChild(p); mvBuild(p); cdSync();
   p.addEventListener('click', e => { const s = e.target.closest('#admSeg [data-sub]'); if (s) return subShow(s.dataset.sub); adminClick(e); });
   p.addEventListener('change', e => { const s = e.target.closest('select[data-pick]'); if (s && s.value) $('bn_' + s.dataset.pick).value = s.value; });
   p.addEventListener('input', e => { if (e.target.closest('#bootEd')) { bootDirty = true; const v = $(e.target.id + 'V'); if (v) v.textContent = e.target.value; } });
