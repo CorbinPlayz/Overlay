@@ -1944,7 +1944,7 @@ function clipSync() {
 }
 clipDraw();
 /* ---------- viewer fun (W / L) and moderation (timeouts) ---------- */
-const FX_PAUSED = true;   // W / L effects are off while they are redesigned
+const FX_PAUSED = !/[?&]portal=1/.test(location.search);   // W / L effects are off for everyone while they are redesigned; the admin test portal turns them on for testing
 const MOD = { ws:null, ch:'', t:null, ok:false, who:{ w:{}, l:{} }, last:{ w:0, l:0 }, list:[], clearedAt:0 };
 function modLine(line) {
   const m = /^@(\S+) :\S+ (PRIVMSG|CLEARCHAT) #\w+(?: :?(.*))?$/.exec(line); if (!m) return;
