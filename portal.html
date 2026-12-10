@@ -83,8 +83,8 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(380px, 1
         <button id="fcSend" type="button">Send</button>
       </div>
       <div class="row">
-        <button type="button" id="fcW">3 people say W</button>
-        <button type="button" id="fcL">3 people say L</button>
+        <button type="button" id="fcW">Enough people say W</button>
+        <button type="button" id="fcL">Enough people say L</button>
         <button type="button" id="fcOut">Time out the name above (10 min)</button>
       </div>
       <div class="row">
@@ -213,8 +213,8 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(380px, 1
   }
   $('fcSend').onclick = () => { const m = $('fcMsg').value.trim(); if (!m) return; say($('fcUser').value, m, $('fcMod').checked); $('fcMsg').value = ''; };
   $('fcMsg').onkeydown = e => { if (e.key === 'Enter') $('fcSend').onclick(); };
-  const three = w => ['alex', 'blake', 'casey'].forEach((n, i) => setTimeout(() => say(n + 'test', w, false), i * 250));
-  $('fcW').onclick = () => three('W'); $('fcL').onclick = () => three('L');
+  const many = w => { const n = Math.min(20, Math.max(1, parseInt(read('state.fxNeed'), 10) || 3)); for (let i = 0; i < n; i++) setTimeout(() => say('viewer' + (i + 1), w, false), i * 150); };
+  $('fcW').onclick = () => many('W'); $('fcL').onclick = () => many('L');
   $('fcOut').onclick = () => { const u = nm($('fcUser').value) || 'viewer'; push('@ban-duration=600;room-id=1;target-user-id=' + (1000 + Math.floor(Math.random() * 9e6)) + ';tmi-sent-ts=' + Date.now() + ' :tmi.twitch.tv CLEARCHAT #test :' + u.toLowerCase()); };
   $('fcRaidB').onclick = () => { const n = Math.max(1, parseInt($('fcN').value, 10) || 1), u = nm($('fcRaid').value) || 'Friend'; push('@msg-id=raid;id=' + uid() + ';msg-param-displayName=' + u + ';msg-param-login=' + u.toLowerCase() + ';msg-param-viewerCount=' + n + ';room-id=1;tmi-sent-ts=' + Date.now() + ' :tmi.twitch.tv USERNOTICE #test'); };
 
