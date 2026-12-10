@@ -628,10 +628,10 @@ const SFX = (() => {
   };
   /* Recorded sounds from the sounds/ folder. If the file is not there, nothing plays. */
   const bufs = {};
-  const rec = (name, vol, rate) => (t) => {
-    const go = b => { if (!b || !c) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = vol || 1; s.connect(g); g.connect(out); s.start(Math.max(t, c.currentTime)); if (window.sndCredit) sndCredit(name); };
-    if (!(name in bufs)) bufs[name] = fetch('sounds/' + name + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(a => a ? c.decodeAudioData(a) : null).catch(() => null);
-    bufs[name].then(go);
+  const rec = (name, vol, rate, fb) => (t) => {
+    const go = (b, r) => { if (!b || !c) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = r || 1; g.gain.value = vol || 1; s.connect(g); g.connect(out); s.start(Math.max(t, c.currentTime)); if (window.sndCredit) sndCredit(b.__n); };
+    const get = n => { if (!(n in bufs)) bufs[n] = fetch('sounds/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(a => a ? c.decodeAudioData(a) : null).then(b => { if (b) b.__n = n; return b; }).catch(() => null); return bufs[n]; };
+    get(name).then(b => b ? go(b, rate) : fb ? get(fb[0]).then(b2 => go(b2, fb[1])) : 0);
   };
   const D = {
     scoreUp: ['Score goes up', 'Scoreboard', [
@@ -761,9 +761,9 @@ const SFX = (() => {
     jailSlam: ['Jail door slam', 'Moderation', [
       ['Recorded door clank', rec('jail', 1)]]],
     fxWin: ['Viewer fun: W', 'Viewer fun', [
-      ['Chime, high pitch', rec('chime', .3, 1.5)]]],
+      ['Chime, high pitch', rec('chime', .1, 1.5)]]],
     fxLose: ['Viewer fun: L', 'Viewer fun', [
-      ['Chime, low pitch', rec('chime', .3, .65)]]]
+      ['Soft low tone', rec('lose', .1, 1, ['chime', .65])]]]
   });
   const play = (id, v, a, vol) => {
     const e = D[id]; if (!e || !v || !e[2][v - 1] || !vol || !ctx()) return;
