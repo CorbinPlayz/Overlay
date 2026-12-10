@@ -315,6 +315,8 @@
   #fxLayer { position:absolute; inset:0; z-index:45; overflow:hidden; pointer-events:none; }
   #fxLayer i { position:absolute; left:0; top:0; display:block; }
   #fxLayer i.fxL { font:800 150px/1 Oxanium,Arial,sans-serif; font-style:normal; color:var(--b); text-shadow:0 6px 0 rgba(0,0,0,.45); }
+  #sndCredit { position:absolute; left:14px; bottom:10px; z-index:60; font:500 11px/1.2 Arial,sans-serif; color:rgba(255,255,255,.62); text-shadow:0 1px 2px rgba(0,0,0,.9); opacity:0; transition:opacity .3s; pointer-events:none; }
+  #sndCredit.on { opacity:1; }
   #jailBox { position:absolute; z-index:46; right:40px; top:170px; width:360px; display:none; text-align:center; color:#fff; font-family:Oxanium,Arial,sans-serif; pointer-events:none; }
   #jailBox.on { display:block; animation:jBox 3s linear both; }
   #jailBox.fp { right:auto; left:var(--mx); top:var(--my); translate:-50% -50%; }
@@ -400,6 +402,7 @@
 <div id="cdText"><span id="cdLab"></span><span id="cdNum"></span><span id="cdSl">/</span><span id="cdTot"></span><b id="cdDelta"></b></div>
 <div id="cdFront"><b class="cdwave"></b><b class="cdwave"></b><b class="cdwave"></b><div id="cdSp"></div></div></div>
 <div id="fxLayer"></div>
+<div id="sndCredit"></div>
 <div id="jailBox" class="pg"><div id="jailLights"></div><div id="jailTag">TIMED OUT</div><div id="jailCell"><svg id="jailBack" viewBox="0 0 360 230" aria-hidden="true"><defs>
 <pattern id="jBrick" width="48" height="24" patternUnits="userSpaceOnUse"><rect width="48" height="24" fill="#283044"/><path d="M0 1H48M0 13H48M1 0V12M25 12V24" stroke="#151a27" stroke-width="2.2" fill="none"/><path d="M3 3H21M27 15H45" stroke="#37415a" stroke-width="2" opacity=".55"/></pattern>
 <radialGradient id="jVig" cx="50%" cy="42%" r="72%"><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>
@@ -603,7 +606,7 @@ const SFX = (() => {
   /* Recorded sounds from the sounds/ folder. If the file is not there, nothing plays. */
   const bufs = {};
   const rec = (name, vol) => (t) => {
-    const go = b => { if (!b || !c) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol || 1; s.connect(g); g.connect(out); s.start(Math.max(t, c.currentTime)); };
+    const go = b => { if (!b || !c) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol || 1; s.connect(g); g.connect(out); s.start(Math.max(t, c.currentTime)); if (window.sndCredit) sndCredit(name); };
     if (!(name in bufs)) bufs[name] = fetch('sounds/' + name + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(a => a ? c.decodeAudioData(a) : null).catch(() => null);
     bufs[name].then(go);
   };
@@ -946,6 +949,9 @@ function fxLs() {
     ], { duration:6000, delay:row * 450 + Math.random() * 700 }, 'L');
   }
 }
+const SND_CREDIT = { jail:'Sound: "Prison Cell Door Slam" by BudgetPixel AI (CC BY 4.0)' };
+let creditT = null;
+function sndCredit(n) { const e = $('sndCredit'); if (!e || !SND_CREDIT[n]) return; e.textContent = SND_CREDIT[n]; e.classList.add('on'); clearTimeout(creditT); creditT = setTimeout(() => e.classList.remove('on'), 3200); }
 function jailHide() { clearTimeout(jailT); clearTimeout(jailS); clearInterval(jailI); $('jailBox').classList.remove('on'); $('jailSp').textContent = ''; }
 function jailSparks() {
   const box = $('jailSp'); if (!box || !box.animate) return;
