@@ -75,6 +75,9 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .panel::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--pink);border-right:2px solid var(--pink);border-bottom-right-radius:12px}
 .panel h2{margin:0 0 12px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panel h2 small{color:var(--ink);letter-spacing:.04em;font-size:15px;text-transform:none;font-variant-numeric:tabular-nums}
+.cusrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.cushead{display:flex;justify-content:space-between;align-items:center;gap:8px}.cuspages{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;color:var(--dim)}.cuspages label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.cusdot{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid transparent;margin:0 4px 0 0;min-width:0}.cusdot.on{border-color:#fff}#cusCol{width:34px;height:28px;padding:0;border:0;background:none;vertical-align:middle}
+body.compact .panel{padding:10px 12px;margin-bottom:8px}body.compact .fld{margin:4px 0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid2>.panel{margin-bottom:14px}
 @media(max-width:700px){.grid2{grid-template-columns:1fr}}
 input[type=text],input[type=number],input[type=password],select,textarea{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(4,9,22,.8);color:var(--ink);font:inherit;transition:border-color .2s,box-shadow .2s}
@@ -471,10 +474,11 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <button class="pri" id="cwGo" type="button" onclick="cwStart()">Start and show</button><button type="button" onclick="cwStop()">Stop and hide</button><button type="button" onclick="cwClear()">Start the count over</button>
           <div class="fld" style="margin-top:12px"><span>Look</span><div><button data-cwstyle="cloud" onclick="save({cwStyle:'cloud'});cwPub()">Word cloud</button><button data-cwstyle="top" onclick="save({cwStyle:'top'});cwPub()">Just the top word</button></div></div>
           <div class="fld"><span>Count words from the last</span><select id="cwWin"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="0">The whole stream</option></select></div>
+          <div class="fld"><span>Same person says the same word again</span><select id="cwRep"><option value="0">Counts every time (even twice in one message)</option><option value="3">Counts after 3 seconds</option><option value="8">Counts after 8 seconds</option><option value="30">Counts after 30 seconds</option><option value="-1">Only counts once</option></select></div>
           <div class="fld"><span>How many words to show</span><select id="cwMax"><option value="6">6</option><option value="10">10</option><option value="14">14</option><option value="20">20</option></select></div>
           <div><button type="button" id="cwCommonB" data-snd="toggle">Skip little words (the, and, is…)</button></div>
           <div class="fld"><span>Words to never show (separate with commas)</span><input type="text" id="cwBlock" maxlength="300" placeholder="example: badword, spoiler"></div>
-          <p class="hint">Links, @names and commands that start with ! are ignored. Each person can add a word once every few seconds, so spamming does not take over.</p></div>
+          <p class="hint">Links, @names and commands that start with ! are ignored. How often one person can add the same word again is set above, so spamming does not take over.</p></div>
         <div class="panel"><h2>Right now</h2><div id="cwRes" class="hint">Nothing counted yet.</div><div data-move="cloud"></div></div>
       </section>
 
@@ -518,8 +522,13 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
 
       <section class="pane needs" data-pane="fun">
         <div class="panel"><h2>Viewer fun <small id="fxSt">off</small></h2>
-          <p class="hint" style="margin-top:0">When 3 different people type <b>W</b> within 10 seconds, a big glowing W slams onto the screen and confetti blasts in from both sides. When 3 type <b>L</b>, a heavy red L drops in and L's rain down. Each one then waits 30 seconds. No sound. Keep this panel open while you stream.</p>
-          <button type="button" class="fxon" data-snd="toggle" onclick="save({fxOn:!state.fxOn})">Viewer fun on</button></div>
+          <p class="hint" style="margin-top:0">When 3 different people type <b>W</b> within 10 seconds, a big glowing W slams onto the screen and confetti blasts in from both sides. When 3 type <b>L</b>, a heavy red L drops in and L's rain down. Each one then waits before it can play again. Very quiet sound (change it in the Sounds tab). Keep this panel open while you stream.</p>
+          <button type="button" class="fxon" data-snd="toggle" onclick="save({fxOn:!state.fxOn})">Viewer fun on</button>
+          <div class="fld" style="margin-top:12px"><span>People needed</span><select id="fxNeed"></select></div>
+          <div class="fld"><span>They must all type it within</span><select id="fxWinS"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></div>
+          <div class="fld"><span>Wait before it can play again</span><select id="fxWait"><option value="0">No wait</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></div>
+          <div><button type="button" id="fxRepB" data-snd="toggle" onclick="save({fxRep:!state.fxRep})">One person can count more than once</button></div>
+          <p class="hint">Turn the last one on to test by yourself: every W or L you type counts as a new person.</p></div>
         <div class="panel"><h2>Try it</h2><p class="hint" style="margin-top:0">Plays on the overlay right away.</p>
           <button type="button" onclick="save({fxW:Date.now()})">Test the W</button><button type="button" onclick="save({fxL:Date.now()})">Test the L</button></div>
       </section>
@@ -536,6 +545,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
       </section>
 
       <section class="pane needs" data-pane="style">
+        <div class="panel" id="cusPanel" hidden><h2>Make this panel yours</h2><div id="cusBox"></div></div>
         <div class="panel"><h2>One-tap themes</h2><p class="hint" style="margin:0 0 10px">Changes the scoreboard, goal, celebration and raid colors together.</p>
           <button onclick="theme('#19e3ff','#ff2e88','#19e3ff')">Neon</button><button onclick="theme('#ff3b3b','#3b82ff','#ffd23b')">Red / Blue</button><button onclick="theme('#39ff88','#b84dff','#39ff88')">Toxic</button><button onclick="theme('#ffb020','#20c8ff','#ffb020')">Gold</button></div>
         <div class="panel"><h2>Scoreboard colors</h2><div class="colors">
@@ -787,9 +797,42 @@ function previewScene(st) { runScene(st, { keepShell:true, preview:true, mute:fa
 function closePreview() { sceneId++; skipFlag = true; sleepers.slice().forEach(f => f()); if (TTS) { try { TTS.cancel(); } catch (e) {} } document.body.classList.remove('red'); if (shellOpen) $('boot').style.display = 'none'; else { shown = null; syncAccess(); } }
 db.ref('config').on('value', s => { const v = s.val() || {}; CFG = mergeCfg(v.boot); MAINT = v.maintenance || {}; BCAST = v.broadcast || {}; TPL = v.template || null; syncAccess(); if (window.renderBroadcast) renderBroadcast(); if (window.adminCfgChanged) adminCfgChanged(); }, () => {});
 
+/* ---------- panel customization (saved on this device) ---------- */
+let CUS = {}; try { CUS = JSON.parse(store.get('ovlCus') || '{}') || {}; } catch (e) { CUS = {}; }
+const cusSave = () => store.set('ovlCus', JSON.stringify(CUS));
+const CUS_KEEP = ['live', 'style'];
+const cusHidden = p => (CUS.hide || []).includes(p) && !CUS_KEEP.includes(p);
+const cusPages = g => g[2].filter(p => !cusHidden(p));
+function cusOrder() { const ids = GROUPS.map(g => g[0]), o = (CUS.order || []).filter(i => ids.includes(i)); ids.forEach(i => { if (!o.includes(i)) o.push(i); }); return o; }
+function cusApply() {
+  const r = document.documentElement.style; if (CUS.accent && /^#[0-9a-f]{6}$/i.test(CUS.accent)) r.setProperty('--cyan', CUS.accent); else r.removeProperty('--cyan');
+  document.body.style.zoom = CUS.size === 's' ? .9 : CUS.size === 'l' ? 1.15 : ''; document.body.classList.toggle('compact', CUS.compact === true);
+}
+const CUS_COLORS = ['#19e3ff', '#2dff9a', '#ff2e88', '#ffb84d', '#a78bff', '#ff4d5e'];
+function cusDraw() {
+  const box = $('cusBox'); if (!box) return; const ord = cusOrder(); let h = '<div class="fld"><span>Menu order and pages (tick the ones you want to see)</span></div>', k = 0;
+  ord.forEach(id => { const g = GROUPS.find(x => x[0] === id); if (id === 'admin' && role !== 'admin') return; const first = k === 0; k++;
+    h += '<div class="cusrow"><div class="cushead"><b>' + esc(g[1]) + '</b><span><button type="button" class="sm" data-cu="up" data-id="' + id + '"' + (first ? ' disabled' : '') + '>Up</button><button type="button" class="sm" data-cu="dn" data-id="' + id + '">Down</button></span></div><div class="cuspages">' +
+      g[2].map(p => { const nm = (NAV.find(x => x[0] === p) || [0, g[1]])[1], lock = CUS_KEEP.includes(p); return '<label><input type="checkbox" data-cu="pg" data-p="' + p + '"' + (cusHidden(p) ? '' : ' checked') + (lock ? ' disabled' : '') + '> ' + esc(nm) + '</label>'; }).join('') + '</div></div>'; });
+  h += '<div class="fld" style="margin-top:12px"><span>Panel color</span><div>' + CUS_COLORS.map(c => '<button type="button" class="cusdot' + ((CUS.accent || '#19e3ff').toLowerCase() === c ? ' on' : '') + '" data-cu="col" data-c="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('') + '<input type="color" id="cusCol" value="' + (CUS.accent || '#19e3ff') + '" aria-label="Pick any color"></div></div>';
+  h += '<div class="fld"><span>Text size</span><div><button type="button" data-cu="size" data-v="s"' + (CUS.size === 's' ? ' class="on"' : '') + '>Small</button><button type="button" data-cu="size" data-v="m"' + (!CUS.size || CUS.size === 'm' ? ' class="on"' : '') + '>Normal</button><button type="button" data-cu="size" data-v="l"' + (CUS.size === 'l' ? ' class="on"' : '') + '>Large</button></div></div>';
+  h += '<div><button type="button" data-cu="compact"' + (CUS.compact ? ' class="on"' : '') + '>Tighter spacing</button><button type="button" data-cu="reset">Put everything back</button></div><p class="hint">These choices are saved on this device only.</p>';
+  box.innerHTML = h;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-cu]'); if (!b || !$('cusBox') || !$('cusBox').contains(b) || b.tagName === 'INPUT') return; const a = b.dataset.cu;
+  if (a === 'up' || a === 'dn') { const o = cusOrder(), i = o.indexOf(b.dataset.id), j = a === 'up' ? i - 1 : i + 1; if (j >= 0 && j < o.length) { [o[i], o[j]] = [o[j], o[i]]; CUS.order = o; } }
+  else if (a === 'col') CUS.accent = b.dataset.c; else if (a === 'size') CUS.size = b.dataset.v; else if (a === 'compact') CUS.compact = !CUS.compact; else if (a === 'reset') CUS = {};
+  cusSave(); cusApply(); buildNav(); cusDraw();
+});
+document.addEventListener('change', e => {
+  const i = e.target; if (!i.dataset || !$('cusBox') || !$('cusBox').contains(i)) return;
+  if (i.dataset.cu === 'pg') { const h = new Set(CUS.hide || []); i.checked ? h.delete(i.dataset.p) : h.add(i.dataset.p); CUS.hide = [...h]; cusSave(); buildNav(); }
+  else if (i.id === 'cusCol') { CUS.accent = i.value; cusSave(); cusApply(); cusDraw(); }
+});
 function buildNav() {
   const n = $('nav'); n.innerHTML = '';
-  GROUPS.forEach(([icon, label, pages], i) => { const b = document.createElement('button'); b.className = 'navbtn' + (icon === 'admin' ? ' adm' : ''); b.dataset.grp = i; b.dataset.go = pages[0]; b.innerHTML = ICON[icon] + '<span>' + esc(label) + '</span>'; n.appendChild(b); });
+  cusOrder().forEach(id => { const gi = GROUPS.findIndex(g => g[0] === id), [icon, label, all] = GROUPS[gi], pages = cusPages(GROUPS[gi]), i = gi; if (!pages.length) return; const b = document.createElement('button'); b.className = 'navbtn' + (icon === 'admin' ? ' adm' : ''); b.dataset.grp = i; b.dataset.go = pages[0]; b.innerHTML = ICON[icon] + '<span>' + esc(label) + '</span>'; n.appendChild(b); });
   const cur = document.querySelector('.pane.show'); if (cur) navMark(cur.dataset.pane);
 }
 function tab(t) {
@@ -802,7 +845,7 @@ function tab(t) {
   store.set('tab', t);
 }
 function navMark(t) {
-  const gi = groupOf(t), pages = gi < 0 ? [] : GROUPS[gi][2];
+  const gi = groupOf(t), pages = gi < 0 ? [] : GROUPS[gi][2].filter(p => !cusHidden(p) || p === t);
   $$('.navbtn').forEach(b => { const on = +b.dataset.grp === gi; b.classList.toggle('on', on); if (on) b.dataset.go = t; });
   const sn = $('subnav'); sn.innerHTML = ''; sn.style.display = pages.length > 1 ? '' : 'none';
   if (pages.length > 1) pages.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.go = p; b.textContent = NAV.find(x => x[0] === p)[1]; if (p === t) b.className = 'on'; sn.appendChild(b); });
@@ -860,7 +903,7 @@ function setScore(sel, v) { $$(sel).forEach(e => { if (e.textContent !== String(
 function render() {
   const s = state;
   if (!filled) { filled = true; Object.keys(FILL).forEach(k => $(k).value = s[k] != null ? s[k] : FILL[k]); setTimeout(() => window.plResume && plResume(), 0); }
-  if ($('cwWin')) { if (document.activeElement !== $('cwBlock')) $('cwBlock').value = s.cwBlock || ''; $('cwWin').value = String(s.cwWin == null ? 60 : s.cwWin); $('cwMax').value = String(s.cwMax || 14); $('cwCommonB').classList.toggle('on', s.cwKeepCommon !== true); $$('[data-cwstyle]').forEach(b => b.classList.toggle('on', b.dataset.cwstyle === (s.cwStyle === 'top' ? 'top' : 'cloud'))); }
+  if ($('cwWin')) { if (document.activeElement !== $('cwBlock')) $('cwBlock').value = s.cwBlock || ''; $('cwWin').value = String(s.cwWin == null ? 60 : s.cwWin); $('cwMax').value = String(s.cwMax || 14); $('cwRep').value = String(s.cwRep == null ? 8 : s.cwRep); $('cwCommonB').classList.toggle('on', s.cwKeepCommon !== true); $$('[data-cwstyle]').forEach(b => b.classList.toggle('on', b.dataset.cwstyle === (s.cwStyle === 'top' ? 'top' : 'cloud'))); }
   if (window.modSync) modSync(); cdSync();
   if (window.plUI && !PL.on) plUI(); if (window.gsRender) gsRender();
   ['A', 'B'].forEach(t => { setScore('[data-s="' + t + '"]', s['score' + t] || 0); const n = s['name' + t] || 'TEAM ' + t; $$('[data-name="' + t + '"]').forEach(e => e.textContent = n); $('name' + t).placeholder = n; });
@@ -1659,12 +1702,13 @@ const CW = { run:false, ws:null, wsCh:'', wsT:null, tick:null, ev:[], last:{}, s
 const CW_COMMON = new Set('the a an and or but if so to of in on at for with from by as is are was were be been am it its this that these those i you he she we they me my your our their him her them us not no do does did have has had will would can could just im ive dont thats what when how why who which there here then than too very'.split(' '));
 function cwTokens(t) {
   t = String(t || '').replace(/https?:\/\/\S+/gi, ' ').replace(/@\w+/g, ' '); if (/^\s*!/.test(t)) return [];
-  const bl = new Set(String(state.cwBlock || '').toLowerCase().split(/[,\n]/).map(x => x.trim()).filter(Boolean)), out = new Set();
-  (t.match(/[A-Za-z0-9][A-Za-z0-9'_-]*/g) || []).forEach(w => { w = w.toLowerCase().replace(/^['_-]+|['_-]+$/g, ''); if (w.length < 2 || w.length > 20 || /^\d+$/.test(w) || bl.has(w)) return; if (state.cwKeepCommon !== true && CW_COMMON.has(w)) return; out.add(w); });
-  return [...out];
+  const bl = new Set(String(state.cwBlock || '').toLowerCase().split(/[,\n]/).map(x => x.trim()).filter(Boolean)), out = [];
+  (t.match(/[A-Za-z0-9][A-Za-z0-9'_-]*/g) || []).forEach(w => { w = w.toLowerCase().replace(/^['_-]+|['_-]+$/g, ''); if (w.length < 2 || w.length > 20 || /^\d+$/.test(w) || bl.has(w)) return; if (state.cwKeepCommon !== true && CW_COMMON.has(w)) return; if (state.cwRep === 0 || !out.includes(w)) out.push(w); });
+  return out;
 }
 function cwIngest(user, text, now) {
-  now = now || Date.now(); cwTokens(text).forEach(w => { const k = user + '|' + w; if (CW.last[k] && now - CW.last[k] < 8000) return; CW.last[k] = now; CW.ev.push({ t:now, w }); });
+  now = now || Date.now(); const gap = state.cwRep == null ? 8000 : state.cwRep < 0 ? Infinity : state.cwRep * 1000;
+  cwTokens(text).forEach(w => { const k = user + '|' + w; if (gap && CW.last[k] && now - CW.last[k] < gap) return; CW.last[k] = now; CW.ev.push({ t:now, w }); });
   if (CW.ev.length > 20000) CW.ev.splice(0, 5000);
 }
 function cwTop(now) {
@@ -1695,7 +1739,7 @@ function cwChat() {
   ws.onerror = () => { try { ws.close(); } catch (e) {} };
 }
 { const w = $('cwWin'), m = $('cwMax'), bl = $('cwBlock'), cm = $('cwCommonB'); if (w) {
-  w.onchange = () => save({ cwWin:+w.value }); m.onchange = () => save({ cwMax:+m.value }); bl.onchange = () => save({ cwBlock:bl.value.trim() }); cm.onclick = () => save({ cwKeepCommon:state.cwKeepCommon === true ? false : true });
+  w.onchange = () => save({ cwWin:+w.value }); m.onchange = () => save({ cwMax:+m.value }); $('cwRep').onchange = () => save({ cwRep:+$('cwRep').value }); bl.onchange = () => save({ cwBlock:bl.value.trim() }); cm.onclick = () => save({ cwKeepCommon:state.cwKeepCommon === true ? false : true });
 } }
 /* ---------- Get started checklist ---------- */
 const gsK = k => 'gs_' + k + '_' + BID, gsDone = k => k === 'chan' ? !!String(state.gChan || '').trim() : store.get(gsK(k)) === '1';
@@ -1957,6 +2001,11 @@ clipDraw();
 /* ---------- viewer fun (W / L) and moderation (timeouts) ---------- */
 const FX_PAUSED = false;
 const MOD = { ws:null, ch:'', t:null, ok:false, who:{ w:{}, l:{} }, last:{ w:0, l:0 }, list:[], clearedAt:0 };
+function fxSync() {
+  const n = $('fxNeed'); if (!n) return; if (!n.options.length) for (let i = 1; i <= 20; i++) n.add(new Option(i === 1 ? '1 person' : i + ' people', i));
+  n.value = String(Math.min(20, Math.max(1, +state.fxNeed || 3))); $('fxWinS').value = String(+state.fxWinS || 10); $('fxWait').value = String(state.fxWait == null ? 30 : +state.fxWait); $('fxRepB').classList.toggle('on', state.fxRep === true);
+  if (!n.dataset.b) { n.dataset.b = 1; n.onchange = () => save({ fxNeed:+n.value }); $('fxWinS').onchange = e => save({ fxWinS:+e.target.value }); $('fxWait').onchange = e => save({ fxWait:+e.target.value }); }
+}
 function modLine(line) {
   const m = /^@(\S+) :\S+ (PRIVMSG|CLEARCHAT) #\w+(?: :?(.*))?$/.exec(line); if (!m) return;
   const t = {}; m[1].split(';').forEach(p => { const i = p.indexOf('='); t[p.slice(0, i)] = p.slice(i + 1); });
@@ -1970,11 +2019,12 @@ function modLine(line) {
   if (FX_PAUSED || !state.fxOn) return;
   const text = String(m[3] || '').replace(/[\u200B-\u200D\u034F\u{E0000}]/gu, '').trim(), k = /^w[w\s!.]*$/i.test(text) ? 'w' : /^l[l\s!.]*$/i.test(text) ? 'l' : ''; if (!k) return;
   const who = MOD.who[k], key = k === 'w' ? 'fxW' : 'fxL';
-  who[t['user-id'] || line.split(' ')[1]] = at;
-  Object.keys(who).forEach(u => { if (at - who[u] > 10000) delete who[u]; });
-  if (Object.keys(who).length < 3) return;
-  // the time of the third message is the event id, so two open panels play it once
-  if ([MOD.last[k], +state[key] || 0].some(p => at - p >= 0 && at - p < 30000)) return;
+  const need = Math.min(20, Math.max(1, +state.fxNeed || 3)), win = (+state.fxWinS || 10) * 1000, wait = Math.max(1500, (state.fxWait == null ? 30 : Math.max(0, +state.fxWait)) * 1000);
+  who[state.fxRep === true ? (t.id || String(at + Math.random())) : (t['user-id'] || line.split(' ')[1])] = at;
+  Object.keys(who).forEach(u => { if (at - who[u] > win) delete who[u]; });
+  if (Object.keys(who).length < need) return;
+  // the time of the last message is the event id, so two open panels play it once
+  if ([MOD.last[k], +state[key] || 0].some(p => at - p >= 0 && at - p < wait)) return;
   MOD.last[k] = at; MOD.who[k] = {}; save({ [key]:at });
 }
 function modJail(name, secs, at) { save({ jail:{ id:at || Date.now(), name, secs } }); }
@@ -1985,6 +2035,7 @@ function modDraw() {
 }
 function modUI() {
   $('modSt').textContent = !MOD.ch ? 'set your channel on the Live tab' : MOD.ok ? 'watching #' + MOD.ch : 'connecting';
+  fxSync();
   $('fxSt').textContent = FX_PAUSED ? 'paused' : !state.fxOn ? 'off' : !MOD.ch ? 'set your channel on the Live tab' : MOD.ok ? 'listening to #' + MOD.ch : 'connecting';
 }
 function modClose() { clearTimeout(MOD.t); if (MOD.ws) { MOD.ws.onclose = null; try { MOD.ws.close(); } catch (e) {} MOD.ws = null; } MOD.ok = false; }
