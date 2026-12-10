@@ -1,2 +1,4 @@
 Control panel sounds by Kenney (www.kenney.nl), "Interface Sounds" and "Sci-Fi Sounds".
 License: CC0 1.0 (public domain). http://creativecommons.org/publicdomain/zero/1.0/
+
+Jail door sound ("jail.mp3"): "Prison Cell Door Slam" by BudgetPixel AI, CC BY 4.0 (https://budgetpixel.com/sfx/prison-cell-door-slam-15c1ee2d). The creator gave the streamer permission to use it.
