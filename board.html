@@ -628,8 +628,8 @@ const SFX = (() => {
   };
   /* Recorded sounds from the sounds/ folder. If the file is not there, nothing plays. */
   const bufs = {};
-  const rec = (name, vol) => (t) => {
-    const go = b => { if (!b || !c) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol || 1; s.connect(g); g.connect(out); s.start(Math.max(t, c.currentTime)); if (window.sndCredit) sndCredit(name); };
+  const rec = (name, vol, rate) => (t) => {
+    const go = b => { if (!b || !c) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = vol || 1; s.connect(g); g.connect(out); s.start(Math.max(t, c.currentTime)); if (window.sndCredit) sndCredit(name); };
     if (!(name in bufs)) bufs[name] = fetch('sounds/' + name + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(a => a ? c.decodeAudioData(a) : null).catch(() => null);
     bufs[name].then(go);
   };
@@ -759,7 +759,11 @@ const SFX = (() => {
       ['Crowd cheer', t => { Z(t, 1.2, .25, 600, 1800, .8); horn(t, .4, .1); K(t, .4); }],
       ['Arcade win', t => { for (let i = 0; i < 10; i++) { const n = 76 + i * 1.2; T('square', N(n), N(n), t + i * .07, .08, .07); } bell(t + .75, 1200, .18); }]]],
     jailSlam: ['Jail door slam', 'Moderation', [
-      ['Recorded door clank', rec('jail', 1)]]]
+      ['Recorded door clank', rec('jail', 1)]]],
+    fxWin: ['Viewer fun: W', 'Viewer fun', [
+      ['Chime, high pitch', rec('chime', .3, 1.5)]]],
+    fxLose: ['Viewer fun: L', 'Viewer fun', [
+      ['Chime, low pitch', rec('chime', .3, .65)]]]
   });
   const play = (id, v, a, vol) => {
     const e = D[id]; if (!e || !v || !e[2][v - 1] || !vol || !ctx()) return;
@@ -957,6 +961,7 @@ function fxShow(kind) {
   root.innerHTML = '<div class="fxVig ' + kind + '"></div><div class="fxWrap"><div class="fxRays ' + kind + '"></div><div class="fxRing ' + kind + '" style="animation-delay:.45s"></div><div class="fxRing ' + kind + '" style="animation-delay:.6s"></div><div class="fxRing ' + kind + '" style="animation-delay:.75s"></div><div class="fxLet ' + kind + '">' + (w ? 'W' : 'L') + '</div><div class="fxTag ' + kind + '">CHAT SAYS ' + (w ? 'W' : 'L') + '</div></div>';
   setTimeout(() => root.remove(), 3500);
   // sparks at the moment of impact
+  setTimeout(() => { snd(w ? 'fxWin' : 'fxLose'); }, 450);
   setTimeout(() => {
     if (!root.isConnected) return; const wrap = root.querySelector('.fxWrap');
     for (let i = 0; i < 34; i++) {
