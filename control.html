@@ -1123,6 +1123,12 @@ const SFX = (() => {
     const get = n => { if (!(n in bufs)) bufs[n] = fetch('sounds/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(a => a ? c.decodeAudioData(a) : null).then(b => { if (b) b.__n = n; return b; }).catch(() => null); return bufs[n]; };
     get(name).then(b => b ? go(b, rate) : fb ? get(fb[0]).then(b2 => go(b2, fb[1])) : 0);
   };
+  /* One soft, sad bell: a low bell with a minor-third ring that sinks a little as it fades. Quiet on purpose. */
+  const sadBell = vol => (t) => {
+    if (!c) return; const base = 262, parts = [[.5, .3, 2.4], [1, .5, 2.0], [1.19, .34, 1.5], [1.5, .18, 1.0], [2, .12, .7]];
+    const g = c.createGain(); g.gain.value = vol || .1; g.connect(out);
+    parts.forEach(([r, a, d]) => { const o = c.createOscillator(), e = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(base * r, t); o.frequency.exponentialRampToValueAtTime(base * r * .965, t + d); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(a, t + .012); e.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(e); e.connect(g); o.start(t); o.stop(t + d + .05); });
+  };
   const D = {
     scoreUp: ['Score goes up', 'Scoreboard', [
       ['Neon blip', t => { T('square', 660, 990, t, .09, .13); T('square', 990, 1480, t + .08, .13, .13); }],
@@ -1253,7 +1259,8 @@ const SFX = (() => {
     fxWin: ['Viewer fun: W', 'Viewer fun', [
       ['Chime, high pitch', rec('chime', .1, 1.5)]]],
     fxLose: ['Viewer fun: L', 'Viewer fun', [
-      ['Soft low tone', rec('lose', .1, 1, ['chime', .65])]]]
+      ['Sad bell', sadBell(.1)],
+      ['Recorded low tone', rec('lose', .1, 1, ['chime', .65])]]]
   });
   const play = (id, v, a, vol) => {
     const e = D[id]; if (!e || !v || !e[2][v - 1] || !vol || !ctx()) return;
