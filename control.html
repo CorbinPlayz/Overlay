@@ -919,7 +919,7 @@ function gSize() {   // the goal's size in overlay pixels (an estimate for Class
 const MVK = {
   cd:{ name:'goal counter', kx:'dMx', ky:'dMy', m:() => [40, 18, 40], size() { return { w:620, h:84 }; },
     home() { return { x:.5, y:(18 + 42) / 1080 }; }, label() { return 'Default position (top center)'; }, reset:{} },
-  jail:{ name:'jail', kx:'jMx', ky:'jMy', m:() => [40, 40, 40], size() { return { w:360, h:330 }; },
+  jail:{ name:'jail', kx:'jMx', ky:'jMy', m:() => [40, 40, 40], size() { return { w:360, h:372 }; },
     home() { return { x:(1920 - 40 - 180) / 1920, y:(200 + 165) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
   goal:{ name:'follower goal', kx:'gMx', ky:'gMy', m:() => state.gStyle === 'classic' ? [0, 0, 0] : [80, 60, 90], size:gSize,
     home() { const z = MVK.goal.size(), p = state.gPos || 'br', y = (1080 - 90 - z.h / 2) / 1080; return p === 'c' ? { x:.5, y:.5 } : p === 'bl' ? { x:(80 + z.w / 2) / 1920, y } : { x:(1920 - 80 - z.w / 2) / 1920, y }; },
