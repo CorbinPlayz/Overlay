@@ -315,6 +315,29 @@
   #fxLayer { position:absolute; inset:0; z-index:45; overflow:hidden; pointer-events:none; }
   #fxLayer i { position:absolute; left:0; top:0; display:block; }
   #fxLayer i.fxL { font:800 150px/1 Oxanium,Arial,sans-serif; font-style:normal; color:var(--b); text-shadow:0 6px 0 rgba(0,0,0,.45); }
+  .fxVig { position:absolute; inset:0; opacity:0; animation:fxVig 3.3s ease-out both; }
+  .fxVig.w { background:radial-gradient(ellipse at 50% 45%,transparent 48%,rgba(45,255,154,.6)); }
+  .fxVig.l { background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.22) 25%,rgba(125,0,18,.8)); }
+  .fxWrap { position:absolute; left:960px; top:470px; width:0; height:0; }
+  .fxLet { position:absolute; left:0; top:0; font:900 540px/1 Oxanium,Arial,sans-serif; font-style:normal; transform:translate(-50%,-50%); opacity:0; -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .fxLet.w { background-image:linear-gradient(#fff 12%,#aaffd6 38%,#2dff9a 72%,#0aa45f); filter:drop-shadow(0 0 28px rgba(45,255,154,.95)) drop-shadow(0 14px 0 rgba(0,40,22,.55)); animation:fxWIn 3.3s linear both; }
+  .fxLet.l { background-image:linear-gradient(#ffd3d8 8%,#ff6b7b 34%,#ff2d46 62%,#8d0b1f); filter:drop-shadow(0 0 26px rgba(255,45,70,.9)) drop-shadow(0 14px 0 rgba(40,0,6,.65)); animation:fxLIn 3.3s linear both; }
+  .fxRays { position:absolute; left:-720px; top:-720px; width:1440px; height:1440px; border-radius:50%; opacity:0; -webkit-mask:radial-gradient(circle,#000 6%,transparent 62%); mask:radial-gradient(circle,#000 6%,transparent 62%); animation:fxRays 3.3s linear both; }
+  .fxRays.w { background:repeating-conic-gradient(rgba(120,255,190,.6) 0 5deg,transparent 5deg 15deg); }
+  .fxRays.l { background:repeating-conic-gradient(rgba(255,70,90,.4) 0 3deg,transparent 3deg 22deg); }
+  .fxRing { position:absolute; left:-300px; top:-120px; width:600px; height:240px; border:6px solid; border-radius:50%; opacity:0; animation:fxRing .95s ease-out forwards; }
+  .fxRing.w { border-color:#9dffcf; box-shadow:0 0 34px #2dff9a,inset 0 0 34px #2dff9a; }
+  .fxRing.l { border-color:#ff8a98; box-shadow:0 0 34px #ff2d46,inset 0 0 34px #ff2d46; }
+  .fxTag { position:absolute; left:0; top:318px; transform:translateX(-50%); white-space:nowrap; font:800 46px/1 Oxanium,Arial,sans-serif; letter-spacing:.32em; text-indent:.32em; color:#fff; opacity:0; animation:fxTag 3.3s linear both; }
+  .fxTag.w { text-shadow:0 0 22px #2dff9a,0 0 50px #2dff9a,0 4px 0 rgba(0,0,0,.6); }
+  .fxTag.l { text-shadow:0 0 22px #ff2d46,0 0 50px #ff2d46,0 4px 0 rgba(0,0,0,.7); }
+  .fxRain { position:absolute; left:0; top:0; font:800 100px/1 Oxanium,Arial,sans-serif; font-style:normal; color:#ff4d5e; text-shadow:0 0 18px rgba(255,45,70,.9),0 5px 0 rgba(40,0,6,.7); will-change:transform; }
+  @keyframes fxVig { 0% { opacity:0; } 8% { opacity:1; } 70% { opacity:.7; } 100% { opacity:0; } }
+  @keyframes fxWIn { 0% { opacity:0; transform:translate(-50%,-50%) scale(3.6) rotate(-9deg); } 10% { opacity:1; } 14% { opacity:1; transform:translate(-50%,-50%) scale(.9) rotate(2deg); } 19% { transform:translate(-50%,-50%) scale(1.06) rotate(-1deg); } 24% { transform:translate(-50%,-50%) scale(1) rotate(0); } 55% { transform:translate(-50%,-52%) scale(1.03); } 86% { opacity:1; transform:translate(-50%,-50%) scale(1); } 100% { opacity:0; transform:translate(-50%,-56%) scale(1.3); } }
+  @keyframes fxLIn { 0% { opacity:1; transform:translate(-50%,-250%) scale(1) rotate(-14deg); animation-timing-function:cubic-bezier(.6,0,1,.75); } 14% { opacity:1; transform:translate(-50%,-50%) scale(1.14,.8) rotate(0); } 19% { transform:translate(-50%,-52%) scale(.95,1.08); } 25% { transform:translate(-50%,-50%) scale(1); } 86% { opacity:1; transform:translate(-50%,-48%) scale(1); } 100% { opacity:0; transform:translate(-50%,-40%) scale(.9); } }
+  @keyframes fxRays { 0%,12% { opacity:0; transform:rotate(0) scale(.4); } 16% { opacity:1; } 100% { opacity:0; transform:rotate(55deg) scale(1.05); } }
+  @keyframes fxRing { from { opacity:.95; transform:scale(.3); } to { opacity:0; transform:scale(3.6); border-width:1px; } }
+  @keyframes fxTag { 0%,17% { opacity:0; transform:translateX(-50%) translateY(22px) scale(1.2); } 24% { opacity:1; transform:translateX(-50%); } 84% { opacity:1; transform:translateX(-50%); } 100% { opacity:0; transform:translateX(-50%) translateY(-14px); } }
   #sndCredit { position:absolute; left:14px; bottom:10px; z-index:60; font:500 11px/1.2 Arial,sans-serif; color:rgba(255,255,255,.62); text-shadow:0 1px 2px rgba(0,0,0,.9); opacity:0; transition:opacity .3s; pointer-events:none; }
   #sndCredit.on { opacity:1; }
   #jailBox { position:absolute; z-index:46; right:40px; top:170px; width:360px; display:none; text-align:center; color:#fff; font-family:Oxanium,Arial,sans-serif; pointer-events:none; }
@@ -927,28 +950,49 @@ function fxPiece(css, frames, opts, text) {
   const e = document.createElement('i'); e.style.cssText = css; if (text) { e.textContent = text; e.className = 'fxL'; }
   $('fxLayer').appendChild(e); e.animate(frames, Object.assign({ fill:'both' }, opts)).onfinish = () => e.remove();
 }
-function fxConfetti() {
-  const cols = ['var(--a)', 'var(--b)', 'var(--acc)', '#ffffff', '#ffd166', '#2dff9a'];
-  for (let i = 0; i < 220; i++) {
-    const left = i % 2 === 0, x0 = left ? -30 : 1950, y0 = 600 + Math.random() * 380, dx = (left ? 1 : -1) * (180 + Math.random() * 850), top = 60 + Math.random() * 520, spin = 360 + Math.random() * 900;
-    fxPiece('width:' + (10 + Math.random() * 12) + 'px;height:' + (16 + Math.random() * 18) + 'px;background:' + cols[i % cols.length], [
-      { transform:'translate(' + x0 + 'px,' + y0 + 'px)', opacity:1, easing:'cubic-bezier(.1,.7,.3,1)' },
-      { transform:'translate(' + (x0 + dx) + 'px,' + top + 'px) rotate(' + spin + 'deg)', opacity:1, offset:.35, easing:'cubic-bezier(.4,0,.9,.7)' },
-      { transform:'translate(' + (x0 + dx * 1.12) + 'px,1120px) rotate(' + spin * 2 + 'deg)', opacity:.9 }
-    ], { duration:2600 + Math.random() * 1400, delay:Math.random() * 250 });
+/* Viewer fun. "W" = a big glowing W with rings, rays and confetti from the sides. "L" = a heavy red L drops in and thuds, then Ls rain down. About 3.3 seconds each. */
+function fxShow(kind) {
+  const L = $('fxLayer'), w = kind === 'w', col = w ? ['#2dff9a', '#aaffd6', '#ffffff', '#ffd166'] : ['#ff4d5e', '#ff8a98', '#ffd3d8', '#8d0b1f'];
+  const root = document.createElement('div'); root.style.cssText = 'position:absolute;inset:0'; L.appendChild(root);
+  root.innerHTML = '<div class="fxVig ' + kind + '"></div><div class="fxWrap"><div class="fxRays ' + kind + '"></div><div class="fxRing ' + kind + '" style="animation-delay:.45s"></div><div class="fxRing ' + kind + '" style="animation-delay:.6s"></div><div class="fxRing ' + kind + '" style="animation-delay:.75s"></div><div class="fxLet ' + kind + '">' + (w ? 'W' : 'L') + '</div><div class="fxTag ' + kind + '">CHAT SAYS ' + (w ? 'W' : 'L') + '</div></div>';
+  setTimeout(() => root.remove(), 3500);
+  // sparks at the moment of impact
+  setTimeout(() => {
+    if (!root.isConnected) return; const wrap = root.querySelector('.fxWrap');
+    for (let i = 0; i < 34; i++) {
+      const e = document.createElement('i'), a = Math.random() * Math.PI * 2, r = 220 + Math.random() * 420, sz = 6 + Math.random() * 9;
+      e.style.cssText = 'position:absolute;left:0;top:0;width:' + sz + 'px;height:' + sz + 'px;margin:-' + sz / 2 + 'px;border-radius:2px;background:' + col[i % col.length] + ';box-shadow:0 0 10px ' + col[0];
+      wrap.appendChild(e);
+      e.animate([{ transform:'translate(0,0) scale(1)', opacity:1 }, { transform:'translate(' + Math.cos(a) * r + 'px,' + (Math.sin(a) * r * .75 + (w ? 0 : 70)) + 'px) scale(.2)', opacity:0 }], { duration:700 + Math.random() * 600, easing:'cubic-bezier(.1,.7,.3,1)', fill:'both' }).onfinish = () => e.remove();
+    }
+    if (!w && L.animate) L.animate([{ transform:'translate(0,0)' }, { transform:'translate(-14px,10px)' }, { transform:'translate(12px,-8px)' }, { transform:'translate(-8px,6px)' }, { transform:'translate(4px,-2px)' }, { transform:'none' }], { duration:420 });
+  }, 450);
+  if (w) {
+    // confetti cannons from both sides
+    const cols = ['#2dff9a', '#aaffd6', '#ffffff', '#ffd166', 'var(--a)', 'var(--b)'];
+    for (let i = 0; i < 170; i++) {
+      const left = i % 2 === 0, x0 = left ? -30 : 1950, y0 = 620 + Math.random() * 380, dx = (left ? 1 : -1) * (260 + Math.random() * 900), top = 80 + Math.random() * 480, spin = 360 + Math.random() * 900;
+      const e = document.createElement('i'), kindc = i % 4, wd = 9 + Math.random() * 13;
+      e.style.cssText = 'position:absolute;left:0;top:0;width:' + (kindc === 0 ? wd * .5 : wd) + 'px;height:' + (kindc === 0 ? wd * 2.6 : kindc === 1 ? wd : wd * 1.5) + 'px;background:' + cols[i % cols.length] + ';border-radius:' + (kindc === 1 ? '50%' : '2px');
+      root.appendChild(e);
+      e.animate([
+        { transform:'translate(' + x0 + 'px,' + y0 + 'px)', opacity:1, easing:'cubic-bezier(.1,.7,.3,1)' },
+        { transform:'translate(' + (x0 + dx) + 'px,' + top + 'px) rotate(' + spin + 'deg)', opacity:1, offset:.38, easing:'cubic-bezier(.4,0,.9,.7)' },
+        { transform:'translate(' + (x0 + dx * 1.12) + 'px,1120px) rotate(' + spin * 2 + 'deg)', opacity:.9 }
+      ], { duration:2300 + Math.random() * 1000, delay:380 + Math.random() * 300, fill:'both' }).onfinish = () => e.remove();
+    }
+  } else {
+    // Ls rain down
+    for (let i = 0; i < 40; i++) {
+      const e = document.createElement('i'), sz = 56 + Math.random() * 96, x = Math.random() * 1840, r = Math.random() * 70 - 35, big = sz > 110;
+      e.className = 'fxRain'; e.textContent = 'L'; e.style.fontSize = sz + 'px'; e.style.opacity = big ? .7 : .95; if (big) e.style.filter = 'blur(2.5px)';
+      root.appendChild(e);
+      e.animate([{ transform:'translate(' + x + 'px,-220px) rotate(' + (r - 30) + 'deg)', opacity:0 }, { opacity:1, offset:.08 }, { transform:'translate(' + (x + Math.random() * 80 - 40) + 'px,1180px) rotate(' + (r + 40) + 'deg)', opacity:1 }], { duration:1500 + (190 - sz) * 9 + Math.random() * 500, delay:450 + Math.random() * 1500, easing:'cubic-bezier(.45,0,.9,.6)', fill:'both' }).onfinish = () => e.remove();
+    }
   }
 }
-function fxLs() {
-  for (let i = 0; i < 44; i++) {
-    const row = Math.floor(i / 22), x = (i % 22) * 87 + 12 + Math.random() * 30 + row * 25, y = 930 - row * 85 - Math.random() * 25, rot = Math.random() * 50 - 25;
-    const at = (px, r) => 'translate(' + x + 'px,' + px + 'px) rotate(' + r + 'deg)';
-    fxPiece('', [
-      { transform:at(-220, rot * 3), opacity:1, easing:'cubic-bezier(.5,0,1,1)' },
-      { transform:at(y, rot), opacity:1, offset:.2 }, { transform:at(y - 24, rot), offset:.24 }, { transform:at(y, rot), offset:.28 },
-      { transform:at(y, rot), opacity:1, offset:.82 }, { transform:at(y, rot), opacity:0 }
-    ], { duration:6000, delay:row * 450 + Math.random() * 700 }, 'L');
-  }
-}
+function fxConfetti() { fxShow('w'); }
+function fxLs() { fxShow('l'); }
 const SND_CREDIT = { jail:'Sound: "Prison Cell Door Slam" by BudgetPixel AI (CC BY 4.0)' };
 let creditT = null;
 function sndCredit(n) { const e = $('sndCredit'); if (!e || !SND_CREDIT[n]) return; e.textContent = SND_CREDIT[n]; e.classList.add('on'); clearTimeout(creditT); creditT = setTimeout(() => e.classList.remove('on'), 3200); }

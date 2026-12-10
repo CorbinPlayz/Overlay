@@ -518,10 +518,10 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
 
       <section class="pane needs" data-pane="fun">
         <div class="panel"><h2>Viewer fun <small id="fxSt">off</small></h2>
-          <p class="hint" style="margin-top:0"><b>Paused for now</b> while these get a better look.</p><p class="hint">When 3 different people type <b>W</b> within 10 seconds, confetti blasts in from both sides. When 3 type <b>L</b>, big L's fall. Each one then waits 30 seconds. No sound. Keep this panel open while you stream.</p>
+          <p class="hint" style="margin-top:0">When 3 different people type <b>W</b> within 10 seconds, a big glowing W slams onto the screen and confetti blasts in from both sides. When 3 type <b>L</b>, a heavy red L drops in and L's rain down. Each one then waits 30 seconds. No sound. Keep this panel open while you stream.</p>
           <button type="button" class="fxon" data-snd="toggle" onclick="save({fxOn:!state.fxOn})">Viewer fun on</button></div>
         <div class="panel"><h2>Try it</h2><p class="hint" style="margin-top:0">Plays on the overlay right away.</p>
-          <button type="button" onclick="save({fxW:Date.now()})">Test W confetti</button><button type="button" onclick="save({fxL:Date.now()})">Test falling L's</button></div>
+          <button type="button" onclick="save({fxW:Date.now()})">Test the W</button><button type="button" onclick="save({fxL:Date.now()})">Test the L</button></div>
       </section>
 
       <section class="pane needs" data-pane="mod">
@@ -1944,7 +1944,7 @@ function clipSync() {
 }
 clipDraw();
 /* ---------- viewer fun (W / L) and moderation (timeouts) ---------- */
-const FX_PAUSED = !/[?&]portal=1/.test(location.search);   // W / L effects are off for everyone while they are redesigned; the admin test portal turns them on for testing
+const FX_PAUSED = false;
 const MOD = { ws:null, ch:'', t:null, ok:false, who:{ w:{}, l:{} }, last:{ w:0, l:0 }, list:[], clearedAt:0 };
 function modLine(line) {
   const m = /^@(\S+) :\S+ (PRIVMSG|CLEARCHAT) #\w+(?: :?(.*))?$/.exec(line); if (!m) return;
