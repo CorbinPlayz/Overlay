@@ -31,3 +31,5 @@ Setup steps are in the panel under **Setup guide**.
 `desktop/` is an Electron wrapper that opens the live control panel in its own window (no browser). The Remote's **Release** button pops out a small always-on-top window. Updates to the website show up in the app automatically; the app itself only needs rebuilding if `desktop/` changes.
 
 The GitHub Action **Build Windows app** builds it on GitHub's servers and publishes the installer under **Releases, windows-app**. Run it from the Actions tab (**Run workflow**), or it runs by itself when `desktop/` changes.
+
+`portal.html` is the admin test portal: the control panel, the stream overlay and the clip player on one page, with pretend chat (messages, timeouts, raids) for trying things without real viewers. It only opens up for the admin account. Link: Admin > Overview > Test portal.

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin Test Portal</title>
+<link rel="icon" href="icon.svg">
+<style>
+:root { --bg:#0e1116; --pn:#171b22; --ln:#2a303b; --tx:#e8ecf2; --mu:#9aa4b2; --ac:#7c9cff; --ok:#2dff9a; --er:#ff4d5e; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; background:var(--bg); color:var(--tx); font:14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+body { display:flex; flex-direction:column; }
+header { display:flex; align-items:center; gap:12px; padding:8px 14px; border-bottom:1px solid var(--ln); background:var(--pn); flex-wrap:wrap; }
+header h1 { font-size:16px; margin:0; }
+header .sp { flex:1; }
+.pill { font-size:12px; color:var(--mu); border:1px solid var(--ln); border-radius:99px; padding:3px 10px; }
+.pill b { color:var(--tx); font-weight:600; }
+button, select, input { font:inherit; color:var(--tx); background:#222834; border:1px solid var(--ln); border-radius:8px; padding:6px 10px; }
+button { cursor:pointer; }
+button:hover { border-color:var(--ac); }
+button.on { background:var(--ac); color:#0b1020; border-color:var(--ac); }
+main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(380px, 1fr) minmax(420px, 1.25fr); gap:10px; padding:10px; }
+.col { min-height:0; display:flex; flex-direction:column; gap:10px; overflow:auto; }
+.card { background:var(--pn); border:1px solid var(--ln); border-radius:12px; padding:10px; }
+.card h2 { margin:0 0 8px; font-size:13px; letter-spacing:.04em; text-transform:uppercase; color:var(--mu); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.card h2 .sp { flex:1; }
+#ctl { width:100%; height:100%; border:0; border-radius:12px; background:#fff; }
+.ctlwrap { min-height:0; height:100%; background:var(--pn); border:1px solid var(--ln); border-radius:12px; overflow:hidden; position:relative; }
+.stage { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:8px; border:1px solid var(--ln); }
+.stage iframe { position:absolute; left:0; top:0; width:1920px; height:1080px; border:0; transform-origin:0 0; background:transparent; }
+.bg-dark { background:#12151b; }
+.bg-light { background:#e9edf3; }
+.bg-green { background:#00b140; }
+.bg-check { background:conic-gradient(#2b303a 25%, #3a404c 0 50%, #2b303a 0 75%, #3a404c 0) 0 0/28px 28px; }
+.empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; color:var(--mu); background:rgba(14,17,22,.9); z-index:2; }
+.empty.hide { display:none; }
+.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+.row input[type=text] { flex:1; min-width:110px; }
+.hint { color:var(--mu); font-size:12px; margin:6px 0 0; }
+.lock { position:fixed; inset:0; background:rgba(14,17,22,.96); z-index:50; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; }
+.lock.hide { display:none; }
+.lock div { max-width:420px; }
+.lock h2 { margin:0 0 8px; }
+@media (max-width:900px) { main { grid-template-columns:1fr; overflow:auto; } .col { overflow:visible; } .ctlwrap { height:80vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Admin Test Portal</h1>
+  <span class="pill">Board: <b id="bidTxt">none yet</b></span>
+  <span class="sp"></span>
+  <label class="pill"><input type="checkbox" id="fakeOn" checked style="vertical-align:middle"> Test chat (no real Twitch)</label>
+  <button id="sndBtn" type="button">Sound: off</button>
+  <button id="reloadBtn" type="button">Reload previews</button>
+</header>
+
+<main>
+  <div class="ctlwrap"><iframe id="ctl" src="control.html" allow="autoplay; clipboard-write" title="Control panel"></iframe></div>
+
+  <div class="col">
+    <div class="card">
+      <h2>Stream overlay <span class="sp"></span>
+        <select id="bgSel" aria-label="Background">
+          <option value="dark">Dark background</option><option value="check">Checkerboard</option><option value="light">Light background</option><option value="green">Green screen</option>
+        </select>
+      </h2>
+      <div class="stage bg-dark" id="stBoard"><div class="empty" id="emBoard">Sign in on the left with the admin account and pick a board. The stream overlay shows up here.</div><iframe id="board" allow="autoplay" title="Stream overlay"></iframe></div>
+    </div>
+
+    <div class="card">
+      <h2>Clip player <span class="sp"></span><span class="pill" style="text-transform:none;letter-spacing:0">This is the page you capture for clips</span></h2>
+      <div class="stage" style="background:#000" id="stClip"><div class="empty" id="emClip">The clip player shows up here once a board is picked.</div><iframe id="clip" allow="autoplay" title="Clip player"></iframe></div>
+    </div>
+
+    <div class="card">
+      <h2>Fake chat <span class="sp"></span><span class="pill" style="text-transform:none;letter-spacing:0" id="fakeState">on</span></h2>
+      <p class="hint" style="margin-top:0">Send pretend chat messages, timeouts and raids to try polls, jail, and the rest without real viewers. Set your Twitch name in the panel first.</p>
+      <div class="row">
+        <input type="text" id="fcUser" value="viewer1" aria-label="Chat name" maxlength="25">
+        <input type="text" id="fcMsg" placeholder="Message" aria-label="Message" maxlength="200">
+        <label class="pill"><input type="checkbox" id="fcMod" style="vertical-align:middle"> mod</label>
+        <button id="fcSend" type="button">Send</button>
+      </div>
+      <div class="row">
+        <button type="button" id="fcW">3 people say W</button>
+        <button type="button" id="fcL">3 people say L</button>
+        <button type="button" id="fcOut">Time out the name above (10 min)</button>
+      </div>
+      <div class="row">
+        <input type="text" id="fcRaid" value="FriendlyStreamer" aria-label="Raider name">
+        <input type="text" id="fcN" value="25" aria-label="Raid size" style="max-width:80px" inputmode="numeric">
+        <button type="button" id="fcRaidB">Send a raid</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="lock" id="lock"><div>
+  <h2 id="lockT">Admin account only</h2>
+  <p class="hint" id="lockP" style="font-size:14px">Sign in on the left with the admin account to open the test portal.</p>
+  <p class="hint">Only the admin account can use this page. Other accounts see the normal control panel.</p>
+</div></div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ctl = $('ctl'), fb = $('board'), fc = $('clip');
+  let fakeOn = true, soundOn = false, curBid = '', unlocked = false;
+  const fakes = []; window.__fakes = fakes;   // every pretend Twitch socket, across all frames
+
+  /* A pretend Twitch chat socket. Real sockets (Firebase) are left alone. */
+  function patch(win) {
+    try {
+      if (!win || win.__portalPatched) return;
+      const Real = win.WebSocket;
+      function Fake(url) {
+        const self = this; this.url = url; this.readyState = 0; this.onopen = this.onmessage = this.onclose = this.onerror = null; this.sent = [];
+        fakes.push(this);
+        setTimeout(() => { if (self.readyState !== 0) return; self.readyState = 1; if (self.onopen) self.onopen({}); }, 30);
+      }
+      Fake.prototype.send = function (t) { this.sent.push(t); };
+      Fake.prototype.close = function () { if (this.readyState === 3) return; this.readyState = 3; const i = fakes.indexOf(this); if (i >= 0) fakes.splice(i, 1); if (this.onclose) this.onclose({}); };
+      Fake.prototype.addEventListener = function (n, f) { const k = 'on' + n, o = this[k]; this[k] = e => { if (o) o(e); f(e); }; };
+      Fake.prototype.removeEventListener = function () {};
+      Fake.CONNECTING = 0; Fake.OPEN = 1; Fake.CLOSING = 2; Fake.CLOSED = 3;
+      function Patched(url, p) {
+        if (fakeOn && /irc-ws\.chat\.twitch\.tv/.test(String(url))) return new Fake(url);
+        return p === undefined ? new Real(url) : new Real(url, p);
+      }
+      Patched.prototype = Real.prototype; Patched.CONNECTING = 0; Patched.OPEN = 1; Patched.CLOSING = 2; Patched.CLOSED = 3;
+      win.WebSocket = Patched; win.__portalPatched = true;
+
+      /* A master volume for the overlay, so Sound off really is silent. */
+      const AC = win.AudioContext || win.webkitAudioContext;
+      if (AC && !win.__portalAudio) {
+        win.__portalAudio = true;
+        const dg = Object.getOwnPropertyDescriptor(AC.prototype, 'destination');
+        if (dg && dg.get) {
+          class PAC extends AC {
+            constructor(o) { super(o); const m = this.createGain(); m.gain.value = soundOn ? 1 : 0; m.connect(dg.get.call(this)); this.__pm = m; (win.__pms = win.__pms || []).push(m); }
+            get destination() { return this.__pm; }
+          }
+          win.AudioContext = PAC; if (win.webkitAudioContext) win.webkitAudioContext = PAC;
+        }
+      }
+    } catch (e) {}
+  }
+  function patchSoon(frame, match) {
+    let n = 0; const t = setInterval(() => {
+      n++;
+      try { const w = frame.contentWindow; if (w && w.location && match.test(w.location.pathname) && w.WebSocket) { patch(w); clearInterval(t); } } catch (e) {}
+      if (n > 400) clearInterval(t);
+    }, 5);
+    frame.addEventListener('load', () => { try { patch(frame.contentWindow); } catch (e) {} }, { once:true });
+  }
+
+  function applySound() {
+    $('sndBtn').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); $('sndBtn').classList.toggle('on', soundOn);
+    [fb, fc].forEach(f => { try { (f.contentWindow.__pms || []).forEach(m => { m.gain.value = soundOn ? 1 : 0; }); f.contentWindow.__portalSnd = soundOn; } catch (e) {} });
+  }
+  $('sndBtn').onclick = () => { soundOn = !soundOn; applySound(); };
+
+  /* Scale the 1920x1080 pages to fit their boxes. */
+  function fit() {
+    [['stBoard', fb], ['stClip', fc]].forEach(([s, f]) => { const w = $(s).clientWidth; if (w) f.style.transform = 'scale(' + (w / 1920) + ')'; });
+  }
+  new ResizeObserver(fit).observe($('stBoard')); new ResizeObserver(fit).observe($('stClip')); addEventListener('resize', fit);
+
+  $('bgSel').onchange = () => { $('stBoard').className = 'stage bg-' + $('bgSel').value; try { localStorage.setItem('portalBg', $('bgSel').value); } catch (e) {} };
+  try { const b = localStorage.getItem('portalBg'); if (b) { $('bgSel').value = b; $('bgSel').onchange(); } } catch (e) {}
+
+  function loadPreviews() {
+    const id = curBid; $('bidTxt').textContent = id || 'none yet';
+    $('emBoard').classList.toggle('hide', !!id); $('emClip').classList.toggle('hide', !!id);
+    if (!id) { fb.removeAttribute('src'); fc.removeAttribute('src'); return; }
+    patchSoon(fb, /board\.html$/); patchSoon(fc, /player\.html$/);
+    fb.src = 'board.html?id=' + encodeURIComponent(id); fc.src = 'player.html?id=' + encodeURIComponent(id);
+    setTimeout(() => { fit(); applySound(); }, 600);
+  }
+  $('reloadBtn').onclick = () => { fakes.length = 0; loadPreviews(); };
+
+  $('fakeOn').onchange = () => {
+    fakeOn = $('fakeOn').checked; $('fakeState').textContent = fakeOn ? 'on' : 'off - real Twitch chat';
+    fakes.length = 0; try { ctl.contentWindow.location.reload(); } catch (e) {} loadPreviews();
+  };
+
+  /* Watch the control panel for who is signed in and which board is open. */
+  function read(expr) { try { return ctl.contentWindow.eval(expr); } catch (e) { return undefined; } }
+  setInterval(() => {
+    const role = read('typeof role === "undefined" ? "" : role');
+    const ok = role === 'admin';
+    if (ok !== unlocked) { unlocked = ok; $('lock').classList.toggle('hide', ok); }
+    if (!ok) { $('lockT').textContent = role === undefined || role === '' ? 'Loading...' : 'Admin account only'; return; }
+    const bid = read('typeof BID === "undefined" ? "" : (BID || "")') || '';
+    if (bid !== curBid) { curBid = bid; loadPreviews(); }
+  }, 700);
+  ctl.addEventListener('load', () => { if (fakeOn) patchSoon(ctl, /control\.html$/); });
+  patchSoon(ctl, /control\.html$/);
+
+  /* ---- Fake chat ---- */
+  const nm = s => String(s || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 25);
+  const uid = () => Math.random().toString(16).slice(2) + Date.now().toString(16);
+  function push(line) {
+    if (!fakeOn) return alert('Turn on "Test chat" at the top first.');
+    if (!fakes.length) return alert('The panel and overlay are not listening to chat yet. Set your Twitch name in the panel, then press Reload previews.');
+    fakes.slice().forEach(f => { if (f.readyState === 1 && f.onmessage) f.onmessage({ data: line + '\r\n' }); });
+  }
+  function say(user, msg, mod) {
+    user = nm(user) || 'viewer';
+    push('@badges=' + (mod ? 'moderator/1' : '') + ';color=#1E90FF;display-name=' + user + ';id=' + uid() + ';mod=' + (mod ? 1 : 0) + ';room-id=1;tmi-sent-ts=' + Date.now() + ';user-id=' + (1000 + Math.floor(Math.random() * 9e6)) + ' :' + user.toLowerCase() + '!' + user.toLowerCase() + '@' + user.toLowerCase() + '.tmi.twitch.tv PRIVMSG #test :' + msg);
+  }
+  $('fcSend').onclick = () => { const m = $('fcMsg').value.trim(); if (!m) return; say($('fcUser').value, m, $('fcMod').checked); $('fcMsg').value = ''; };
+  $('fcMsg').onkeydown = e => { if (e.key === 'Enter') $('fcSend').onclick(); };
+  const three = w => ['alex', 'blake', 'casey'].forEach((n, i) => setTimeout(() => say(n + 'test', w, false), i * 250));
+  $('fcW').onclick = () => three('W'); $('fcL').onclick = () => three('L');
+  $('fcOut').onclick = () => { const u = nm($('fcUser').value) || 'viewer'; push('@ban-duration=600;room-id=1;target-user-id=' + (1000 + Math.floor(Math.random() * 9e6)) + ';tmi-sent-ts=' + Date.now() + ' :tmi.twitch.tv CLEARCHAT #test :' + u.toLowerCase()); };
+  $('fcRaidB').onclick = () => { const n = Math.max(1, parseInt($('fcN').value, 10) || 1), u = nm($('fcRaid').value) || 'Friend'; push('@msg-id=raid;id=' + uid() + ';msg-param-displayName=' + u + ';msg-param-login=' + u.toLowerCase() + ';msg-param-viewerCount=' + n + ';room-id=1;tmi-sent-ts=' + Date.now() + ' :tmi.twitch.tv USERNOTICE #test'); };
+
+  fit();
+})();
+</script>
+</body>
+</html>
