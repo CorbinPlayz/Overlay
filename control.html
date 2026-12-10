@@ -917,8 +917,8 @@ function gSize() {   // the goal's size in overlay pixels (an estimate for Class
   return { w:708 * sc, h:(state.gNoBar ? 112 : 152) * sc };
 }
 const MVK = {
-  cd:{ name:'countdown', kx:'dMx', ky:'dMy', m:() => [40, 14, 40], size() { return { w:1020, h:176 }; },
-    home() { return { x:.5, y:(14 + 88) / 1080 }; }, label() { return 'Default position (top center)'; }, reset:{} },
+  cd:{ name:'goal counter', kx:'dMx', ky:'dMy', m:() => [40, 18, 40], size() { return { w:620, h:84 }; },
+    home() { return { x:.5, y:(18 + 42) / 1080 }; }, label() { return 'Default position (top center)'; }, reset:{} },
   jail:{ name:'jail', kx:'jMx', ky:'jMy', m:() => [40, 40, 40], size() { return { w:360, h:330 }; },
     home() { return { x:(1920 - 40 - 180) / 1920, y:(200 + 165) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
   goal:{ name:'follower goal', kx:'gMx', ky:'gMy', m:() => state.gStyle === 'classic' ? [0, 0, 0] : [80, 60, 90], size:gSize,
@@ -1380,27 +1380,27 @@ function renderStats() {
   const el = $('stats'); if (!el) return; const us = Object.values(USERS).filter(u => u.info), c = s => us.filter(u => (u.status || 'pending') === s).length, rq = Object.values(REQ), n = s => rq.filter(r => (r.status || 'open') === s).length;
   el.innerHTML = [[c('approved'), 'Approved'], [c('pending'), 'Waiting'], [c('paused') + c('denied'), 'Paused / denied'], [Object.keys(BL).length, 'Boards'], [n('open'), 'Requests open'], [n('planned'), 'Planned'], [n('done'), 'Done']].map(([v, l]) => '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>').join('');
 }
-/* ---------- goal countdown (Admin tab) ---------- */
+/* ---------- goal counter (Admin tab) ---------- */
 function cdPanelHtml() {
-  return '<div class="panel"><h2>Goal countdown <small id="cdSt">off</small></h2>'
-    + '<p class="hint" style="margin-top:0">A big countdown at the top of the stream: how many followers are left until the number you pick. It counts down by itself as followers arrive, using the same follower count as the goal bar, and celebrates at zero.</p>'
-    + '<div class="inl"><label class="fld"><span>Count down to (followers)</span><input type="number" id="cdTarget" min="1" max="100000000" step="1" placeholder="1000"></label><label class="fld"><span>Word shown</span><input type="text" id="cdLabel" maxlength="20" placeholder="FOLLOWERS"></label><button class="pri" type="button" onclick="cdSave()">Save</button></div>'
+  return '<div class="panel"><h2>Goal counter <small id="cdSt">off</small></h2>'
+    + '<p class="hint" style="margin-top:0">Shows <b>Followers: 987/1000</b> at the top of the stream in the classic goal look. Every time the count goes up or down it plays a big animation, and it celebrates when it reaches the goal. <b>The normal follower goal is switched off while this is on.</b></p>'
+    + '<div class="inl"><label class="fld"><span>Goal (followers)</span><input type="number" id="cdTarget" min="1" max="100000000" step="1" placeholder="1000"></label><label class="fld"><span>Word shown</span><input type="text" id="cdLabel" maxlength="20" placeholder="FOLLOWERS"></label><button class="pri" type="button" onclick="cdSave()">Save</button></div>'
     + '<p class="hint" id="cdNow" style="margin:10px 0"></p>'
-    + '<button type="button" class="cdon big-btn" data-snd="toggle" onclick="cdToggle()">Show the countdown on stream</button><button type="button" onclick="cdPreview()">Preview it</button>'
+    + '<button type="button" class="cdon big-btn" data-snd="toggle" onclick="cdToggle()">Show the counter on stream</button><button type="button" onclick="cdPreview()">Preview it</button>'
     + '<div data-move="cd"></div></div>';
 }
 function cdSave() {
-  const n = Math.floor(+$('cdTarget').value); if (!(n >= 1)) return toast('Type the number of followers to count down to.', 'err');
-  save({ cdTarget:n, cdLabel:$('cdLabel').value.trim().toUpperCase().slice(0, 20) || null }); toast('Countdown saved', 'ok');
+  const n = Math.floor(+$('cdTarget').value); if (!(n >= 1)) return toast('Type the follower goal number.', 'err');
+  save({ cdTarget:n, cdLabel:$('cdLabel').value.trim().toUpperCase().slice(0, 20) || null }); toast('Counter saved', 'ok');
 }
 function cdToggle() { save({ cdOn:!state.cdOn, cdTarget:state.cdTarget || Math.floor(+$('cdTarget').value) || 1000 }); }
-function cdPreview() { save({ cdTest:Date.now(), cdTarget:state.cdTarget || Math.floor(+$('cdTarget').value) || 1000 }); toast('Playing a 12-second preview on the stream', 'ok'); }
+function cdPreview() { save({ cdTest:Date.now(), cdTarget:state.cdTarget || Math.floor(+$('cdTarget').value) || 1000 }); toast('Playing a preview on the stream (about 20 seconds)', 'ok'); }
 function cdSync() {
   const t = $('cdTarget'); if (!t) return;
   if (document.activeElement !== t) t.value = state.cdTarget || ''; if (document.activeElement !== $('cdLabel')) $('cdLabel').value = state.cdLabel || '';
   $$('.cdon').forEach(b => b.classList.toggle('on', !!state.cdOn)); $('cdSt').textContent = state.cdOn ? 'showing' : 'off';
   const g = state.cdTarget || 1000, c = state.gCur || 0;
-  $('cdNow').textContent = 'Board: ' + (BID || 'none') + '. ' + (state.gAuto ? 'Counting followers automatically from Twitch.' : c + ' followers now, ' + Math.max(0, g - c) + ' to go.');
+  $('cdNow').textContent = 'Board: ' + (BID || 'none') + '. ' + (state.gAuto ? 'Counting followers automatically from Twitch.' : c + '/' + g + ' now.');
 }
 function buildAdmin() {
   if ($$('[data-pane="admin"]').length) return;
