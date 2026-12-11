@@ -81,6 +81,9 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 #hpHole{position:fixed;z-index:8990;border-radius:16px;pointer-events:none;box-shadow:0 0 0 100vmax rgba(4,6,14,.7),0 0 0 2px var(--cyan),0 0 34px 4px rgba(25,227,255,.55);transition:all .3s}
 #hpNote{position:fixed;z-index:9000;left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));margin:0;border-color:rgba(25,227,255,.55);box-shadow:0 18px 60px rgba(0,0,0,.65)}#hpNote.top{bottom:auto;top:22px}#hpNote.mid{bottom:auto;top:50%;transform:translate(-50%,-50%)}#hpNote p{color:var(--dim);margin:0 0 14px;line-height:1.55}#hpNote button{margin:0 6px 0 0}
 @media(max-width:700px){#helpUI{top:8px;right:8px;max-height:calc(100vh - 16px)}}
+#askBtn.nudging{animation:ndPulse 1s ease-in-out infinite;border-color:var(--cyan);color:var(--cyan)}@keyframes ndPulse{50%{box-shadow:0 0 0 4px rgba(25,227,255,.25),0 0 22px rgba(25,227,255,.6)}}
+#nudge{position:fixed;z-index:9001;width:min(280px,calc(100vw - 16px));background:linear-gradient(180deg,rgba(20,31,60,.98),rgba(11,18,38,.98));border:1px solid rgba(25,227,255,.55);border-radius:16px;padding:14px 16px;box-shadow:0 18px 60px rgba(0,0,0,.65),0 0 24px rgba(25,227,255,.15);animation:ndIn .3s ease-out}#nudge b{display:block;font-size:16px;margin-bottom:4px}#nudge span{display:block;color:var(--dim);font-size:13.5px;line-height:1.45;margin-bottom:12px}#nudge button{margin:0 6px 0 0}@keyframes ndIn{from{opacity:0;transform:translateY(-8px)}}
+body.calm #askBtn.nudging{animation:none}
 body.calm #hpHole{transition:none}
 .cusoff{display:none!important}.cusdet{border:1px solid var(--line);border-radius:10px;padding:2px 12px;margin:8px 0}.cusdet>summary{cursor:pointer;font-weight:600;padding:10px 0}
 .cusnm{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 8px;font:inherit;min-width:0;width:150px}.cusnm.sm{width:120px;padding:3px 6px}
@@ -974,6 +977,23 @@ function tourEl(sel) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ($('hpNote') || ($('helpUI') && !$('helpUI').hidden))) helpClose(); });
 addEventListener('resize', () => { if (HP.pl && $('hpHole')) HP.pl(); }); document.addEventListener('scroll', () => { if (HP.pl && $('hpHole')) HP.pl(); }, true);
+
+/* If someone hops between many pages quickly, they are probably lost: light up Ask for help and offer a hand. */
+const NUDGE = { hits:[], last:'', quiet:0 };
+function nudgeTrack(t) {
+  if (t === NUDGE.last) return; NUDGE.last = t; const now = Date.now();
+  NUDGE.hits = NUDGE.hits.filter(x => now - x < 7000); NUDGE.hits.push(now);
+  if (NUDGE.hits.length >= 6 && now > NUDGE.quiet && !($('helpUI') && !$('helpUI').hidden) && !$('hpNote') && !document.body.classList.contains('nonudge')) nudgeShow();
+}
+function nudgeShow() {
+  NUDGE.hits = []; NUDGE.quiet = Date.now() + 10 * 60 * 1000; const b = $('askBtn'); if (!b || $('nudge')) return;
+  b.classList.add('nudging'); const n = document.createElement('div'); n.id = 'nudge'; n.setAttribute('role', 'status');
+  n.innerHTML = '<b>Need help?</b><span>Looks like you are searching. I can point you to it.</span><div><button type="button" class="pri" id="ndYes">Yes, help me</button><button type="button" id="ndNo">No thanks</button></div>';
+  document.body.appendChild(n);
+  const r = b.getBoundingClientRect(); n.style.top = r.bottom + 10 + 'px'; n.style.right = Math.max(8, innerWidth - r.right - 20) + 'px';
+  const end = () => { n.remove(); b.classList.remove('nudging'); clearTimeout(NUDGE.t); };
+  $('ndYes').onclick = () => { end(); helpOpen(); }; $('ndNo').onclick = end; NUDGE.t = setTimeout(end, 14000);
+}
 try { cusApply(); } catch (e) {}
 function buildNav() {
   const n = $('nav'); n.innerHTML = '';
@@ -985,7 +1005,7 @@ function tab(t) {
   const p = document.querySelector('.pane[data-pane="' + t + '"]'); if (!p) return;
   $$('.pane').forEach(e => e.classList.remove('show')); p.classList.add('show');
   [...p.children].forEach((c, i) => c.style.setProperty('--i', i));
-  navMark(t); cusCards(); if (t === 'style') cusDraw();
+  navMark(t); cusCards(); if (t === 'style') cusDraw(); try { nudgeTrack(t); } catch (e) {}
   $('noBoard').style.display = (!BID && p.classList.contains('needs')) ? 'block' : 'none';
   store.set('tab', t);
 }
