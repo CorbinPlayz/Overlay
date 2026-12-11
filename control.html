@@ -1455,6 +1455,25 @@ const SFX = (() => {
       ['Hype charge', t => { for (let o = 0, g = .2; o < .35; o += g, g *= .8) S(t + o, .15); Z(t, .4, .2, 300, 6000, 1.2); horn(t + .35, .5, .1); [52, 59, 64].forEach(n => T('sawtooth', N(n), N(n), t + .35, .8, .09, .01)); K(t + .35, .5); }]]
   };
   Object.keys(X).forEach(id => D[id][2].push(...X[id]));
+  /* 15 very short, satisfying sounds for a new follower. Each lands at the moment the +1 appears (just under 1 second in), so they sync with the animation. */
+  const SHORT = [
+    ['Pop', t => { const u = t + .95; T('sine', 700, 170, u, .09, .4, .002); }],
+    ['Bubble pop', t => { const u = t + .95; T('sine', 300, 950, u, .07, .3, .002); T('sine', 950, 420, u + .06, .06, .22, .002); }],
+    ['Cork pop', t => { const u = t + .95; T('sine', 520, 110, u, .13, .45, .002); Z(u, .03, .22, 3200, 1500, 1); }],
+    ['Tiny blip', t => { P(96, t + .95, .09, .24, .002); }],
+    ['Coin', t => { const u = t + .95; T('square', N(83), N(83), u, .07, .07, .002); T('square', N(88), N(88), u + .07, .3, .07, .002); }],
+    ['Water drop', t => { const u = t + .95; T('sine', 1300, 480, u, .1, .3, .002); T('sine', 1900, 900, u + .05, .07, .1, .002); }],
+    ['Click clack', t => { const u = t + .95; H(u, .28); T('square', 1900, 800, u, .03, .1, .001); T('square', 1300, 600, u + .06, .03, .08, .001); }],
+    ['Sparkle', t => { const u = t + .95; [0, .04, .08, .12].forEach((o, i) => P(96 + i * 3, u + o, .12, .13, .002)); }],
+    ['Soft ding', t => { P(91, t + .95, .5, .22, .003); }],
+    ['Rubber boing', t => { const u = t + .95; T('sine', 200, 520, u, .16, .3, .004); T('triangle', 420, 150, u + .08, .16, .18, .004); }],
+    ['Snap', t => { Z(t + .95, .03, .4, 5200, 2600, 1.5, 'highpass'); T('sine', 900, 300, t + .95, .04, .15, .001); }],
+    ['Double pop', t => { const u = t + .95; T('sine', 650, 160, u, .08, .38, .002); T('sine', 880, 200, u + .1, .08, .38, .002); }],
+    ['Marimba tap', t => { const u = t + .95; P(79, u, .3, .3, .002); P(91, u, .12, .1, .002); }],
+    ['Laser blip', t => { T('square', 1700, 420, t + .95, .1, .07, .002); }],
+    ['Soft thump', t => { T('sine', 130, 48, t + .95, .2, .5, .003); }]
+  ];
+  D.followPop[2].push(...SHORT);
   Object.assign(D, {
     gameStart: ['New word appears', 'Word game', [
       ['Ping', t => { P(84, t, .3, .2); P(91, t + .1, .4, .18); }],
