@@ -802,7 +802,7 @@ const SFX = (() => {
     const e = D[id]; if (!e || !v || !e[2][v - 1] || !vol || !ctx()) return;
     out.gain.value = vol; e[2][v - 1][1](c.currentTime + .03, a || 0);
   };
-  return { D, play, dv: id => id === 'timerTick' ? 0 : 1 };
+  return { D, play, dv: id => id === 'timerTick' || id === 'followFill' ? 0 : 1 };
 })();
 let pPrev, lowPrev, tEnded = null, tickS = -1, sndGate = 0;
 /* ?measure=1 = a silent copy the control panel loads out of sight to read real sizes */
