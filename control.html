@@ -75,11 +75,12 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .panel::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--pink);border-right:2px solid var(--pink);border-bottom-right-radius:12px}
 .panel h2{margin:0 0 12px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panel h2 small{color:var(--ink);letter-spacing:.04em;font-size:15px;text-transform:none;font-variant-numeric:tabular-nums}
-#helpUI{position:fixed;top:64px;right:16px;z-index:9000;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;background:rgba(10,14,28,.98);border:1px solid var(--cyan);border-radius:16px;padding:14px 16px;box-shadow:0 12px 50px rgba(0,0,0,.7)}
-#helpUI[hidden]{display:none}.hpHead{display:flex;justify-content:space-between;align-items:center;font-size:17px}#hpForm{display:flex;gap:8px}#hpForm input{flex:1;min-width:0}
-.hpChips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.hpRow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.hpRow p{margin:4px 0 0;color:var(--dim);font-size:14px}.hpCh{font-size:11px;color:var(--cyan);letter-spacing:.1em;text-transform:uppercase}
-#hpHole{position:fixed;z-index:8990;border-radius:14px;pointer-events:none;box-shadow:0 0 0 100vmax rgba(4,6,14,.7),0 0 0 3px var(--cyan),0 0 34px 4px var(--cyan);transition:all .3s}
-#hpNote{position:fixed;z-index:9000;left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:rgba(10,14,28,.98);border:1px solid var(--cyan);border-radius:16px;padding:14px 18px;box-shadow:0 12px 50px rgba(0,0,0,.7)}#hpNote.top{bottom:auto;top:22px}#hpNote.mid{bottom:auto;top:50%;transform:translate(-50%,-50%)}#hpNote p{color:var(--dim);margin:6px 0 12px;line-height:1.5}
+#helpUI{position:fixed;top:92px;right:16px;z-index:9000;width:min(430px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;margin:0;border-color:rgba(25,227,255,.55);box-shadow:0 18px 60px rgba(0,0,0,.65),0 0 30px rgba(25,227,255,.12)}
+#helpUI[hidden]{display:none}#hpForm{display:flex;gap:8px}#hpForm input{flex:1;min-width:0;margin:0}#hpForm button{margin:0}
+.hpChips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.hpChips button{margin:0}.hpRow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.hpRow:first-child{margin-top:10px}.hpRow button{flex:none;white-space:nowrap;margin:0}.hpRow p{margin:4px 0 0;color:var(--dim);font-size:13.5px;line-height:1.45}.hpRow b{font-size:15px}.hpCh{display:block;margin-bottom:2px;font-size:11px;color:var(--cyan);letter-spacing:.16em;text-transform:uppercase}
+#hpHole{position:fixed;z-index:8990;border-radius:16px;pointer-events:none;box-shadow:0 0 0 100vmax rgba(4,6,14,.7),0 0 0 2px var(--cyan),0 0 34px 4px rgba(25,227,255,.55);transition:all .3s}
+#hpNote{position:fixed;z-index:9000;left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));margin:0;border-color:rgba(25,227,255,.55);box-shadow:0 18px 60px rgba(0,0,0,.65)}#hpNote.top{bottom:auto;top:22px}#hpNote.mid{bottom:auto;top:50%;transform:translate(-50%,-50%)}#hpNote p{color:var(--dim);margin:0 0 14px;line-height:1.55}#hpNote button{margin:0 6px 0 0}
+@media(max-width:700px){#helpUI{top:8px;right:8px;max-height:calc(100vh - 16px)}}
 body.calm #hpHole{transition:none}
 .cusoff{display:none!important}.cusdet{border:1px solid var(--line);border-radius:10px;padding:2px 12px;margin:8px 0}.cusdet>summary{cursor:pointer;font-weight:600;padding:10px 0}
 .cusnm{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 8px;font:inherit;min-width:0;width:150px}.cusnm.sm{width:120px;padding:3px 6px}
@@ -341,10 +342,9 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
     <span class="chip">Board <b id="boardChip">-</b></span>
     <select id="boardSel" style="display:none;width:auto;min-width:160px"></select>
     <span class="grow"></span>
-    <button type="button" class="sm" id="askBtn" onclick="helpOpen()">Ask for help</button>
     <span class="led" id="led"></span><span class="chip" id="ledT">connecting</span>
     <img class="avatar" id="uav" alt="" referrerpolicy="no-referrer"><span id="uname" class="chip"></span>
-    <button class="sm" onclick="replayIntro()" style="margin:0">Intro</button><button id="uiSndBtn" class="sm" data-snd="toggle" onclick="toggleUiSound()" style="margin:0">Sound &amp; voice</button>
+    <button type="button" class="sm" id="askBtn" onclick="helpOpen()" style="margin:0">Ask for help</button><button class="sm" onclick="replayIntro()" style="margin:0">Intro</button><button id="uiSndBtn" class="sm" data-snd="toggle" onclick="toggleUiSound()" style="margin:0">Sound &amp; voice</button>
     <button class="sm" onclick="signOut()" style="margin:0">Sign out</button>
   </header>
 
@@ -936,8 +936,8 @@ function helpFind(q) {
   return helpFlat().map(e => { let sc = 0; const title = e.t.toLowerCase(); terms.forEach(w => { if (w.length < 1) return; const re = new RegExp('\\b' + w.replace(/[^a-z0-9]/g, '')); if (re.test(title)) sc += 5; else if (re.test(e.ch.toLowerCase())) sc += 2; else if (re.test(e.blob)) sc += 1; }); return Object.assign(e, { sc }); }).filter(e => e.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 4);
 }
 function helpBuild() {
-  if ($('helpUI')) return; const d = document.createElement('div'); d.id = 'helpUI'; d.hidden = true;
-  d.innerHTML = '<div class="hpHead"><b>Ask for help</b><button type="button" class="sm" id="hpX" aria-label="Close">Close</button></div><p class="hint" style="margin:6px 0 10px">Type what you want to do, like "stop the animation", "change the sound" or "add a raid". I will point to the right spot.</p><form id="hpForm"><input id="hpQ" type="text" placeholder="What do you want to do?" autocomplete="off"><button type="submit" class="pri">Find</button></form><div class="hpChips" id="hpChips"></div><div id="hpRes"></div>';
+  if ($('helpUI')) return; const d = document.createElement('div'); d.id = 'helpUI'; d.className = 'panel'; d.hidden = true;
+  d.innerHTML = '<h2>Ask for help<button type="button" class="sm" id="hpX" aria-label="Close" style="margin:0 0 0 auto">Close</button></h2><p class="hint" style="margin:0 0 12px">Type what you want to do, like "stop the animation", "change the sound" or "add a raid". I will point to the right spot.</p><form id="hpForm"><input id="hpQ" type="text" placeholder="What do you want to do?" autocomplete="off"><button type="submit" class="pri">Find</button></form><div class="hpChips" id="hpChips"></div><div id="hpRes"></div>';
   document.body.appendChild(d);
   const chips = ['Stop an animation', 'Change the score', 'Make it quieter', 'Start a poll', 'Set my goal', 'Rename the menu', 'Timeouts and jail', 'Ask for a feature'];
   $('hpChips').innerHTML = chips.map(c => '<button type="button" class="sm">' + esc(c) + '</button>').join('');
@@ -948,7 +948,7 @@ function helpBuild() {
 const HP = { res:[] };
 function helpRun() {
   const r = helpFind($('hpQ').value); HP.res = r;
-  $('hpRes').innerHTML = r.length ? r.map((e, i) => '<div class="hpRow"><div><b>' + esc(e.t) + '</b> <span class="hpCh">' + esc(e.ch) + '</span><p>' + esc(e.say.split(/(?<=[.!?])\s/)[0]) + '</p></div><button type="button" class="pri" data-i="' + i + '">Show me</button></div>').join('') : '<p class="hint">I could not find that. Try one or two words, like score, timer, sound, raid, poll or goal.</p>';
+  $('hpRes').innerHTML = r.length ? r.map((e, i) => '<div class="hpRow"><div><span class="hpCh">' + esc(e.ch) + '</span><b>' + esc(e.t) + '</b><p>' + esc(e.say.split(/(?<=[.!?])\s/)[0]) + '</p></div><button type="button" class="pri" data-i="' + i + '">Show me</button></div>').join('') : '<p class="hint">I could not find that. Try one or two words, like score, timer, sound, raid, poll or goal.</p>';
 }
 function helpOpen() { helpBuild(); $('helpUI').hidden = false; $('hpQ').focus(); }
 function helpClose() { if ($('helpUI')) $('helpUI').hidden = true; helpHide(); }
@@ -959,7 +959,7 @@ function helpShow(e) {
   setTimeout(() => {
     const el = tourEl(e.sel); if (el) el.scrollIntoView({ behavior:'smooth', block:'center' });
     setTimeout(() => {
-      const note = document.createElement('div'); note.id = 'hpNote'; note.innerHTML = '<b>' + esc(e.t) + '</b><p>' + esc(e.say) + '</p><button type="button" class="pri" id="hpOk">Got it</button> <button type="button" id="hpAgain">Ask something else</button>'; document.body.appendChild(note);
+      const note = document.createElement('div'); note.id = 'hpNote'; note.className = 'panel'; note.innerHTML = '<h2>' + esc(e.t) + '</h2><p>' + esc(e.say) + '</p><button type="button" class="pri" id="hpOk">Got it</button> <button type="button" id="hpAgain">Ask something else</button>'; document.body.appendChild(note);
       $('hpOk').onclick = helpHide; $('hpAgain').onclick = () => { helpHide(); helpOpen(); };
       const place = () => { const el2 = tourEl(e.sel); let h = $('hpHole'); if (!el2) { if (h) h.remove(); note.classList.add('mid'); return; } if (!h) { h = document.createElement('div'); h.id = 'hpHole'; document.body.appendChild(h); } const r = el2.getBoundingClientRect(); Object.assign(h.style, { left:r.left - 8 + 'px', top:r.top - 8 + 'px', width:r.width + 16 + 'px', height:r.height + 16 + 'px' }); note.classList.remove('mid'); note.classList.toggle('top', r.top + r.height / 2 > innerHeight * .5); };
       place(); HP.pl = place;
