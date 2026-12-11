@@ -1337,11 +1337,11 @@ const SFX = (() => {
     const g = c.createGain(); g.gain.value = vol || .1; g.connect(out);
     parts.forEach(([r, a, d]) => { const o = c.createOscillator(), e = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(base * r, t); o.frequency.exponentialRampToValueAtTime(base * r * .965, t + d); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(a, t + .012); e.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(e); e.connect(g); o.start(t); o.stop(t + d + .05); });
   };
-  /* A soft, bright chime for W: a high bell that rings up a little, then fades. Quiet on purpose. */
+  /* A soft, bright chime for W: one high bell that fades. Quiet on purpose. */
   const brightChime = vol => (t) => {
     if (!c) return; const base = 1175, parts = [[1, .5, 1.3], [2.01, .22, .8], [3, .12, .5], [4.2, .05, .3]];
     const g = c.createGain(); g.gain.value = vol || .1; g.connect(out);
-    [0, .11].forEach((dl, k) => parts.forEach(([r, a, d]) => { const o = c.createOscillator(), e = c.createGain(); o.type = 'sine'; o.frequency.value = base * r * (k ? 1.335 : 1); e.gain.setValueAtTime(0.0001, t + dl); e.gain.exponentialRampToValueAtTime(a * (k ? .8 : 1), t + dl + .008); e.gain.exponentialRampToValueAtTime(0.0001, t + dl + d); o.connect(e); e.connect(g); o.start(t + dl); o.stop(t + dl + d + .05); }));
+    [0].forEach((dl, k) => parts.forEach(([r, a, d]) => { const o = c.createOscillator(), e = c.createGain(); o.type = 'sine'; o.frequency.value = base * r * (k ? 1.335 : 1); e.gain.setValueAtTime(0.0001, t + dl); e.gain.exponentialRampToValueAtTime(a * (k ? .8 : 1), t + dl + .008); e.gain.exponentialRampToValueAtTime(0.0001, t + dl + d); o.connect(e); e.connect(g); o.start(t + dl); o.stop(t + dl + d + .05); }));
   };
   const D = {
     scoreUp: ['Score goes up', 'Scoreboard', [
@@ -1457,19 +1457,19 @@ const SFX = (() => {
   Object.keys(X).forEach(id => D[id][2].push(...X[id]));
   /* 15 very short, satisfying sounds for a new follower. Each lands at the moment the +1 appears (just under 1 second in), so they sync with the animation. */
   const SHORT = [
-    ['Pop', t => { const u = t + .95; T('sine', 700, 170, u, .09, .4, .002); }],
-    ['Bubble pop', t => { const u = t + .95; T('sine', 300, 950, u, .07, .3, .002); T('sine', 950, 420, u + .06, .06, .22, .002); }],
-    ['Cork pop', t => { const u = t + .95; T('sine', 520, 110, u, .13, .45, .002); Z(u, .03, .22, 3200, 1500, 1); }],
+    ['Pop', t => { T('sine', 700, 170, t + .95, .09, .4, .002); }],
+    ['Bubble pop', t => { T('sine', 300, 950, t + .95, .08, .3, .002); }],
+    ['Cork pop', t => { T('sine', 520, 110, t + .95, .13, .45, .002); }],
     ['Tiny blip', t => { P(96, t + .95, .09, .24, .002); }],
-    ['Coin', t => { const u = t + .95; T('square', N(83), N(83), u, .07, .07, .002); T('square', N(88), N(88), u + .07, .3, .07, .002); }],
-    ['Water drop', t => { const u = t + .95; T('sine', 1300, 480, u, .1, .3, .002); T('sine', 1900, 900, u + .05, .07, .1, .002); }],
-    ['Click clack', t => { const u = t + .95; H(u, .28); T('square', 1900, 800, u, .03, .1, .001); T('square', 1300, 600, u + .06, .03, .08, .001); }],
-    ['Sparkle', t => { const u = t + .95; [0, .04, .08, .12].forEach((o, i) => P(96 + i * 3, u + o, .12, .13, .002)); }],
+    ['Coin ping', t => { T('square', N(88), N(88), t + .95, .25, .07, .002); }],
+    ['Water drop', t => { T('sine', 1300, 480, t + .95, .1, .3, .002); }],
+    ['Click', t => { H(t + .95, .3); }],
+    ['Glass tick', t => { P(103, t + .95, .07, .2, .001); }],
     ['Soft ding', t => { P(91, t + .95, .5, .22, .003); }],
-    ['Rubber boing', t => { const u = t + .95; T('sine', 200, 520, u, .16, .3, .004); T('triangle', 420, 150, u + .08, .16, .18, .004); }],
-    ['Snap', t => { Z(t + .95, .03, .4, 5200, 2600, 1.5, 'highpass'); T('sine', 900, 300, t + .95, .04, .15, .001); }],
-    ['Double pop', t => { const u = t + .95; T('sine', 650, 160, u, .08, .38, .002); T('sine', 880, 200, u + .1, .08, .38, .002); }],
-    ['Marimba tap', t => { const u = t + .95; P(79, u, .3, .3, .002); P(91, u, .12, .1, .002); }],
+    ['Rubber boing', t => { T('sine', 200, 520, t + .95, .18, .3, .004); }],
+    ['Snap', t => { Z(t + .95, .03, .4, 5200, 2600, 1.5, 'highpass'); }],
+    ['High pop', t => { T('sine', 1100, 300, t + .95, .06, .35, .002); }],
+    ['Marimba tap', t => { T('triangle', N(79), N(79), t + .95, .25, .3, .002); }],
     ['Laser blip', t => { T('square', 1700, 420, t + .95, .1, .07, .002); }],
     ['Soft thump', t => { T('sine', 130, 48, t + .95, .2, .5, .003); }]
   ];
