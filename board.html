@@ -639,6 +639,12 @@ const SFX = (() => {
     const g = c.createGain(); g.gain.value = vol || .1; g.connect(out);
     parts.forEach(([r, a, d]) => { const o = c.createOscillator(), e = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(base * r, t); o.frequency.exponentialRampToValueAtTime(base * r * .965, t + d); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(a, t + .012); e.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(e); e.connect(g); o.start(t); o.stop(t + d + .05); });
   };
+  /* A soft, bright chime for W: a high bell that rings up a little, then fades. Quiet on purpose. */
+  const brightChime = vol => (t) => {
+    if (!c) return; const base = 1175, parts = [[1, .5, 1.3], [2.01, .22, .8], [3, .12, .5], [4.2, .05, .3]];
+    const g = c.createGain(); g.gain.value = vol || .1; g.connect(out);
+    [0, .11].forEach((dl, k) => parts.forEach(([r, a, d]) => { const o = c.createOscillator(), e = c.createGain(); o.type = 'sine'; o.frequency.value = base * r * (k ? 1.335 : 1); e.gain.setValueAtTime(0.0001, t + dl); e.gain.exponentialRampToValueAtTime(a * (k ? .8 : 1), t + dl + .008); e.gain.exponentialRampToValueAtTime(0.0001, t + dl + d); o.connect(e); e.connect(g); o.start(t + dl); o.stop(t + dl + d + .05); }));
+  };
   const D = {
     scoreUp: ['Score goes up', 'Scoreboard', [
       ['Neon blip', t => { T('square', 660, 990, t, .09, .13); T('square', 990, 1480, t + .08, .13, .13); }],
@@ -767,10 +773,11 @@ const SFX = (() => {
     jailSlam: ['Jail door slam', 'Moderation', [
       ['Recorded door clank', rec('jail', 1)]]],
     fxWin: ['Viewer fun: W', 'Viewer fun', [
-      ['Chime, high pitch', rec('chime', .1, 1.5)]]],
+      ['Bright chime', brightChime(.1)],
+      ['Recorded chime (needs sounds/chime.mp3)', rec('chime', .1, 1.5)]]],
     fxLose: ['Viewer fun: L', 'Viewer fun', [
       ['Sad bell', sadBell(.1)],
-      ['Recorded low tone', rec('lose', .1, 1, ['chime', .65])]]]
+      ['Recorded low tone (needs sounds/lose.mp3)', rec('lose', .1, 1, ['chime', .65])]]]
   });
   const play = (id, v, a, vol) => {
     const e = D[id]; if (!e || !v || !e[2][v - 1] || !vol || !ctx()) return;
