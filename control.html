@@ -75,6 +75,18 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .panel::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--pink);border-right:2px solid var(--pink);border-bottom-right-radius:12px}
 .panel h2{margin:0 0 12px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panel h2 small{color:var(--ink);letter-spacing:.04em;font-size:15px;text-transform:none;font-variant-numeric:tabular-nums}
+.touring #tourUI{display:block}#tourUI{display:none;position:fixed;inset:0;z-index:9000;pointer-events:none}
+#tHole{position:fixed;border-radius:14px;box-shadow:0 0 0 100vmax rgba(4,6,14,.74),0 0 0 3px var(--cyan),0 0 34px 4px var(--cyan);transition:all .38s cubic-bezier(.3,.9,.3,1);opacity:0;pointer-events:none;animation:tPulse 1.8s ease-in-out infinite}
+@keyframes tPulse{50%{box-shadow:0 0 0 100vmax rgba(4,6,14,.74),0 0 0 3px var(--cyan),0 0 54px 10px var(--cyan)}}
+#tCard{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;background:rgba(10,14,28,.97);border:1px solid var(--cyan);border-radius:16px;padding:14px 18px 16px;box-shadow:0 12px 50px rgba(0,0,0,.7);pointer-events:auto;transition:top .3s,bottom .3s}
+#tCard.top{bottom:auto;top:22px}#tCard.mid{bottom:auto;top:50%;transform:translate(-50%,-50%)}
+#tCard .twthead{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}#tCard .twthead span:nth-child(2){color:var(--dim);flex:1}
+#tCard h3{margin:8px 0 4px;font-size:20px}#tText{margin:0;font-size:16px;line-height:1.5;color:var(--dim)}#tText span{transition:color .2s}#tText span.now{color:#fff;text-shadow:0 0 12px rgba(255,255,255,.25)}
+.twthint{margin:8px 0 0;color:#ffb84d;font-size:13px}.twtdemo{margin-top:10px}.twtctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.twtbar{display:flex;gap:2px;margin-top:8px}.twtbar i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.14)}.twtbar i.d{background:var(--cyan)}.twtbar i.n{background:#fff}.twtbar i.g{margin-left:5px}
+.twtset,.twtchaps{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px}.twtchk{display:flex;gap:8px;align-items:center;margin:8px 0}.twtchaps{display:flex;flex-wrap:wrap;gap:6px}.twtchaps button.on{background:var(--cyan);color:#06101c}
+@media(max-width:600px){#tCard{bottom:8px;width:calc(100vw - 16px);padding:12px}#tCard.top{top:8px}#tText{font-size:15px}}
+body.calm #tHole{animation:none;transition:none}
 .cusoff{display:none!important}.cusdet{border:1px solid var(--line);border-radius:10px;padding:2px 12px;margin:8px 0}.cusdet>summary{cursor:pointer;font-weight:600;padding:10px 0}
 .cusnm{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 8px;font:inherit;min-width:0;width:150px}.cusnm.sm{width:120px;padding:3px 6px}
 body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}body.calm #bg{display:none}body.calm .panel{backdrop-filter:none}
@@ -335,6 +347,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
     <span class="chip">Board <b id="boardChip">-</b></span>
     <select id="boardSel" style="display:none;width:auto;min-width:160px"></select>
     <span class="grow"></span>
+    <button type="button" class="sm" id="tourBtn" onclick="tourStart()">Tour</button>
     <span class="led" id="led"></span><span class="chip" id="ledT">connecting</span>
     <img class="avatar" id="uav" alt="" referrerpolicy="no-referrer"><span id="uname" class="chip"></span>
     <button class="sm" onclick="replayIntro()" style="margin:0">Intro</button><button id="uiSndBtn" class="sm" data-snd="toggle" onclick="toggleUiSound()" style="margin:0">Sound &amp; voice</button>
@@ -572,6 +585,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
       </section>
 
       <section class="pane" data-pane="guide">
+        <div class="panel"><h2>Guided tour</h2><p class="hint" style="margin-top:0">A friendly voice walks you through every page, with a spotlight on what it is talking about. It takes about ten minutes. Pause, go back, skip, or jump to any chapter. You can pick the voice and speed.</p><button type="button" class="pri" onclick="tourStart()">Start the tour</button> <button type="button" onclick="tourStart();setTimeout(()=>$('tSet').click(),400)">Pick a voice first</button></div>
         <div class="panel"><h2>Get live in 6 steps</h2>
           <div class="step"><div class="n">1</div><div style="flex:1"><b>Copy your overlay link</b><div class="copybox" style="margin-top:8px"><input type="text" id="boardLink" readonly><button class="pri" onclick="copyLink()">Copy</button><button onclick="openLink()">Open</button></div></div></div>
           <div class="step"><div class="n">2</div><div><b>Add it to OBS</b><p>Sources, then + , then Browser. Paste the link in the URL box. Set Width 1920 and Height 1080. Keep the background transparent.</p></div></div>
@@ -866,6 +880,129 @@ document.addEventListener('change', e => {
   else if (a === 'pkp') { CUS.pink = i.value; cusSave(); cusApply(); cusDraw(); }
   else if (a === 'name') { CUS.names = CUS.names || {}; const v = i.value.trim(); v ? CUS.names[i.dataset.id] = v : delete CUS.names[i.dataset.id]; cusSave(); buildNav(); }
 });
+/* ---------- guided tour: a narrated spotlight walk through every page ---------- */
+const TOUR_CH = [
+ { n:'Welcome', tab:'live', steps:[
+  { t:'Welcome', say:'Welcome! This tour walks you through every page of your control panel, one step at a time. You can pause, go back, or skip ahead whenever you like. The arrow keys work too, and the space bar pauses.' },
+  { t:'The header', sel:'.top', say:'This is the header. It shows which board you are running, whether you are connected to your stream, and who is signed in.' },
+  { t:'The on air bar', sel:'.onair .seg', say:'These are your big stream buttons. Scoreboard, Timer, and Starting or BRB decide what your overlay shows. Hide all clears the main area.' },
+  { t:'Lower third and goal bar', sel:'.onair button.low', say:'Lower third and Goal bar switch those two extras on and off, on their own, no matter which screen is showing.' },
+  { t:'The menu', sel:'#nav', say:'Every page lives in this menu. Later, in Look and sound, you can rename these, hide the ones you do not use, and put them in your own order.' },
+  { t:'The Remote', sel:'#rtab', say:'On the right edge is the Remote. It is a simple panel with big buttons for everything you use during a stream. Open it any time you are live.' } ] },
+ { n:'Get live', tab:'live', steps:[
+  { t:'Get started', sel:'card:live|Get started', say:'This is the checklist for your very first time. Four quick steps: save your Twitch name, copy the overlay link into OBS, send a test to see it on stream, and meet the Remote. Each one has a button right here.', demo:{ id:'gsTestB', label:'Send the hello test to my stream' }, warn:true },
+  { t:'Your Twitch channel', sel:'card:live|Your Twitch channel', say:'Type your Twitch name here and press Save. The follower goal, automatic raids, clips, the word game, and the viewer effects all follow this one name.' },
+  { t:'Timer', sel:'card:live|Timer', say:'A quick timer for the stream. Start, pause, and reset it, pick a quick time like one minute or three, and show it inside the scoreboard.' },
+  { t:'Install as an app', sel:'card:live|Install as an app', say:'This installs the whole panel as a normal app, with its own window and no browser tabs. It opens from your desktop and stays signed in.' },
+  { t:'App settings', sel:'card:live|App settings', say:'If you use the Windows app, these are its settings: skip the intro, start with Windows, keep the window on top, and show the Remote on your desktop.' } ] },
+ { n:'Scoreboard and screens', tab:'score', steps:[
+  { t:'Middle text and tools', sel:'card:score|Middle text and tools', say:'Set the text in the middle of the scoreboard, swap the two sides, reset the scores, and choose where the scoreboard sits on the screen.' },
+  { t:'Scoreboard timer', sel:'card:score|Timer', say:'This timer lives inside the scoreboard. Set a time, start or pause it, and choose whether it shows.' },
+  { t:'Starting and BRB screens', tab:'screens', sel:'card:screens|Starting / BRB screen', say:'One tap screens for the start of a stream, a break, or a goodbye. Type your own message, or press Starting soon, BRB, or Thanks. Back to scoreboard returns to the game.' },
+  { t:'Lower third', sel:'card:screens|Lower third', say:'A name tag for the bottom of the screen. Write a name and a line under it, then show or hide it. You can park it in any corner.' } ] },
+ { n:'Alerts', tab:'goal', steps:[
+  { t:'Follower goal', sel:'card:goal|Follower goal', say:'Your follower goal. Update the number by hand, or add and subtract with the quick buttons. Show goal puts it on stream.' },
+  { t:'Twitch auto count', sel:'card:goal|Twitch auto-count', say:'Turn on Auto mode and the goal follows your real Twitch follower count every twenty seconds. Use Test connection to make sure it can reach Twitch.' },
+  { t:'Show it your way', sel:'card:goal|Show it your way', say:'Choose whether the goal pops up on every new follower or stays visible all the time, and pick a style and a size.' },
+  { t:'Goal celebration', sel:'card:goal|Goal reached celebration', say:'When you reach the goal, a celebration plays. You can test it here and change the words it shows.' },
+  { t:'Raid animation', tab:'raid', sel:'card:raid|Raid animation', say:'This button plays the raid animation on stream, so you can see it any time. It only shows on stream, not on this page.', demo:{ text:'PLAY RAID ANIMATION', label:'Play the raid animation on stream' }, warn:true },
+  { t:'Automatic raids', sel:'card:raid|Automatic raids', say:'Turn on Auto raids and the animation plays by itself when another streamer raids you, with their name and viewer count.' } ] },
+ { n:'Chat fun', tab:'clips', steps:[
+  { t:'Viewer clips', sel:'card:clips|Viewer clips', say:'Let viewers send clips in chat, and play them on your stream. Keep this page open while it is on. You decide who can send them, and how long they can be.' },
+  { t:'Word game', tab:'game', sel:'card:game|Word game', say:'A guessing game for chat. Press Start game, and viewers type letters and words. You can skip a word or reveal a letter if chat is stuck.' },
+  { t:'Word lists', sel:'card:game|Rules', say:'Pick the word lists, like animals, gaming, food, or space, or add your own custom words.' },
+  { t:'Chat poll', tab:'poll', sel:'card:poll|Chat poll', say:'Start a poll and viewers vote by typing one, two, three, or four in chat. One vote each, and they can change their mind.' },
+  { t:'Twitch polls', sel:'card:poll|Twitch polls', say:'Connect Twitch once, and polls your mods start on Twitch show up on stream by themselves, with live bars and the result.' },
+  { t:'Word cloud', tab:'cloud', sel:'card:cloud|Chat word cloud', say:'A word cloud of what chat is saying. The most said words grow bigger. It counts words only, never who said them. You can skip little words, and choose how a repeat from the same person counts.' },
+  { t:'Viewer fun', tab:'fun', sel:'card:fun|Viewer fun', say:'When enough people type W at the same time, a big glowing W slams onto the screen with confetti. When they type L, a heavy red L drops in and L\'s rain down. Choose how many people it takes, how fast they must be, and how long to wait before it can play again.' },
+  { t:'Try it', sel:'card:fun|Try it', say:'Use these buttons to see both effects right away.', demo:{ text:'Test the W', label:'Show the W on stream' }, warn:true } ] },
+ { n:'Moderation', tab:'mod', steps:[
+  { t:'Clear the screen', sel:'card:mod|Clear the screen', say:'The panic button. One press removes effects, the jail, raids, clips, polls, the word cloud and the word game from the stream. Your scoreboard, timer and goal stay.' },
+  { t:'The jail', sel:'card:mod|Jail on timeout', say:'When someone is timed out, a jail cell slams down on stream with their name and a lock showing how long. Permanent bans and one second timeouts do not show. Keep this page open for it to work.', demo:{ text:'Test the jail', label:'Show the jail on stream' }, warn:true },
+  { t:'Recent timeouts', sel:'card:mod|Recent timeouts', say:'A list of the timeouts since you opened this page, so you can see who was timed out and for how long.' } ] },
+ { n:'Look and sound', tab:'style', steps:[
+  { t:'One tap themes', sel:'card:style|One-tap themes', say:'Change the scoreboard, goal, celebration and raid colors together with one tap.' },
+  { t:'Colors', sel:'card:style|Scoreboard colors', say:'Or fine tune each color yourself. Open any of these sections to change colors and see the preview.' },
+  { t:'Make this panel yours', sel:'card:style|Make this panel yours', say:'Here you change the panel itself. Rename menu items, hide pages and boxes you never use, hide top bar buttons, choose your colors, text size, corners, and letters, or turn on calm mode. It is saved on this device only.' },
+  { t:'Sounds', tab:'sound', sel:'card:sound|Master sound', say:'Every stream sound is here. Mute everything, pick the default or hype set, and choose a sound for each event, like the jail door or the W and L chime.' } ] },
+ { n:'Help', tab:'guide', steps:[
+  { t:'Setup guide', sel:'card:guide|Get live in 6 steps', say:'The written version of getting started. Copy your overlay link, add it to OBS, turn on sound, connect your goal, and test everything.' },
+  { t:'Requests', tab:'req', sel:'card:req|Request a feature', say:'Want something new? Tell us here, and vote on other people\'s ideas.' } ] },
+ { n:'Admin', tab:'admin', admin:true, steps:[
+  { t:'Goal counter', sel:'card:admin|Goal counter', say:'Admin only. A big goal counter for the top of the stream, in the classic goal look. Every time the number goes up or down, it plays a bigger animation, and it celebrates at the goal. Preview it first.' },
+  { t:'Test portal', sel:'card:admin|Test portal', say:'One page with this panel, the stream overlay and the clip player side by side, with pretend chat for trying things out. No real viewers needed.' },
+  { t:'Boards and backups', sel:'card:admin|Boards', say:'Create and manage boards here. Further down you can save a backup of a board and restore it later.' } ] },
+ { n:'All done', tab:'live', steps:[
+  { t:'That is the tour', say:'That is everything. You can replay this tour any time from the Help page, or press the Tour button at the top. Have a great stream!' } ] }
+];
+const TP = (() => { try { return Object.assign({ rate:1, auto:true, voice:'', mute:false }, JSON.parse(store.get('ovlTour') || '{}')); } catch (e) { return { rate:1, auto:true, voice:'', mute:false }; } })();
+const tourSave = () => store.set('ovlTour', JSON.stringify(TP));
+const TR = { on:false, flat:[], i:0, tok:0, paused:false, timer:0, safety:0, audio:null, manifest:null, back:'' };
+function tourVoiceList() { const v = (window.speechSynthesis && speechSynthesis.getVoices() || []).filter(x => /^en/i.test(x.lang)); const sc = x => (/natural/i.test(x.name) ? 50 : 0) + (/neural/i.test(x.name) ? 40 : 0) + (/online/i.test(x.name) ? 30 : 0) + (/premium|enhanced/i.test(x.name) ? 20 : 0) + (/google/i.test(x.name) ? 15 : 0) + (/aria|jenny|guy|sonia|libby|davis|samantha|ava|allison|serena|daniel|karen|moira/i.test(x.name) ? 10 : 0) + (/en-US/i.test(x.lang) ? 5 : 0) - (/espeak|compact/i.test(x.name) ? 30 : 0); return v.sort((a, b) => sc(b) - sc(a)); }
+function tourPick() { const l = tourVoiceList(); return l.find(v => v.name === TP.voice) || l[0] || null; }
+function tourEl(sel) {
+  if (!sel) return null; let el = null;
+  if (sel.startsWith('card:')) { const [pane, name] = sel.slice(5).split('|'), pn = document.querySelector('.pane[data-pane="' + pane + '"]'); if (pn) el = [...pn.children].find(c => c.classList.contains('panel') && (cusCardKey(pane, c) || '').toLowerCase().startsWith((pane + '|' + name).toLowerCase())) || null; }
+  else el = document.querySelector(sel);
+  if (!el) return null; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 ? el : null;
+}
+function tourBuild() {
+  if ($('tourUI')) return; const d = document.createElement('div'); d.id = 'tourUI'; d.innerHTML =
+    '<div id="tHole"></div><div id="tCard" role="dialog" aria-live="polite"><div class="twthead"><span id="tChap"></span><span id="tNum"></span><button type="button" class="sm" id="tClose" aria-label="Close the tour">Close</button></div><div class="twtbar" id="tBar"></div><h3 id="tTitle"></h3><p id="tText"></p><p class="twthint" id="tWarn" hidden>This shows on your live stream.</p><div class="twtdemo" id="tDemo" hidden></div>' +
+    '<div class="twtctl"><button type="button" id="tBack">Back</button><button type="button" class="pri" id="tPlay">Pause</button><button type="button" id="tNext">Next</button><button type="button" id="tChaps">Chapters</button><button type="button" id="tSet">Voice</button></div>' +
+    '<div class="twtset" id="tSetBox" hidden><div class="fld"><span>Voice</span><select id="tVoice"></select></div><div class="fld"><span>Speed</span><select id="tRate"><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.2">Fast</option><option value="1.4">Very fast</option></select></div><label class="twtchk"><input type="checkbox" id="tAuto"> Go to the next step by itself</label><label class="twtchk"><input type="checkbox" id="tMute"> Words only (no voice)</label><button type="button" id="tTry">Hear this voice</button><p class="hint">For the most natural voices, open the panel in Microsoft Edge: it has free "Natural" voices. Choose one in the list above.</p></div>' +
+    '<div class="twtchaps" id="tChapBox" hidden></div></div>'; document.body.appendChild(d);
+  $('tClose').onclick = tourStop; $('tNext').onclick = () => tourGo(TR.i + 1); $('tBack').onclick = () => tourGo(TR.i - 1); $('tPlay').onclick = tourToggle;
+  $('tChaps').onclick = () => { $('tSetBox').hidden = true; const b = $('tChapBox'); b.hidden = !b.hidden; if (!b.hidden) b.innerHTML = TOUR_CH.filter(c => !c.admin || role === 'admin').map(c => '<button type="button" data-ch="' + esc(c.n) + '"' + (TR.flat[TR.i] && TR.flat[TR.i].ch === c.n ? ' class="on"' : '') + '>' + esc(c.n) + '</button>').join(''); };
+  $('tChapBox').onclick = e => { const b = e.target.closest('button[data-ch]'); if (!b) return; const k = TR.flat.findIndex(x => x.ch === b.dataset.ch); $('tChapBox').hidden = true; if (k >= 0) tourGo(k); };
+  $('tSet').onclick = () => { $('tChapBox').hidden = true; const b = $('tSetBox'); b.hidden = !b.hidden; if (!b.hidden) tourSetFill(); };
+  $('tVoice').onchange = () => { TP.voice = $('tVoice').value; tourSave(); }; $('tRate').onchange = () => { TP.rate = +$('tRate').value; tourSave(); };
+  $('tAuto').onchange = () => { TP.auto = $('tAuto').checked; tourSave(); }; $('tMute').onchange = () => { TP.mute = $('tMute').checked; tourSave(); tourGo(TR.i); };
+  $('tTry').onclick = () => { tourCancel(); tourSpeak(['Hi! This is how I sound. I will guide you through the panel.'], () => {}); };
+}
+function tourSetFill() { const l = tourVoiceList(), v = $('tVoice'); v.innerHTML = l.length ? l.map(x => '<option value="' + esc(x.name) + '">' + esc(x.name) + '</option>').join('') : '<option value="">No voices found on this device</option>'; const cur = tourPick(); if (cur) v.value = cur.name; $('tRate').value = String(TP.rate); $('tAuto').checked = TP.auto; $('tMute').checked = TP.mute; }
+function tourCancel() { TR.tok++; clearTimeout(TR.timer); clearTimeout(TR.safety); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} if (TR.audio) { try { TR.audio.pause(); } catch (e) {} TR.audio = null; } }
+/* Say a list of sentences with the chosen voice. Shows each sentence as it is spoken. Always calls done, even with no voice. */
+function tourSpeak(parts, done, onPart) {
+  const tok = ++TR.tok, text = parts.join(' '), fin = () => { if (tok !== TR.tok) return; clearTimeout(TR.safety); clearTimeout(TR.timer); done(); };
+  const readMs = Math.max(2200, text.length * 62 / (TP.rate || 1));
+  TR.safety = setTimeout(fin, readMs * 2 + 5000);
+  const ss = window.speechSynthesis, v = tourPick();
+  if (TP.mute || !ss || !v) { let k = 0; const per = readMs / parts.length; const nxt = () => { if (tok !== TR.tok) return; if (onPart) onPart(k); k++; if (k > parts.length) return fin(); TR.timer = setTimeout(nxt, k <= parts.length ? per * (parts[k - 1].length / (text.length / parts.length)) : 0); }; nxt(); return; }
+  let k = 0; const next = () => {
+    if (tok !== TR.tok) return; if (k >= parts.length) return fin(); const u = new SpeechSynthesisUtterance(parts[k]); u.voice = v; u.lang = v.lang; u.rate = TP.rate || 1; if (onPart) onPart(k); k++;
+    u.onend = next; u.onerror = () => { if (tok === TR.tok) next(); }; try { ss.speak(u); } catch (e) { fin(); }
+  }; try { ss.cancel(); } catch (e) {} setTimeout(next, 60);
+}
+const tourSplit = t => (t.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [t]).map(x => x.trim()).filter(Boolean);
+function tourPlace(el) {
+  const h = $('tHole'), c = $('tCard'), vh = innerHeight;
+  if (!el) { h.style.opacity = 0; h.dataset.on = ''; c.classList.add('mid'); c.classList.remove('top'); return; }
+  c.classList.remove('mid'); const r = el.getBoundingClientRect(), pad = 8;
+  Object.assign(h.style, { opacity: 1, left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' }); h.dataset.on = '1';
+  c.classList.toggle('top', r.top + r.height / 2 > vh * .5);
+}
+function tourGo(i) {
+  if (!TR.on) return; if (i < 0) i = 0; if (i >= TR.flat.length) return tourStop(true);
+  tourCancel(); TR.i = i; const st = TR.flat[i]; $('tChapBox').hidden = true; $('tSetBox').hidden = true;
+  if (st.tab && !document.querySelector('.pane[data-pane="' + st.tab + '"]')?.classList.contains('show')) tab(st.tab);
+  $('tChap').textContent = st.ch; $('tNum').textContent = (i + 1) + ' of ' + TR.flat.length; $('tTitle').textContent = st.t;
+  $('tBar').innerHTML = TR.flat.map((x, k) => '<i class="' + (k < i ? 'd' : k === i ? 'n' : '') + (k && TR.flat[k - 1].ch !== x.ch ? ' g' : '') + '"></i>').join('');
+  $('tBack').disabled = i === 0; $('tNext').textContent = i === TR.flat.length - 1 ? 'Finish' : 'Next'; $('tPlay').textContent = 'Pause'; TR.paused = false;
+  const parts = tourSplit(st.say); $('tText').innerHTML = parts.map((x, k) => '<span data-k="' + k + '">' + esc(x) + '</span>').join(' ');
+  $('tWarn').hidden = !st.warn; const dm = $('tDemo'); dm.hidden = !st.demo; if (st.demo) { dm.innerHTML = '<button type="button" class="pri" id="tDemoB">' + esc(st.demo.label) + '</button>'; $('tDemoB').onclick = () => { const pn = document.querySelector('.pane.show'), el = st.demo.id ? $(st.demo.id) : [...(pn || document).querySelectorAll('button')].find(b => b.textContent.trim().toLowerCase().startsWith(st.demo.text.toLowerCase())); if (el) el.click(); }; }
+  setTimeout(() => { if (!TR.on || TR.i !== i) return; const el = tourEl(st.sel); if (el) el.scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(() => { if (TR.on && TR.i === i) tourPlace(tourEl(st.sel)); }, el ? 380 : 0); }, 260);
+  setTimeout(() => { if (!TR.on || TR.i !== i) return; tourSpeak(parts, () => { if (TR.on && TR.i === i && TP.auto && !TR.paused) TR.timer = setTimeout(() => tourGo(i + 1), 900); }, k => { $$('#tText span').forEach(s => s.classList.toggle('now', +s.dataset.k === k)); }); }, 520);
+}
+function tourToggle() { if (!TR.on) return; if (TR.paused) { TR.paused = false; $('tPlay').textContent = 'Pause'; tourGo(TR.i); } else { TR.paused = true; tourCancel(); $('tPlay').textContent = 'Play'; } }
+function tourStart(at) {
+  tourBuild(); TR.flat = []; TOUR_CH.forEach(c => { if (c.admin && role !== 'admin') return; c.steps.forEach(s => TR.flat.push(Object.assign({}, s, { ch:c.n, tab:s.tab || (s === c.steps[0] ? c.tab : undefined) }))); });
+  TR.on = true; TR.back = store.get('tab') || 'live'; document.body.classList.add('touring'); $('tourUI').style.display = 'block'; tourGo(at || 0);
+}
+function tourStop(done) { TR.on = false; tourCancel(); document.body.classList.remove('touring'); const u = $('tourUI'); if (u) u.style.display = 'none'; if (done === true) { try { tab('live'); } catch (e) {} } }
+document.addEventListener('keydown', e => { if (!TR.on || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) return; if (e.key === 'ArrowRight') { e.preventDefault(); tourGo(TR.i + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); tourGo(TR.i - 1); } else if (e.key === ' ') { e.preventDefault(); tourToggle(); } else if (e.key === 'Escape') tourStop(); });
+addEventListener('resize', () => { if (TR.on && TR.flat[TR.i]) tourPlace(tourEl(TR.flat[TR.i].sel)); }); document.addEventListener('scroll', () => { if (TR.on && TR.flat[TR.i]) tourPlace(tourEl(TR.flat[TR.i].sel)); }, true);
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if ($('tSetBox') && !$('tSetBox').hidden) tourSetFill(); };
 try { cusApply(); } catch (e) {}
 function buildNav() {
   const n = $('nav'); n.innerHTML = '';
