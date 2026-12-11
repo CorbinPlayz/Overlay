@@ -65,6 +65,7 @@ body.win #dockb{display:block}
     <div class="row c2"><button id="low">Lower third</button><button id="gl">Follower goal</button></div>
     <div class="row c3" style="margin-top:8px"><button data-g="1">Goal +1</button><button data-g="5">+5</button><button data-g="-1">−1</button></div>
     <div class="sub" id="gtxt"></div></div>
+  <div class="card"><h2>STOP</h2><div class="row"><button id="stopfx" class="stop big">Stop animations</button></div><div class="sub">Clears effects, jail, raids, clips, polls, word cloud and word game. Scoreboard, timer and goal stay.</div></div>
   <button id="inst" class="on">Install this as an app</button>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -97,6 +98,7 @@ function bind() {
   $('tgo').onclick = () => { if (!st.tRun) save({ tRun:true, tStart:TS }); };
   $('tpa').onclick = () => { if (st.tRun) save({ tBase:cur(), tRun:false, tStart:null }); };
   $('trs').onclick = () => save({ tBase:st.tMode === 'up' ? 0 : (st.tInit || 0), tRun:false, tStart:null });
+  $('stopfx').onclick = () => { if (!ref) return; buzz(); ref.update({ clip:null, jail:null, clearAt:Date.now(), 'cloud/on':false, 'game/on':false }).then(() => toast('Cleared'), e => toast('Failed: ' + e.message)); };
   $('low').onclick = () => save({ lowOn:!st.lowOn }); $('gl').onclick = () => save({ gOn:!st.gOn });
 }
 function open_(id) {
