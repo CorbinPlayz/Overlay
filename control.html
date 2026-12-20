@@ -1847,7 +1847,7 @@ const gmMask = full => GM.word.split('').map((c, i) => full || GM.rev.includes(i
 const gmSave = () => store.set(gmKey(), JSON.stringify({ run:GM.run, word:GM.word, hint:GM.hint, cat:GM.cat, rev:GM.rev, round:GM.round, st:GM.st, nextAt:GM.nextAt, used:GM.used }));
 function gmPublish(extra) {
   if (!ref) return;
-  const o = Object.assign({ 'game/on':true, 'game/state':GM.st, 'game/round':GM.round, 'game/cat':GM.cat, 'game/hint':GM.hint, 'game/len':GM.word.length, 'game/mask':gmMask(GM.st === 'won' || GM.st === 'timeup'), 'game/every':gmEvery(), 'game/nextAt':GM.st === 'play' ? GM.nextAt : null }, extra || {});
+  const o = Object.assign({ 'game/state':GM.st, 'game/round':GM.round, 'game/cat':GM.cat, 'game/hint':GM.hint, 'game/len':GM.word.length, 'game/mask':gmMask(GM.st === 'won' || GM.st === 'timeup'), 'game/every':gmEvery(), 'game/nextAt':GM.st === 'play' ? GM.nextAt : null }, extra || {});
   ref.update(o).catch(e => toast('Save failed: ' + e.message, 'err'));
 }
 function gmNext() {
@@ -1858,13 +1858,13 @@ function gmNext() {
 }
 function gmTick() { if (GM.st === 'play') gmReveal(); }
 function gmReveal(manual) {
-  if (GM.st !== 'play') return; const left = []; for (let i = 0; i < GM.word.length; i++) if (!GM.rev.includes(i)) left.push(i);
+  if (GM.st !== 'play') return; if (!GM.run) return manual ? toast('Start the game first.', 'err') : undefined; const left = []; for (let i = 0; i < GM.word.length; i++) if (!GM.rev.includes(i)) left.push(i);
   if (left.length <= 1) return manual ? toast('Only one letter left.', 'err') : gmTimeUp();
   GM.rev.push(left[(Math.random() * left.length) | 0]); clearTimeout(GM.t); GM.nextAt = Date.now() + off + gmEvery() * 1000; GM.t = setTimeout(gmTick, gmEvery() * 1000); gmPublish(); gmSave(); gmUI();
 }
 function gmTimeUp() { clearTimeout(GM.t); GM.st = 'timeup'; gmPublish({ 'game/winner':null }); gmSave(); gmUI(); gmAfter(); }
 function gmWin(name, login) {
-  if (GM.st !== 'play') return; clearTimeout(GM.t); GM.st = 'won';
+  if (GM.st !== 'play' || !GM.run) return; clearTimeout(GM.t); GM.st = 'won';
   const pts = Math.min(50, Math.max(1, +state.gmPts || 1)), key = login.replace(/[^a-z0-9_]/g, ''), cur = (state.gameLb && state.gameLb[key]) || { s:0 };
   gmPublish({ 'game/winner':name, 'game/pts':pts, ['gameLb/' + key]:{ n:name, s:(cur.s || 0) + pts } }); gmSave(); gmUI(); toast(name + ' got it: ' + GM.word, 'ok'); gmAfter();
 }
@@ -1872,9 +1872,9 @@ function gmAfter() { clearTimeout(GM.t); if (GM.run) GM.t = setTimeout(() => { i
 function gmStart() {
   if (!BID) return toast('Pick a board first.', 'err');
   if (!state.gChan) { jarvis('nochannel'); return toast('Save your Twitch channel in the Live tab first.', 'err'); }
-  GM.run = true; gmChat(); if (GM.st === 'play') gmPublish(); else gmNext(); gmSave(); gmUI();
+  GM.run = true; gmChat(); if (ref) ref.update({ 'game/on':true }).catch(() => {}); if (GM.st === 'play') gmPublish(); else gmNext(); gmSave(); gmUI();
 }
-function gmStop() { GM.run = false; clearTimeout(GM.t); clearTimeout(GM.wsT); if (GM.ws) { GM.ws.onclose = null; try { GM.ws.close(); } catch (e) {} GM.ws = null; } GM.wsCh = ''; GM.wsOk = false; if (BID) gmSave(); gmUI(); }
+function gmStop() { const was = GM.run; GM.run = false; if (was && ref) ref.update({ 'game/on':false, 'game/state':'idle', 'game/nextAt':null }).catch(() => {}); clearTimeout(GM.t); clearTimeout(GM.wsT); if (GM.ws) { GM.ws.onclose = null; try { GM.ws.close(); } catch (e) {} GM.ws = null; } GM.wsCh = ''; GM.wsOk = false; if (BID) gmSave(); gmUI(); }
 function gmSkip() { if (!GM.run) return toast('Start the game first.', 'err'); gmNext(); }
 function gmToggleShow() { if (ref) ref.update({ 'game/on':!(state.game && state.game.on) }); }
 function gmChat() {
