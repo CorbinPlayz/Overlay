@@ -519,6 +519,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
 
       <section class="pane needs" data-pane="game">
         <div class="panel"><h2>Word game <small id="gmSt">stopped</small></h2>
+          <p class="hint" id="gmElse" style="display:none;color:var(--red);margin:0 0 12px"><b>The game is still running somewhere else</b> (another window, tab, phone, app or OBS dock that has this board open). Close those, or <button class="danger sm" onclick="gmStopAll()">Stop it everywhere</button></p>
           <div class="gmbig" id="gmMask">_ _ _ _ _</div><p class="hint ctr" id="gmHintC" style="margin:0 0 6px"></p>
           <p class="hint ctr" style="margin:0 0 12px">Secret word: <b id="gmSecret">-</b> &middot; round <b id="gmRound">0</b> &middot; next letter in <b id="gmNext">-</b> &middot; chat: <b id="gmChat">off</b></p>
           <button class="pri gmrun" data-snd="toggle" onclick="gmStart()">Start game</button><button onclick="gmStop()">Stop</button><button onclick="gmSkip()">Skip word</button><button onclick="gmReveal(true)">Reveal a letter</button><button class="gmon" data-snd="toggle" onclick="gmToggleShow()">Show on stream</button>
@@ -1872,7 +1873,16 @@ function gmAfter() { clearTimeout(GM.t); if (GM.run) GM.t = setTimeout(() => { i
 function gmStart() {
   if (!BID) return toast('Pick a board first.', 'err');
   if (!state.gChan) { jarvis('nochannel'); return toast('Save your Twitch channel in the Live tab first.', 'err'); }
-  GM.run = true; gmChat(); if (ref) ref.update({ 'game/on':true }).catch(() => {}); if (GM.st === 'play') gmPublish(); else gmNext(); gmSave(); gmUI();
+  GM.run = true; GM.since = Date.now() + off; gmChat(); if (ref) ref.update({ 'game/on':true, 'game/haltAt':null }).catch(() => {});
+  if (GM.st === 'play') { clearTimeout(GM.t); GM.nextAt = Date.now() + off + gmEvery() * 1000; GM.t = setTimeout(gmTick, gmEvery() * 1000); gmPublish(); } else gmNext(); gmSave(); gmUI();
+}
+/* a game running in some other window or device (this one is stopped) still shows up on the overlay, so say so */
+function gmElse() { const g = state.game || {}; return !GM.run && g.state === 'play' && g.nextAt && g.nextAt > Date.now() + off - 5000; }
+/* a "stop everywhere" sent from another window stops this one too */
+function gmWatch() { const g = state.game || {}; if (GM.run && g.haltAt && g.haltAt > (GM.since || 0)) gmStop(); }
+function gmStopAll() {
+  gmStop(); if (!ref) return;
+  ref.update({ 'game/on':false, 'game/state':'idle', 'game/nextAt':null, 'game/haltAt':TS }).then(() => toast('Told every window to stop the game.', 'ok'), e => toast('Failed: ' + e.message, 'err'));
 }
 function gmStop() { const was = GM.run; GM.run = false; if (was && ref) ref.update({ 'game/on':false, 'game/state':'idle', 'game/nextAt':null }).catch(() => {}); clearTimeout(GM.t); clearTimeout(GM.wsT); if (GM.ws) { GM.ws.onclose = null; try { GM.ws.close(); } catch (e) {} GM.ws = null; } GM.wsCh = ''; GM.wsOk = false; if (BID) gmSave(); gmUI(); }
 function gmSkip() { if (!GM.run) return toast('Start the game first.', 'err'); gmNext(); }
@@ -2052,7 +2062,7 @@ function gmReset() { clearTimeout(GM.t); clearTimeout(GM.wsT); if (GM.ws) { GM.w
 function gmLoad() {
   gmReset(); const s = BID && store.get(gmKey());
   if (s) { try { const o = JSON.parse(s); Object.assign(GM, { word:o.word || '', hint:o.hint || '', cat:o.cat || '', rev:o.rev || [], round:o.round || 0, st:o.st || 'idle', used:o.used || {}, nextAt:o.nextAt || 0 });
-    if (o.run && GM.st === 'play') { GM.run = true; GM.t = setTimeout(gmTick, Math.max(1000, GM.nextAt - (Date.now() + off))); gmChat(); } else if (o.run && (GM.st === 'won' || GM.st === 'timeup')) { GM.run = true; gmAfter(); gmChat(); } } catch (e) {} }
+    /* never restarts by itself after a refresh: press Start game to carry on, so no hidden copy can keep running */ } catch (e) {} }
   if ($('gmCustom')) $('gmCustom').value = BID ? store.get('gmc_' + BID) || '' : ''; gmUI();
 }
 function gmSaveWords() { store.set('gmc_' + BID, $('gmCustom').value); toast(gmCustom().length + ' custom words saved.', 'ok'); }
@@ -2065,7 +2075,7 @@ $('gmLb').addEventListener('click', e => {
   if (b.dataset.lb === 'del') save({ ['gameLb/' + k]:null }); else save({ ['gameLb/' + k + '/s']:Math.max(0, cur + (b.dataset.lb === 'plus' ? 1 : -1)) });
 });
 function gmUI() {
-  if (!$('gmMask')) return; const live = GM.st !== 'idle' && GM.word;
+  if (!$('gmMask')) return; gmWatch(); const els = $('gmElse'); if (els) els.style.display = gmElse() ? '' : 'none'; const live = GM.st !== 'idle' && GM.word;
   $('gmSt').textContent = !GM.run ? 'stopped' : GM.st === 'play' ? 'running' : GM.st === 'won' ? 'winner!' : GM.st === 'timeup' ? 'time up' : 'ready';
   $('gmMask').textContent = live ? gmMask(GM.st !== 'play') : '_ _ _ _ _'; $('gmHintC').textContent = live ? 'Hint: ' + GM.hint + ' (' + GM.cat + ')' : 'Press Start game to begin.';
   $('gmSecret').textContent = live ? GM.word : '-'; $('gmRound').textContent = GM.round;
