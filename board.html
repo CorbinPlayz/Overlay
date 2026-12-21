@@ -338,24 +338,18 @@
   @keyframes pwName { 0% { opacity:0; transform:scale(3.2) rotate(-6deg); } 9% { opacity:1; transform:scale(.92) rotate(1deg); } 13% { transform:scale(1.04); } 16%,84% { opacity:1; transform:none; } 100% { opacity:0; transform:scale(1.08); } }
   @keyframes pwSub { 0%,12% { opacity:0; transform:translateY(24px); } 20%,84% { opacity:1; transform:none; } 100% { opacity:0; } }
   @keyframes pwRing { from { opacity:.95; transform:scale(.3); } to { opacity:0; transform:scale(4.4); border-width:1px; } }
-  /* ban hammer */
+  /* ban hammer: one timeline drives the camera, the hammer and the hit, so they stay locked together */
   #banLayer { position:absolute; inset:0; z-index:47; overflow:hidden; pointer-events:none; }
-  .bnVig { position:absolute; inset:0; opacity:0; background:radial-gradient(ellipse at 50% 60%,rgba(60,0,10,.35) 15%,rgba(8,2,6,.9)); animation:bnFade 7.4s ease both; }
-  .bnFlash { position:absolute; inset:0; background:#fff; opacity:0; animation:bnFlash .35s ease-out 1s both; }
-  .bnGround { position:absolute; left:360px; right:360px; top:742px; height:6px; border-radius:3px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); opacity:0; animation:bnFade 7.4s ease both; }
-  .bnName { position:absolute; left:0; right:0; top:590px; height:150px; display:flex; align-items:flex-end; justify-content:center; transform-origin:50% 100%; font:900 130px/1 Oxanium,Arial,sans-serif; color:#fff; text-transform:uppercase; white-space:nowrap; text-shadow:0 0 28px #ff2d46,0 6px 0 rgba(0,0,0,.6); opacity:0; animation:bnName 7.4s both; }
-  .bnHam { position:absolute; left:810px; top:-265px; width:300px; height:1000px; transform-origin:150px 930px; opacity:0; animation:bnHam 7.4s both; filter:drop-shadow(0 18px 18px rgba(0,0,0,.6)); }
-  .bnStamp { position:absolute; left:0; right:0; top:790px; text-align:center; font:900 120px/1 Oxanium,Arial,sans-serif; letter-spacing:.16em; text-indent:.16em; color:#ff2d46; text-shadow:0 0 30px rgba(255,45,70,.8),0 6px 0 rgba(0,0,0,.6); opacity:0; animation:bnStamp 7.4s both; }
+  .bnVig { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 60%,rgba(60,0,10,.35) 15%,rgba(8,2,6,.92)); opacity:0; }
+  .bnSpeed { position:absolute; inset:0; opacity:0; background:repeating-linear-gradient(90deg,transparent 0 34px,rgba(255,255,255,.22) 34px 37px,transparent 37px 83px,rgba(255,200,200,.16) 83px 85px,transparent 85px 140px); background-size:140px 700px; -webkit-mask-image:linear-gradient(180deg,transparent,#000 25%,#000 75%,transparent); mask-image:linear-gradient(180deg,transparent,#000 25%,#000 75%,transparent); }
+  .bnWorld { position:absolute; inset:0; transform-origin:50% 0; }
+  .bnGround { position:absolute; left:360px; right:360px; top:742px; height:6px; border-radius:3px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); }
+  .bnName { position:absolute; left:0; right:0; top:590px; height:150px; display:flex; align-items:flex-end; justify-content:center; transform-origin:50% 100%; font:900 130px/1 Oxanium,Arial,sans-serif; color:#fff; text-transform:uppercase; white-space:nowrap; text-shadow:0 0 28px #ff2d46,0 6px 0 rgba(0,0,0,.6); }
+  .bnHam { position:absolute; left:810px; top:-265px; width:300px; height:1000px; transform-origin:150px 930px; filter:drop-shadow(0 18px 18px rgba(0,0,0,.6)); }
+  .bnStamp { position:absolute; left:0; right:0; top:790px; text-align:center; font:900 120px/1 Oxanium,Arial,sans-serif; letter-spacing:.16em; text-indent:.16em; color:#ff2d46; text-shadow:0 0 30px rgba(255,45,70,.8),0 6px 0 rgba(0,0,0,.6); opacity:0; }
   .bnStamp span { display:inline-block; padding:.05em .3em; border:10px solid #ff2d46; border-radius:14px; transform:rotate(-5deg); }
-  .bnWhite { position:absolute; inset:0; background:#fff; opacity:0; animation:bnWhite 7.4s ease-in both; }
-  .bnRing { position:absolute; left:760px; top:690px; width:400px; height:100px; border-radius:50%; border:8px solid rgba(255,255,255,.85); opacity:0; animation:bnRing .9s ease-out 1s both; }
-  @keyframes bnFade { 0% { opacity:0; } 6% { opacity:1; } 88% { opacity:1; } 100% { opacity:0; } }
-  @keyframes bnWhite { 0%,13.5% { opacity:0; } 80% { opacity:1; } 90% { opacity:1; } 100% { opacity:0; } }
-  @keyframes bnFlash { 0% { opacity:.75; } 100% { opacity:0; } }
-  @keyframes bnName { 0% { opacity:0; transform:scale(.3); } 3% { opacity:1; transform:scale(1.12); } 5% { transform:scale(1); } 7% { transform:translateX(-8px); } 9% { transform:translateX(8px); } 11% { transform:translateX(-6px); } 12.6% { transform:translateX(4px); } 13.2% { transform:none; opacity:1; } 13.6% { transform:scale(1.5,.1); } 15.5% { transform:scale(1.36,.15); } 18%,92% { transform:scale(1.4,.12); opacity:1; } 100% { transform:scale(1.4,.12); opacity:0; } }
-  @keyframes bnHam { 0%,8% { opacity:1; transform:translateY(-3400px) rotate(-5deg); animation-timing-function:cubic-bezier(.9,0,1,.45); } 13.5% { opacity:1; transform:translateY(0) rotate(0); } 15.5% { transform:translateY(-10px) rotate(.8deg); } 18%,90% { opacity:1; transform:translateY(0) rotate(0); } 100% { opacity:1; transform:translateY(0) rotate(0); } }
-  @keyframes bnStamp { 0%,20% { opacity:0; transform:scale(3.4); } 23% { opacity:1; transform:scale(.94); } 26%,92% { opacity:1; transform:scale(1); } 100% { opacity:0; } }
-  @keyframes bnRing { from { opacity:.9; transform:scale(.2); } to { opacity:0; transform:scale(4.2); border-width:1px; } }
+  .bnRing { position:absolute; left:760px; top:690px; width:400px; height:100px; border-radius:50%; border:8px solid rgba(255,255,255,.85); opacity:0; }
+  .bnFlash, .bnWhite { position:absolute; inset:0; background:#fff; opacity:0; }
   #fxLayer { position:absolute; inset:0; z-index:45; overflow:hidden; pointer-events:none; }
   #fxLayer i { position:absolute; left:0; top:0; display:block; }
   #fxLayer i.fxL { font:800 150px/1 Oxanium,Arial,sans-serif; font-style:normal; color:var(--b); text-shadow:0 6px 0 rgba(0,0,0,.45); }
@@ -1166,24 +1160,40 @@ const HAMMER = '<svg class="bnHam" viewBox="0 0 300 1000" aria-hidden="true"><de
   + '<rect x="128" y="820" width="44" height="46" rx="6" fill="#2c333d"/><rect x="10" y="862" width="280" height="130" rx="18" fill="url(#bhS)" stroke="#20262e" stroke-width="4"/>'
   + '<rect x="10" y="862" width="52" height="130" rx="14" fill="url(#bhE)" stroke="#20262e" stroke-width="4"/><rect x="238" y="862" width="52" height="130" rx="14" fill="url(#bhE)" stroke="#20262e" stroke-width="4"/>'
   + '<rect x="30" y="876" width="240" height="14" rx="7" fill="rgba(255,255,255,.55)"/><circle cx="36" cy="927" r="7" fill="#c9d2dc"/><circle cx="264" cy="927" r="7" fill="#c9d2dc"/><path d="M150 880V985" stroke="rgba(0,0,0,.25)" stroke-width="3"/></svg>';
-function banHide() { clearTimeout(banT); $('banLayer').textContent = ''; }
+function banHide() { clearTimeout(banT); const L = $('banLayer'); L.getAnimations && L.getAnimations({ subtree:true }).forEach(x => x.cancel()); L.textContent = ''; }
 function banShow(j) {
   banHide(); const L = $('banLayer'), name = '@' + String(j.name || '').replace(/[^\w]/g, '').slice(0, 25), sz = name.length > 18 ? 70 : name.length > 12 ? 96 : 130;
   const root = document.createElement('div'); root.style.cssText = 'position:absolute;inset:0'; L.appendChild(root);
-  root.innerHTML = '<div class="bnVig"></div><div class="bnGround"></div><div class="bnName"></div>' + HAMMER + '<div class="bnRing"></div><div class="bnStamp"><span>BANNED</span></div><div class="bnFlash"></div><div class="bnWhite"></div>';
-  const n = root.querySelector('.bnName'); n.textContent = name; n.style.fontSize = sz + 'px';
-  banT = setTimeout(() => { L.textContent = ''; }, 7600);
-  setTimeout(() => {
+  root.innerHTML = '<div class="bnVig"></div><div class="bnSpeed"></div><div class="bnWorld"><div class="bnGround"></div><div class="bnName"></div>' + HAMMER + '<div class="bnRing"></div><div class="bnStamp"><span>BANNED</span></div></div><div class="bnFlash"></div><div class="bnWhite"></div>';
+  const q = s => root.querySelector(s), world = q('.bnWorld'), ham = q('.bnHam'), nm = q('.bnName'), vig = q('.bnVig'), spd = q('.bnSpeed');
+  nm.textContent = name; nm.style.fontSize = sz + 'px';
+  const WAIT = 300, FALL = 700, EASE = 'cubic-bezier(.55,0,1,.6)', HIGH = 3400, CAM = 2865, F = { fill:'both' };
+  banT = setTimeout(() => { L.textContent = ''; }, WAIT + FALL + 7600);
+  vig.animate([{ opacity:0 }, { opacity:1 }], { duration:450, ...F });
+  // the camera starts up high with the hammer and drops with it: both use the same time and curve, so the hammer stays framed while the ground rushes up
+  const camA = world.animate([{ transform:'translateY(' + CAM + 'px)' }, { transform:'translateY(0)' }], { duration:FALL, delay:WAIT, easing:EASE, ...F });
+  const hamA = ham.animate([{ transform:'translateY(-' + HIGH + 'px) rotate(-4deg)' }, { transform:'translateY(0) rotate(0)' }], { duration:FALL, delay:WAIT, easing:EASE, ...F });
+  ham.animate([{ transform:'translateY(-' + HIGH + 'px) rotate(-4deg)' }, { transform:'translateY(-' + (HIGH + 14) + 'px) rotate(-5deg)' }, { transform:'translateY(-' + HIGH + 'px) rotate(-4deg)' }], { duration:WAIT, iterations:1 });
+  spd.animate([{ opacity:0, backgroundPosition:'0 0' }, { opacity:.9, offset:.4, backgroundPosition:'0 -1100px' }, { opacity:.9, backgroundPosition:'0 -2600px' }], { duration:FALL, delay:WAIT, easing:EASE, ...F }).onfinish = () => spd.remove();
+  hamA.onfinish = () => {
     if (!root.isConnected) return; snd('banHit');
+    nm.animate([{ transform:'scale(1,1)' }, { transform:'scale(1.5,.1)', offset:.12 }, { transform:'scale(1.36,.15)', offset:.35 }, { transform:'scale(1.4,.12)' }], { duration:380, ...F });
+    ham.animate([{ transform:'translateY(0) rotate(0)' }, { transform:'translateY(-12px) rotate(.9deg)', offset:.3 }, { transform:'translateY(0) rotate(0)' }], { duration:420 });
+    q('.bnFlash').animate([{ opacity:.8 }, { opacity:0 }], { duration:380, ...F });
+    q('.bnRing').animate([{ opacity:.9, transform:'scale(.2)' }, { opacity:0, transform:'scale(4.2)', borderWidth:'1px' }], { duration:900, easing:'ease-out', ...F });
+    q('.bnStamp').animate([{ opacity:0, transform:'scale(3.4)' }, { opacity:1, transform:'scale(.94)', offset:.5 }, { opacity:1, transform:'scale(1)' }], { duration:320, delay:500, easing:'ease-out', ...F });
+    // the camera shakes with the hit
+    root.animate([{ transform:'translate(0,0)' }, { transform:'translate(-20px,16px)' }, { transform:'translate(18px,-13px)' }, { transform:'translate(-11px,9px)' }, { transform:'translate(6px,-4px)' }, { transform:'none' }], { duration:520 });
     const cols = ['#ffffff', '#ffd166', '#ff2d46', '#c9d2dc'];
     for (let i = 0; i < 46; i++) {
-      const e = document.createElement('i'), a = Math.PI + Math.random() * Math.PI * 1.0 - .0, side = Math.random() < .5 ? -1 : 1, r = 160 + Math.random() * 560, sz2 = 6 + Math.random() * 12, dust = i % 3 === 0;
+      const e = document.createElement('i'), side = Math.random() < .5 ? -1 : 1, r = 160 + Math.random() * 560, sz2 = 6 + Math.random() * 12, dust = i % 3 === 0;
       e.style.cssText = 'position:absolute;left:0;top:0;width:' + (dust ? sz2 * 3 : sz2) + 'px;height:' + (dust ? sz2 * 3 : sz2) + 'px;margin:-' + sz2 + 'px;border-radius:' + (dust ? '50%' : '2px') + ';background:' + (dust ? 'rgba(220,210,200,.55)' : cols[i % cols.length]);
-      root.appendChild(e);
+      world.appendChild(e);
       e.animate([{ transform:'translate(' + (960 + side * 40) + 'px,735px) scale(1)', opacity:1 }, { transform:'translate(' + (960 + side * (60 + Math.random() * r)) + 'px,' + (735 - Math.random() * 230) + 'px) scale(' + (dust ? 2.4 : .3) + ') rotate(' + Math.random() * 540 + 'deg)', opacity:0 }], { duration:600 + Math.random() * 700, easing:'cubic-bezier(.1,.7,.3,1)', fill:'both' }).onfinish = () => e.remove();
     }
-    if (L.animate) L.animate([{ transform:'translate(0,0)' }, { transform:'translate(-18px,14px)' }, { transform:'translate(16px,-12px)' }, { transform:'translate(-10px,8px)' }, { transform:'translate(5px,-3px)' }, { transform:'none' }], { duration:480 });
-  }, 1000);
+    // then the screen slowly goes white, holds, and fades back out
+    q('.bnWhite').animate([{ opacity:0 }, { opacity:1, offset:.78 }, { opacity:1, offset:.9 }, { opacity:0 }], { duration:6400, easing:'ease-in', ...F });
+  };
 }
 function fxCheck() { if (MEASURE) return;
   const now = { w:d.fxW || 0, l:d.fxL || 0, j:(d.jail && d.jail.id) || 0, bn:(d.ban && d.ban.id) || 0, c:d.clearAt || 0 }, was = fxSeen; fxSeen = now; if (!was) return;
