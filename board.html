@@ -674,6 +674,16 @@ const SFX = (() => {
     const get = n => { if (!(n in bufs)) bufs[n] = fetch('sounds/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(a => a ? c.decodeAudioData(a) : null).then(b => { if (b) b.__n = n; return b; }).catch(() => null); return bufs[n]; };
     get(name).then(b => b ? go(b, rate) : fb ? get(fb[0]).then(b2 => go(b2, fb[1])) : 0);
   };
+  /* Rushing wind for the ban hammer: it swells and speeds up through the fall, peaks the instant the hammer lands, and is cut as the bang hits. */
+  const windRec = vol => (t) => {
+    if (!c) return; const T = window.BAN_T || { wait:700, fall:700 };
+    const go = b => { if (!b) return; const st = Math.max(t, c.currentTime) + Math.max(0, (T.wait - 200) / 1000), dur = (T.fall + 200) / 1000, s = c.createBufferSource(), g = c.createGain();
+      s.buffer = b; s.playbackRate.setValueAtTime(.8, st); s.playbackRate.linearRampToValueAtTime(1.3, st + dur);
+      g.gain.setValueAtTime(.0001, st); g.gain.exponentialRampToValueAtTime(vol || .5, st + dur * .97); g.gain.linearRampToValueAtTime(0, st + dur + .06);
+      s.connect(g); g.connect(out); s.start(st, 1.0); s.stop(st + dur * 1.35 + .1); };
+    if (!(('ban-wind') in bufs)) bufs['ban-wind'] = fetch('sounds/ban-wind.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(a => a ? c.decodeAudioData(a) : null).catch(() => null);
+    bufs['ban-wind'].then(go);
+  };
   /* One soft, sad bell: a low bell with a minor-third ring that sinks a little as it fades. Quiet on purpose. */
   const sadBell = vol => (t) => {
     if (!c) return; const base = 262, parts = [[.5, .3, 2.4], [1, .5, 2.0], [1.19, .34, 1.5], [1.5, .18, 1.0], [2, .12, .7]];
@@ -830,9 +840,13 @@ const SFX = (() => {
       ['Fanfare', t => { [60, 64, 67, 72, 76].forEach((n, i) => T('triangle', N(n), N(n), t + i * .12, .5, .17)); bell(t + .6, 1000, .18); }],
       ['Crowd cheer', t => { Z(t, 1.2, .25, 600, 1800, .8); horn(t, .4, .1); K(t, .4); }],
       ['Arcade win', t => { for (let i = 0; i < 10; i++) { const n = 76 + i * 1.2; T('square', N(n), N(n), t + i * .07, .08, .07); } bell(t + .75, 1200, .18); }]]],
-    banHit: ['Ban hammer smash', 'Moderation', [
-      ['Heavy thud', t => { T('sine', 140, 38, t, .55, .6, .003); Z(t, .12, .35, 1800, 300, .8, 'lowpass'); }],
-      ['Recorded door clank', rec('jail', 1)]]],
+    banWind: ['Ban hammer wind (the fall)', 'Moderation', [
+      ['Rushing wind', windRec(.5)]]],
+    banHit: ['Ban hammer hits the name', 'Moderation', [
+      ['Hammer bang', rec('ban-hit', .7, 1, ['jail', 1])],
+      ['Heavy thud (made in code)', t => { T('sine', 140, 38, t, .55, .6, .003); Z(t, .12, .35, 1800, 300, .8, 'lowpass'); }]]],
+    banStamp: ['BANNED stamp lands', 'Moderation', [
+      ['Loud thud', rec('ban-stamp', 1)]]],
     jailSlam: ['Jail door slam', 'Moderation', [
       ['Recorded door clank', rec('jail', 1)]]],
     fxWin: ['Viewer fun: W', 'Viewer fun', [
@@ -1169,6 +1183,7 @@ function banShow(j) {
   nm.textContent = name; nm.style.fontSize = sz + 'px';
   const WAIT = 700, FALL = 700, EASE = 'cubic-bezier(.55,0,1,.6)', HIGH = 3400, CAM = 2865, F = { fill:'both' };
   banT = setTimeout(() => { L.textContent = ''; }, WAIT + FALL + 3300);
+  window.BAN_T = { wait:WAIT, fall:FALL }; snd('banWind');
   // quick flash to solid white, held fully opaque, then a slow fade; the hammer comes in while it clears
   q('.bnWhite').animate([{ opacity:0, easing:'ease-out' }, { opacity:1, offset:.04 }, { opacity:1, offset:.3, easing:'linear' }, { opacity:0 }], { duration:1500, ...F });
   vig.animate([{ opacity:0 }, { opacity:1 }], { duration:450, ...F });
@@ -1179,6 +1194,7 @@ function banShow(j) {
   spd.animate([{ opacity:0, backgroundPosition:'0 0' }, { opacity:.9, offset:.4, backgroundPosition:'0 -1100px' }, { opacity:.9, backgroundPosition:'0 -2600px' }], { duration:FALL, delay:WAIT, easing:EASE, ...F }).onfinish = () => spd.remove();
   hamA.onfinish = () => {
     if (!root.isConnected) return; snd('banHit');
+    setTimeout(() => { if (root.isConnected) snd('banStamp'); }, 490); // the thud's hit is 0.17s into the file, so the stamp visually lands at 660ms
     nm.animate([{ transform:'scale(1,1)' }, { transform:'scale(1.5,.1)', offset:.12 }, { transform:'scale(1.36,.15)', offset:.35 }, { transform:'scale(1.4,.12)' }], { duration:380, ...F });
     ham.animate([{ transform:'translateY(0) rotate(0)' }, { transform:'translateY(-12px) rotate(.9deg)', offset:.3 }, { transform:'translateY(0) rotate(0)' }], { duration:420 });
     q('.bnRing').animate([{ opacity:.9, transform:'scale(.2)' }, { opacity:0, transform:'scale(4.2)', borderWidth:'1px' }], { duration:900, easing:'ease-out', ...F });

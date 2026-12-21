@@ -2,3 +2,5 @@ Control panel sounds by Kenney (www.kenney.nl), "Interface Sounds" and "Sci-Fi S
 License: CC0 1.0 (public domain). http://creativecommons.org/publicdomain/zero/1.0/
 
 Jail door sound ("jail.mp3"): "Prison Cell Door Slam" by BudgetPixel AI, CC BY 4.0 (https://budgetpixel.com/sfx/prison-cell-door-slam-15c1ee2d). The creator gave the streamer permission to use it.
+
+Ban hammer sounds supplied by the streamer: "ban-wind.mp3" (SoundReality, wind blowing), "ban-hit.mp3" (Dragon Studio, bang) and "ban-stamp.mp3" (freesound_community, loud thud). The file names suggest Pixabay, which allows free use without credit; please check the license if you ever redistribute them.
