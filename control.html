@@ -555,12 +555,15 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
 
       <section class="pane needs" data-pane="mod">
         <div class="panel"><h2>Clear the screen</h2>
-          <p class="hint" style="margin-top:0">Instantly removes effects, the jail, raid animations, clips, polls, the word cloud and the word game from the stream. Scoreboard, timer and goal stay.</p>
+          <p class="hint" style="margin-top:0">Instantly removes effects, the jail, the ban hammer, raid animations, clips, polls, the word cloud and the word game from the stream. Scoreboard, timer and goal stay.</p>
           <button type="button" class="danger big-btn" onclick="modClear()">CLEAR THE SCREEN</button></div>
         <div class="panel"><h2>Jail on timeout</h2>
-          <p class="hint" style="margin-top:0">When someone is timed out, jail bars slam down with their name and a lock with the time for 5 seconds. Permanent bans and 1-second timeouts do not show. Keep this panel open while you stream.</p>
+          <p class="hint" style="margin-top:0">When someone is timed out, jail bars slam down with their name and a lock with the time for 5 seconds. 1-second timeouts do not show. Keep this panel open while you stream.</p>
           <button type="button" class="jailon" data-snd="toggle" onclick="save({jailOn:!state.jailOn})">Jail on</button><button type="button" onclick="modJail('test_viewer',600)">Test the jail</button>
           <div data-move="jail"></div></div>
+        <div class="panel"><h2>Ban hammer</h2>
+          <p class="hint" style="margin-top:0">When someone is banned from your chat, a giant hammer smashes down and squishes their name flat. It only plays for permanent bans, not timeouts. Keep this panel open while you stream.</p>
+          <button type="button" class="banon" data-snd="toggle" onclick="save({banOn:!state.banOn})">Ban hammer on</button><button type="button" onclick="modBan('test_viewer')">Test the ban hammer</button></div>
         <div class="panel"><h2>Recent timeouts <small id="modSt">not connected</small></h2><div id="modList" class="hint">No timeouts since this panel was opened.</div></div>
       </section>
 
@@ -1490,6 +1493,9 @@ const SFX = (() => {
       ['Fanfare', t => { [60, 64, 67, 72, 76].forEach((n, i) => T('triangle', N(n), N(n), t + i * .12, .5, .17)); bell(t + .6, 1000, .18); }],
       ['Crowd cheer', t => { Z(t, 1.2, .25, 600, 1800, .8); horn(t, .4, .1); K(t, .4); }],
       ['Arcade win', t => { for (let i = 0; i < 10; i++) { const n = 76 + i * 1.2; T('square', N(n), N(n), t + i * .07, .08, .07); } bell(t + .75, 1200, .18); }]]],
+    banHit: ['Ban hammer smash', 'Moderation', [
+      ['Heavy thud', t => { T('sine', 140, 38, t, .55, .6, .003); Z(t, .12, .35, 1800, 300, .8, 'lowpass'); }],
+      ['Recorded door clank', rec('jail', 1)]]],
     jailSlam: ['Jail door slam', 'Moderation', [
       ['Recorded door clank', rec('jail', 1)]]],
     fxWin: ['Viewer fun: W', 'Viewer fun', [
@@ -2221,7 +2227,8 @@ function modLine(line) {
   const t = {}; m[1].split(';').forEach(p => { const i = p.indexOf('='); t[p.slice(0, i)] = p.slice(i + 1); });
   const at = +t['tmi-sent-ts'] || Date.now();
   if (m[2] === 'CLEARCHAT') {
-    const name = String(m[3] || '').replace(/\W/g, ''), secs = +t['ban-duration'] || 0; if (!name || !secs) return;
+    const name = String(m[3] || '').replace(/\W/g, ''), secs = +t['ban-duration'] || 0; if (!name) return;
+    if (!secs) { MOD.list.unshift({ name, secs:0, at }); MOD.list.length = Math.min(MOD.list.length, 20); modDraw(); if (state.banOn && t['target-user-id']) modBan(name, at); return; }
     MOD.list.unshift({ name, secs, at }); MOD.list.length = Math.min(MOD.list.length, 20); modDraw();
     if (state.jailOn && secs > 1) modJail(name, secs, at);
     return;
@@ -2237,11 +2244,12 @@ function modLine(line) {
   if ([MOD.last[k], +state[key] || 0].some(p => at - p >= 0 && at - p < wait)) return;
   MOD.last[k] = at; MOD.who[k] = {}; save({ [key]:at });
 }
+function modBan(name, at) { save({ ban:{ id:at || Date.now(), name } }); }
 function modJail(name, secs, at) { save({ jail:{ id:at || Date.now(), name, secs } }); }
 function modTime(s) { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + 'd ' + h + 'h' : h ? h + 'h ' + m + 'm' : m ? m + 'm ' + (s % 60) + 's' : s + 's'; }
 function modDraw() {
   const el = $('modList'); el.textContent = MOD.list.length ? '' : 'No timeouts since this panel was opened.';
-  MOD.list.forEach(x => { const d = document.createElement('div'); d.textContent = x.name + ' — ' + modTime(x.secs) + ' — at ' + new Date(x.at).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); el.appendChild(d); });
+  MOD.list.forEach(x => { const d = document.createElement('div'); d.textContent = x.name + ' — ' + (x.secs ? modTime(x.secs) : 'banned') + ' — at ' + new Date(x.at).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); el.appendChild(d); });
 }
 function modUI() {
   $('modSt').textContent = !MOD.ch ? 'set your channel on the Live tab' : MOD.ok ? 'watching #' + MOD.ch : 'connecting';
@@ -2258,7 +2266,7 @@ function modOpen() {
   modUI();
 }
 function modSync() {
-  $$('.fxon').forEach(b => b.classList.toggle('on', !FX_PAUSED && !!state.fxOn)); if (FX_PAUSED) $$('[data-pane="fun"] button').forEach(b => b.disabled = true); $$('.jailon').forEach(b => b.classList.toggle('on', !!state.jailOn));
+  $$('.fxon').forEach(b => b.classList.toggle('on', !FX_PAUSED && !!state.fxOn)); if (FX_PAUSED) $$('[data-pane="fun"] button').forEach(b => b.disabled = true); $$('.jailon').forEach(b => b.classList.toggle('on', !!state.jailOn)); $$('.banon').forEach(b => b.classList.toggle('on', !!state.banOn));
   const ch = String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
   if (ch !== MOD.ch) { MOD.ch = ch; modOpen(); } else modUI();
 }
@@ -2267,7 +2275,7 @@ function modClear() {
   if (!ref) return toast('Pick a board first.', 'err');
   MOD.clearedAt = Date.now(); MOD.who = { w:{}, l:{} };
   if (state.poll) plHide(); if (CW.run) cwStop(); if (GM.run) gmStop();
-  save({ clip:null, jail:null, clearAt:Date.now() });
+  save({ clip:null, jail:null, ban:null, clearAt:Date.now() });
   if (state.cloud) ref.update({ 'cloud/on':false }); if (state.game) ref.update({ 'game/on':false });
   toast('Screen cleared', 'ok');
 }
