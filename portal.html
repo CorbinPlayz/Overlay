@@ -176,7 +176,7 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(380px, 1
     $('emBoard').classList.toggle('hide', !!id); $('emClip').classList.toggle('hide', !!id);
     if (!id) { fb.removeAttribute('src'); fc.removeAttribute('src'); return; }
     patchSoon(fb, /board\.html$/); patchSoon(fc, /player\.html$/);
-    fb.src = 'board.html?id=' + encodeURIComponent(id); fc.src = 'player.html?id=' + encodeURIComponent(id);
+    const bust = Date.now(); fb.src = 'board.html?id=' + encodeURIComponent(id) + '&v=' + bust; fc.src = 'player.html?id=' + encodeURIComponent(id) + '&v=' + bust;
     setTimeout(() => { fit(); applySound(); }, 600);
   }
   $('reloadBtn').onclick = () => { fakes.length = 0; loadPreviews(); };
