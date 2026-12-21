@@ -349,6 +349,8 @@
   .bnGround { position:absolute; left:300px; right:300px; top:741px; height:5px; border-radius:3px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.7) 25%,#fff 50%,rgba(255,255,255,.7) 75%,transparent); box-shadow:0 0 18px rgba(255,255,255,.35); }
   .bnName { position:absolute; left:0; right:0; top:590px; height:150px; display:flex; align-items:flex-end; justify-content:center; transform-origin:50% 100%; font:900 130px/1 Oxanium,Arial,sans-serif; letter-spacing:.02em; color:#fff; text-transform:uppercase; white-space:nowrap; text-shadow:0 0 0 #000,4px 0 0 #2a0612,-4px 0 0 #2a0612,0 4px 0 #2a0612,0 -4px 0 #2a0612,3px 3px 0 #2a0612,-3px 3px 0 #2a0612,3px -3px 0 #2a0612,-3px -3px 0 #2a0612,0 9px 0 #14030a,0 0 30px rgba(255,45,80,.9),0 0 70px rgba(255,45,80,.45); }
   .bnHam { position:absolute; left:790px; top:-265px; width:340px; height:1000px; transform-origin:170px 930px; filter:drop-shadow(0 22px 20px rgba(0,0,0,.65)); overflow:visible; }
+  .bnPin { position:absolute; left:900px; top:612px; width:120px; height:140px; opacity:0; filter:drop-shadow(0 8px 6px rgba(0,0,0,.6)); }
+  .bnPin svg { width:100%; height:100%; overflow:visible; }
   .bnStamp { position:absolute; left:560px; top:770px; width:800px; height:250px; opacity:0; }
   .bnStamp svg { width:100%; height:100%; overflow:visible; }
   .bnSplat, .bnCrack, .bnBurst { position:absolute; opacity:0; }
@@ -1202,6 +1204,7 @@ const STAR5 = 'polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 96%,50% 74%,20% 96%,30
 const BURST = `<svg class="bnBurst" viewBox="0 0 600 400"><defs><radialGradient id="bbg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff5a3c"/></radialGradient></defs><polygon id="bbp" fill="url(#bbg)" stroke="#2a0612" stroke-width="8" stroke-linejoin="round" points="${Array.from({ length:32 }, (_, i) => { const a = i / 32 * Math.PI * 2, r = i % 2 ? 105 : 285, ry = i % 2 ? 70 : 185; return (300 + Math.cos(a) * r).toFixed(1) + ',' + (200 + Math.sin(a) * ry).toFixed(1); }).join(' ')}"/></svg>`;
 const SPLAT = `<svg class="bnSplat" viewBox="0 0 800 60"><path d="M30 34C80 18 150 26 230 22C310 12 420 18 520 20C610 18 700 24 770 34C720 48 650 46 560 50C470 58 380 52 290 52C200 56 110 50 30 34Z" fill="rgba(120,8,28,.75)"/><path d="M120 40c4 10-2 14 2 18M330 50c3 6-1 8 1 10M560 48c3 8 0 12 3 14" stroke="rgba(120,8,28,.75)" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`;
 const CRACKS = `<svg class="bnCrack" viewBox="0 0 1300 300" fill="none" stroke="#1a0610" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g id="bcg"><path d="M650 46L560 80L500 70L400 110L350 100L230 150M560 80L540 130L470 170M400 110L380 170M650 46L700 90L790 78L880 120L950 112L1080 160M790 78L810 140L880 190M880 120L900 170M650 46L640 110L610 190L560 250M640 110L690 170L700 240"/></g><use href="#bcg" stroke="rgba(255,150,170,.5)" stroke-width="2" transform="translate(0,-3)"/></svg>`;
+const PIN = `<div class="bnPin"><svg viewBox="0 0 120 140"><defs><radialGradient id="bpG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a96"/><stop offset=".5" stop-color="#e0182e"/><stop offset="1" stop-color="#7d0716"/></radialGradient></defs><path d="M57 78h6l-3 58z" fill="#c9ced6" stroke="#4a5360" stroke-width="2"/><rect x="36" y="58" width="48" height="26" rx="6" fill="#a30d20" stroke="#3b0510" stroke-width="4"/><path d="M44 58c0-26 8-46 16-46s16 20 16 46z" fill="url(#bpG)" stroke="#3b0510" stroke-width="4" stroke-linejoin="round"/><ellipse cx="53" cy="34" rx="4" ry="11" fill="#fff" opacity=".55"/></svg></div>`;
 const STAMP = `<div class="bnStamp"><svg viewBox="0 0 800 250"><defs><filter id="bsF" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035 .08" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter></defs>
 <g filter="url(#bsF)" transform="rotate(-5 400 125)"><rect x="40" y="30" width="720" height="190" rx="26" fill="rgba(22,2,10,.82)" stroke="#ff2d46" stroke-width="12"/><rect x="62" y="52" width="676" height="146" rx="16" fill="none" stroke="#ff2d46" stroke-width="4"/>
 <text x="400" y="168" text-anchor="middle" font-family="Oxanium,Arial,sans-serif" font-weight="900" font-size="132" letter-spacing="14" fill="#ff2d46" stroke="#ff2d46" stroke-width="2">BANNED</text>
@@ -1210,11 +1213,11 @@ function banHide() { clearTimeout(banT); const L = $('banLayer'); L.getAnimation
 function banShow(j) {
   banHide(); const L = $('banLayer'), name = '@' + String(j.name || '').replace(/[^\w]/g, '').slice(0, 25), sz = name.length > 18 ? 70 : name.length > 12 ? 96 : 130;
   const root = document.createElement('div'); root.style.cssText = 'position:absolute;inset:0;transform-origin:960px 735px'; L.appendChild(root);
-  root.innerHTML = '<div class="bnVig"></div><div class="bnRays"></div><div class="bnSpeed"></div><div class="bnWorld"><div class="bnFloor"></div><div class="bnGround"></div>' + CRACKS + SPLAT + '<div class="bnName"></div><div class="bnStars">' + '<i></i>'.repeat(5) + '</div>' + HAMMER + BURST + STAMP + '</div><div class="bnFlash"></div><div class="bnWhite"></div>';
+  root.innerHTML = '<div class="bnVig"></div><div class="bnRays"></div><div class="bnSpeed"></div><div class="bnWorld"><div class="bnFloor"></div><div class="bnGround"></div>' + CRACKS + SPLAT + '<div class="bnName"></div>' + PIN + '<div class="bnStars">' + '<i></i>'.repeat(5) + '</div>' + HAMMER + BURST + STAMP + '</div><div class="bnFlash"></div><div class="bnWhite"></div>';
   const q = s => root.querySelector(s), world = q('.bnWorld'), ham = q('.bnHam'), nm = q('.bnName'), vig = q('.bnVig'), spd = q('.bnSpeed'), rays = q('.bnRays');
   nm.textContent = name; nm.style.fontSize = sz + 'px';
   const WAIT = 700, FALL = 700, EASE = 'cubic-bezier(.55,0,1,.6)', HIGH = 3400, CAM = 2865, F = { fill:'both' };
-  banT = setTimeout(() => { L.textContent = ''; }, WAIT + FALL + 3600);
+  banT = setTimeout(() => { L.textContent = ''; }, WAIT + FALL + 4700);
   window.BAN_T = { wait:WAIT, fall:FALL }; snd('banWind');
   // quick flash to solid white, held fully opaque, then a slow fade
   q('.bnWhite').animate([{ opacity:0, easing:'ease-out' }, { opacity:1, offset:.04 }, { opacity:1, offset:.3, easing:'linear' }, { opacity:0 }], { duration:1500, ...F });
@@ -1236,8 +1239,10 @@ function banShow(j) {
   hamA.onfinish = () => {
     if (!root.isConnected) return; snd('banHit');
     setTimeout(() => { if (root.isConnected) snd('banStamp'); }, 490); // the thud's hit is 0.17s into the file, so the stamp visually lands at 660ms
-    nm.animate([{ transform:'scale(1,1)' }, { transform:'scale(1.55,.09)', offset:.1 }, { transform:'scale(1.34,.16)', offset:.3 }, { transform:'scale(1.4,.12)' }], { duration:420, ...F });
-    ham.animate([{ transform:'translateY(0) rotate(0)' }, { transform:'translateY(-14px) rotate(1.1deg)', offset:.3 }, { transform:'translateY(0) rotate(0)' }], { duration:460 });
+    nm.animate([{ transform:'scale(1,1)' }, { transform:'scale(1.3,.16)', offset:.12 }, { transform:'scale(1.12,.46)', offset:.4 }, { transform:'scale(1.18,.4)' }], { duration:520, ...F });
+    ham.animate([{ transform:'translateY(0) rotate(0)' }, { transform:'translateY(-14px) rotate(1.1deg)', offset:.3 }, { transform:'translateY(0) rotate(0)', offset:1 }], { duration:460 });
+    ham.animate([{ transform:'translateY(0) rotate(0)' }, { transform:'translateY(-1300px) rotate(-5deg)' }], { duration:700, delay:620, easing:'cubic-bezier(.5,0,.9,.5)', fill:'forwards' });
+    q('.bnPin').animate([{ opacity:0, transform:'translateY(-170px) scale(2.4) rotate(-20deg)' }, { opacity:1, transform:'translateY(6px) scale(.95) rotate(2deg)', offset:.7 }, { opacity:1, transform:'none' }], { duration:380, delay:1250, easing:'ease-in', fill:'both' });
     // comic burst, ground cracks, ink splat, cartoon stars circling the flattened name
     q('.bnBurst').animate([{ opacity:1, transform:'scale(.15) rotate(-12deg)' }, { opacity:1, transform:'scale(1.15) rotate(4deg)', offset:.35 }, { opacity:0, transform:'scale(1.5) rotate(8deg)' }], { duration:520, easing:'ease-out', ...F });
     const ck = q('.bnCrack'); ck.animate([{ opacity:1 }, { opacity:1, offset:.8 }, { opacity:0 }], { duration:2900, ...F });
@@ -1265,7 +1270,7 @@ function banShow(j) {
       e.animate([{ transform:'translate(' + (960 + side * 40) + 'px,735px) rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI) + 'deg)', opacity:1 }, { transform:'translate(' + (960 + dx) + 'px,' + (735 + dy + 160) + 'px) rotate(' + (Math.atan2(dy + 300, dx) * 180 / Math.PI) + 'deg) scaleX(.4)', opacity:0 }], { duration:rnd(380, 760), easing:'cubic-bezier(.1,.7,.4,1)', fill:'both' }).onfinish = () => e.remove(); }
     // the stamp slams in a beat later, then everything fades out together
     q('.bnStamp').animate([{ opacity:0, transform:'scale(3.2) rotate(8deg)' }, { opacity:1, transform:'scale(.92) rotate(-1deg)', offset:.5 }, { opacity:1, transform:'scale(1) rotate(0)' }], { duration:320, delay:500, easing:'ease-out', ...F });
-    root.animate([{ opacity:1 }, { opacity:1, offset:.8 }, { opacity:0 }], { duration:3100, fill:'forwards' });
+    root.animate([{ opacity:1 }, { opacity:1, offset:.8 }, { opacity:0 }], { duration:4200, fill:'forwards' });
   };
 }
 function fxCheck() { if (MEASURE) return;
