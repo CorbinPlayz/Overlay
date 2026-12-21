@@ -1167,8 +1167,10 @@ function banShow(j) {
   root.innerHTML = '<div class="bnVig"></div><div class="bnSpeed"></div><div class="bnWorld"><div class="bnGround"></div><div class="bnName"></div>' + HAMMER + '<div class="bnRing"></div><div class="bnStamp"><span>BANNED</span></div></div><div class="bnFlash"></div><div class="bnWhite"></div>';
   const q = s => root.querySelector(s), world = q('.bnWorld'), ham = q('.bnHam'), nm = q('.bnName'), vig = q('.bnVig'), spd = q('.bnSpeed');
   nm.textContent = name; nm.style.fontSize = sz + 'px';
-  const WAIT = 300, FALL = 700, EASE = 'cubic-bezier(.55,0,1,.6)', HIGH = 3400, CAM = 2865, F = { fill:'both' };
-  banT = setTimeout(() => { L.textContent = ''; }, WAIT + FALL + 7600);
+  const WAIT = 400, FALL = 700, EASE = 'cubic-bezier(.55,0,1,.6)', HIGH = 3400, CAM = 2865, F = { fill:'both' };
+  banT = setTimeout(() => { L.textContent = ''; }, WAIT + FALL + 3300);
+  // quick white flash first, then it fades away; the hammer comes in while it clears
+  q('.bnWhite').animate([{ opacity:0 }, { opacity:1, offset:.16 }, { opacity:0 }], { duration:750, easing:'ease-out', ...F });
   vig.animate([{ opacity:0 }, { opacity:1 }], { duration:450, ...F });
   // the camera starts up high with the hammer and drops with it: both use the same time and curve, so the hammer stays framed while the ground rushes up
   const camA = world.animate([{ transform:'translateY(' + CAM + 'px)' }, { transform:'translateY(0)' }], { duration:FALL, delay:WAIT, easing:EASE, ...F });
@@ -1179,7 +1181,6 @@ function banShow(j) {
     if (!root.isConnected) return; snd('banHit');
     nm.animate([{ transform:'scale(1,1)' }, { transform:'scale(1.5,.1)', offset:.12 }, { transform:'scale(1.36,.15)', offset:.35 }, { transform:'scale(1.4,.12)' }], { duration:380, ...F });
     ham.animate([{ transform:'translateY(0) rotate(0)' }, { transform:'translateY(-12px) rotate(.9deg)', offset:.3 }, { transform:'translateY(0) rotate(0)' }], { duration:420 });
-    q('.bnFlash').animate([{ opacity:.8 }, { opacity:0 }], { duration:380, ...F });
     q('.bnRing').animate([{ opacity:.9, transform:'scale(.2)' }, { opacity:0, transform:'scale(4.2)', borderWidth:'1px' }], { duration:900, easing:'ease-out', ...F });
     q('.bnStamp').animate([{ opacity:0, transform:'scale(3.4)' }, { opacity:1, transform:'scale(.94)', offset:.5 }, { opacity:1, transform:'scale(1)' }], { duration:320, delay:500, easing:'ease-out', ...F });
     // the camera shakes with the hit
@@ -1191,8 +1192,8 @@ function banShow(j) {
       world.appendChild(e);
       e.animate([{ transform:'translate(' + (960 + side * 40) + 'px,735px) scale(1)', opacity:1 }, { transform:'translate(' + (960 + side * (60 + Math.random() * r)) + 'px,' + (735 - Math.random() * 230) + 'px) scale(' + (dust ? 2.4 : .3) + ') rotate(' + Math.random() * 540 + 'deg)', opacity:0 }], { duration:600 + Math.random() * 700, easing:'cubic-bezier(.1,.7,.3,1)', fill:'both' }).onfinish = () => e.remove();
     }
-    // then the screen slowly goes white, holds, and fades back out
-    q('.bnWhite').animate([{ opacity:0 }, { opacity:1, offset:.78 }, { opacity:1, offset:.9 }, { opacity:0 }], { duration:6400, easing:'ease-in', ...F });
+    // after the hit it stays a moment, then everything fades out
+    root.animate([{ opacity:1 }, { opacity:1, offset:.8 }, { opacity:0 }], { duration:3000, delay:0, fill:'forwards' });
   };
 }
 function fxCheck() { if (MEASURE) return;
