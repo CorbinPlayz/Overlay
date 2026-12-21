@@ -477,8 +477,10 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
 
       <section class="pane needs" data-pane="clips">
         <div class="panel"><h2>Viewer clips <small id="clipSt">off</small></h2>
-          <button class="clipon" data-snd="toggle" onclick="save({clipOn:!state.clipOn,clip:null})">Clips on</button><button class="pri" onclick="clipPlayerOpen()">Open clip player</button><span class="badge" id="clipPl">Player closed</span>
-          <p class="hint">Keep this page open. Uses your Twitch channel from the Live tab.</p></div>
+          <button class="clipon" data-snd="toggle" onclick="save({clipOn:!state.clipOn,clip:null})">Clips on</button><span class="badge" id="clipPl">Plays on the main overlay</span>
+          <div class="fld"><span>Play clips on</span><select id="clipWhere"><option value="board">The main overlay (nothing else to open)</option><option value="player">A separate clip player window</option></select></div>
+          <div id="clipPlWrap" hidden><button class="pri" onclick="clipPlayerOpen()">Open clip player</button><span class="hint"> Keep it open in this same browser, and add it to OBS as its own source.</span></div>
+          <p class="hint">Keep this page open. Uses your Twitch channel from the Live tab. On the main overlay, a clip plays on top of everything else, in the same OBS source as your scoreboard.</p></div>
         <div class="panel"><h2>Now playing</h2><p id="clipNow" class="hint" style="margin:0 0 10px">Nothing is playing.</p><button class="danger big-btn" onclick="save({clip:null})">STOP VIDEO</button></div>
         <div class="panel"><h2>Waiting <small id="clipN"></small></h2><div id="clipList"></div><button class="sm" onclick="clipClear()">Clear list</button></div>
         <div class="panel"><h2>Player look</h2><div class="fld"><span>Video size</span><div><button data-ck="clipSize" data-cv="100" onclick="save({clipSize:'100'})">Full</button><button data-ck="clipSize" data-cv="85" onclick="save({clipSize:'85'})">Large</button><button data-ck="clipSize" data-cv="70" onclick="save({clipSize:'70'})">Medium</button></div></div><div class="fld"><span>Frame</span><div><button data-ck="clipFrame" data-cv="none" onclick="save({clipFrame:'none'})">None</button><button data-ck="clipFrame" data-cv="line" onclick="save({clipFrame:'line'})">Thin line</button><button data-ck="clipFrame" data-cv="glow" onclick="save({clipFrame:'glow'})">Neon glow</button></div></div><div class="fld"><span>Pop in</span><div><button data-ck="clipAnim" data-cv="zoom" onclick="save({clipAnim:'zoom'})">Zoom</button><button data-ck="clipAnim" data-cv="slide" onclick="save({clipAnim:'slide'})">Slide up</button><button data-ck="clipAnim" data-cv="none" onclick="save({clipAnim:'none'})">None</button></div></div><div class="fld"><span>Name tag</span><div><button data-ck="clipTag" data-cv="on" onclick="save({clipTag:'on'})">Show who sent it</button><button data-ck="clipTag" data-cv="off" onclick="save({clipTag:'off'})">Hide</button></div></div><p class="hint">The frame and name tag use the accent color from the Style tab. No sounds are added.</p></div>
@@ -2123,8 +2125,9 @@ function clipCatchUp() {
 }
 // The player must be open in this same browser before Play works.
 let clipBC = null, clipBCId = null, clipSeen = 0;
-const clipPlayerOk = () => Date.now() - clipSeen < 3000;
+const clipPlayerOk = () => state.clipWhere !== 'player' || Date.now() - clipSeen < 3000;
 function clipPlayerShow(text) {
+  if (state.clipWhere !== 'player') text = 'Plays on the main overlay';
   $('clipPl').textContent = text; $('clipPl').classList.toggle('done', clipPlayerOk());
   $$('#clipList [data-play]').forEach(b => b.disabled = !clipPlayerOk());
 }
@@ -2153,7 +2156,7 @@ function clipBlockUser(login) {
 function clipClear() { clipQ.forEach(c => clipDone[c.msg] = Date.now()); clipQ = []; clipDraw(); }
 function clipUI() {
   $$('[data-ck]').forEach(b => b.classList.toggle('on', String(state[b.dataset.ck] || CLIP_DEF[b.dataset.ck]) === b.dataset.cv));
-  const c = state.clip; $('clipNow').textContent = c ? c.site + ' clip' + (c.user ? ' from ' + c.user : '') : 'Nothing is playing.';
+  const c = state.clip; $('clipNow').textContent = c ? c.site + ' clip' + (c.user ? ' from ' + c.user : '') + (state.clipWhere === 'player' ? '' : ' (sent to the overlay; press Stop video to end it early)') : 'Nothing is playing.';
   const el = $('clipBlocked'); el.textContent = clipBlocks().length ? '' : 'Nobody is blocked.';
   clipBlocks().forEach(n => { const b = document.createElement('button'); b.className = 'sm'; b.textContent = n; b.onclick = () => save({ clipBlock:clipBlocks().filter(x => x !== n).join(',') }); el.append(b); });
 }
@@ -2198,6 +2201,7 @@ function clipOpen(ch) {
 }
 function clipSync() {
   clipUI();
+  { const w = $('clipWhere'); if (w) { w.value = state.clipWhere === 'player' ? 'player' : 'board'; $('clipPlWrap').hidden = w.value !== 'player'; if (!w.dataset.b) { w.dataset.b = 1; w.onchange = () => save({ clipWhere:w.value }); } clipPlayerShow($('clipPl').textContent); } }
   $$('.clipon').forEach(b => b.classList.toggle('on', !!state.clipOn)); $$('.clipall').forEach(b => b.classList.toggle('on', !!state.clipAll));
   const ch = state.clipOn ? String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, '') : '';
   if (!ch) { clipReset(); $('clipSt').textContent = state.clipOn ? 'set the channel in the Live tab' : 'off'; return; }

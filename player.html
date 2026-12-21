@@ -20,12 +20,13 @@ iframe.tall{width:min(var(--w),calc(var(--h) * 9 / 16));height:min(var(--h),calc
 @keyframes zoom{from{opacity:0;transform:scale(.2)}}@keyframes slide{from{opacity:0;transform:translateY(60vh)}}
 .crop{position:relative;overflow:hidden;flex:none}
 .crop iframe,.crop iframe.tall{position:absolute;left:0;top:0;transform-origin:0 0}
-#start{position:fixed;inset:0;z-index:2;border:0;background:#050914;color:inherit;font:inherit;cursor:pointer}
+#note{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:#060a18;font-size:16px;text-align:center;z-index:3}#start{position:fixed;inset:0;z-index:2;border:0;background:#050914;color:inherit;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="box"></div>
 <button id="start">Click once to turn on sound</button>
+<div id="note" hidden>Clips now play on your main overlay. To use this window instead, open Viewer clips in the control panel and set "Play clips on" to the clip player window.</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
@@ -71,10 +72,11 @@ function cropInstagram(f) {
 }
 addEventListener('resize', fitCrop);
 if (BID) firebase.database().ref('boards/' + BID).on('value', snap => {
-  const d = snap.val() || {}, c = d.clipOn && d.clip, at = c ? c.at : 0, first = clipAt === undefined;
+  const d = snap.val() || {}; document.getElementById('note').hidden = d.clipWhere === 'player';
+  const c = d.clipOn && d.clip, at = c ? c.at : 0, first = clipAt === undefined;
   if (at === clipAt) return; clipAt = at;
   if (first && at) bc.postMessage('done:' + at);
-  const ok = !first && ready && c && (c.site === 'YouTube' ? /^[\w-]{11}$/ : c.site === 'TikTok' ? /^\d+$/ : c.site === 'Instagram' ? /^[\w-]{5,40}$/ : /^$/).test(c.id);
+  const ok = !first && ready && c && d.clipWhere === 'player' && (c.site === 'YouTube' ? /^[\w-]{11}$/ : c.site === 'TikTok' ? /^\d+$/ : c.site === 'Instagram' ? /^[\w-]{5,40}$/ : /^$/).test(c.id);
   clearTimeout(maxT); box.replaceChildren(); box.className = ''; if (!ok) return;
   const z = Math.min(100, Math.max(50, +d.clipSize || 100)) / 100, root = document.documentElement.style;
   root.setProperty('--w', 94 * z + 'vw'); root.setProperty('--h', 86 * z + 'vh'); root.setProperty('--acc', d.cAcc || '#19e3ff'); box.dataset.size = z * 100;

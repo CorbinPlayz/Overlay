@@ -312,6 +312,16 @@
   #goal.classic.below #gPlus { top:auto; bottom:-50px; }
   #goal.classic.below #gPlus.go { animation:cplusd 1.5s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes cplusd { 0%{opacity:0;transform:translateY(-26px) scale(.4)} 18%{opacity:1;transform:translateY(4px) scale(1.3)} 32%{transform:translateY(0) scale(1)} 75%{opacity:1;transform:translateY(30px) scale(1)} 100%{opacity:0;transform:translateY(58px) scale(.9)} }
+  /* viewer clips play right on the overlay (the old separate clip player window is optional) */
+  #clipLayer { position:absolute; inset:0; z-index:44; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; pointer-events:none; --cw:1805px; --ch:929px; }
+  #clipLayer iframe { border:0; box-sizing:border-box; width:min(var(--cw),calc(var(--ch) * 16 / 9)); height:min(var(--ch),calc(var(--cw) * 9 / 16)); }
+  #clipLayer iframe.tall { width:min(var(--cw),calc(var(--ch) * 9 / 16)); height:min(var(--ch),calc(var(--cw) * 16 / 9)); }
+  #clipLayer.line iframe, #clipLayer.line .crop { outline:4px solid var(--acc); }
+  #clipLayer.glow iframe, #clipLayer.glow .crop { outline:4px solid var(--acc); box-shadow:0 0 36px 8px var(--acc); }
+  #clipLayer.zoom { animation:clipZoom .6s cubic-bezier(.2,1.4,.4,1) both; } #clipLayer.slide { animation:clipSlide .5s ease-out both; }
+  @keyframes clipZoom { from { opacity:0; transform:scale(.2); } } @keyframes clipSlide { from { opacity:0; transform:translateY(900px); } }
+  #clipLayer .crop { position:relative; overflow:hidden; flex:none; box-sizing:border-box; } #clipLayer .crop iframe { position:absolute; left:0; top:0; transform-origin:0 0; }
+  #clipTag { padding:.2em 1em; border-bottom:4px solid var(--acc); background:var(--solid); font:700 30px/1.3 Oxanium,Arial,sans-serif; color:var(--ink); }
   #fxLayer { position:absolute; inset:0; z-index:45; overflow:hidden; pointer-events:none; }
   #fxLayer i { position:absolute; left:0; top:0; display:block; }
   #fxLayer i.fxL { font:800 150px/1 Oxanium,Arial,sans-serif; font-style:normal; color:var(--b); text-shadow:0 6px 0 rgba(0,0,0,.45); }
@@ -425,6 +435,7 @@
 <div id="cdText"><span id="cdLab"></span><span id="cdNum"></span><span id="cdSl">/</span><span id="cdTot"></span><b id="cdDelta"></b></div>
 <div id="cdFront"><b class="cdwave"></b><b class="cdwave"></b><b class="cdwave"></b><div id="cdSp"></div></div></div>
 <div id="fxLayer"></div>
+<div id="clipLayer"></div>
 <div id="sndCredit"></div>
 <div id="jailBox" class="pg"><div id="jailLights"></div><div id="jailTag">TIMED OUT</div><div id="jailCell"><svg id="jailBack" viewBox="0 0 360 230" aria-hidden="true"><defs>
 <pattern id="jBrick" width="48" height="24" patternUnits="userSpaceOnUse"><rect width="48" height="24" fill="#283044"/><path d="M0 1H48M0 13H48M1 0V12M25 12V24" stroke="#151a27" stroke-width="2.2" fill="none"/><path d="M3 3H21M27 15H45" stroke="#37415a" stroke-width="2" opacity=".55"/></pattern>
@@ -1050,6 +1061,37 @@ function jailShow(j) {
   jailI = setInterval(() => { if (left > 0) left--; draw(); }, 1000); jailT = setTimeout(jailHide, 5100);
   jailS = setTimeout(() => { jailSparks(); snd('jailSlam'); }, 520);
 }
+/* ---- viewer clips on the overlay ---- */
+let clipAtB, clipMaxT;
+const clipLayer = () => $('clipLayer');
+function clipStopB() { clearTimeout(clipMaxT); const L = clipLayer(); L.replaceChildren(); L.className = ''; }
+addEventListener('message', e => {
+  const L = clipLayer(), f = L && L.querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
+  let m = e.data; if (typeof m === 'string') { try { m = JSON.parse(m); } catch (er) { return; } } if (!m) return;
+  const yt = e.origin === 'https://www.youtube.com' && ((m.event === 'onStateChange' && m.info === 0) || (m.info && m.info.playerState === 0));
+  const tt = e.origin === 'https://www.tiktok.com' && m.type === 'onStateChange' && m.value === 0;
+  if (yt || tt) clipStopB();
+});
+function clipFitB() {
+  const L = clipLayer(), wrap = L.querySelector('.crop'); if (!wrap) return;
+  const W = 400, TOP = 54, H = 711, z = (+L.dataset.size || 100) / 100, k = Math.min(1920 * .94 * z / W, 1080 * .86 * z / H), f = wrap.firstChild;
+  wrap.style.width = W * k + 'px'; wrap.style.height = H * k + 'px'; f.style.width = W + 'px'; f.style.height = TOP + H + 200 + 'px'; f.style.transform = 'scale(' + k + ') translateY(' + -TOP + 'px)';
+}
+function clipCheck() {
+  if (MEASURE) return;
+  const c = d.clipOn && d.clip && d.clipWhere !== 'player' ? d.clip : null, at = c ? c.at : 0, first = clipAtB === undefined;
+  if (at === clipAtB) return; clipAtB = at; clipStopB(); if (first || !c) return;
+  if (!(c.site === 'YouTube' ? /^[\w-]{11}$/ : c.site === 'TikTok' ? /^\d+$/ : c.site === 'Instagram' ? /^[\w-]{5,40}$/ : /^$/).test(c.id)) return;
+  const L = clipLayer(), z = Math.min(100, Math.max(50, +d.clipSize || 100)) / 100;
+  L.style.setProperty('--cw', 1805 * z + 'px'); L.style.setProperty('--ch', 929 * z + 'px'); L.dataset.size = z * 100;
+  L.className = (d.clipFrame || 'glow') + ' ' + (d.clipAnim || 'zoom');
+  if (+d.clipMax > 0) clipMaxT = setTimeout(clipStopB, +d.clipMax * 1000);
+  const f = document.createElement('iframe'); if (c.site === 'TikTok' || c.tall) f.className = 'tall'; f.allow = 'autoplay; encrypted-media';
+  f.src = c.site === 'Instagram' ? 'https://www.instagram.com/reel/' + c.id + '/embed/' : (c.site === 'TikTok' ? 'https://www.tiktok.com/player/v1/' : 'https://www.youtube.com/embed/') + c.id + '?autoplay=1' + (c.site === 'TikTok' ? '&loop=0' : '&enablejsapi=1&origin=' + encodeURIComponent(location.origin));
+  if (c.site === 'YouTube') f.onload = () => f.contentWindow.postMessage(JSON.stringify({ event:'listening', id:'clip', channel:'widget' }), 'https://www.youtube.com');
+  if (c.site === 'Instagram') { const w = document.createElement('div'); w.className = 'crop'; f.scrolling = 'no'; w.append(f); L.append(w); clipFitB(); } else L.append(f);
+  if (d.clipTag !== 'off' && c.user) { const t = document.createElement('div'); t.id = 'clipTag'; t.textContent = 'Clip from ' + c.user; L.append(t); }
+}
 function fxCheck() { if (MEASURE) return;
   const now = { w:d.fxW || 0, l:d.fxL || 0, j:(d.jail && d.jail.id) || 0, c:d.clearAt || 0 }, was = fxSeen; fxSeen = now; if (!was) return;
   if (now.c !== was.c) { $('fxLayer').textContent = ''; jailHide(); clearTimeout(rT); clearInterval(rI); $('raid').classList.remove('play'); }
@@ -1145,6 +1187,7 @@ firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
   try { pollRender(); } catch (e) { console.error(e); }
   try { cloudRender(); } catch (e) { console.error(e); }
   try { fxCheck(); } catch (e) { console.error(e); }
+  try { clipCheck(); } catch (e) { console.error(e); }
   try { cdTestCheck(); cdUpdate(); } catch (e) { console.error(e); }
   tick(); boardDbg(snap.exists());
   const pk = [d.gAuto, d.gChan, d.gWorker].join('|'); if (pk !== pollKey) { pollKey = pk; autoN = null; poll(); }
