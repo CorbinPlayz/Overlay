@@ -1167,10 +1167,10 @@ function banShow(j) {
   root.innerHTML = '<div class="bnVig"></div><div class="bnSpeed"></div><div class="bnWorld"><div class="bnGround"></div><div class="bnName"></div>' + HAMMER + '<div class="bnRing"></div><div class="bnStamp"><span>BANNED</span></div></div><div class="bnFlash"></div><div class="bnWhite"></div>';
   const q = s => root.querySelector(s), world = q('.bnWorld'), ham = q('.bnHam'), nm = q('.bnName'), vig = q('.bnVig'), spd = q('.bnSpeed');
   nm.textContent = name; nm.style.fontSize = sz + 'px';
-  const WAIT = 400, FALL = 700, EASE = 'cubic-bezier(.55,0,1,.6)', HIGH = 3400, CAM = 2865, F = { fill:'both' };
+  const WAIT = 700, FALL = 700, EASE = 'cubic-bezier(.55,0,1,.6)', HIGH = 3400, CAM = 2865, F = { fill:'both' };
   banT = setTimeout(() => { L.textContent = ''; }, WAIT + FALL + 3300);
-  // quick white flash first, then it fades away; the hammer comes in while it clears
-  q('.bnWhite').animate([{ opacity:0 }, { opacity:1, offset:.16 }, { opacity:0 }], { duration:750, easing:'ease-out', ...F });
+  // quick flash to solid white, held fully opaque, then a slow fade; the hammer comes in while it clears
+  q('.bnWhite').animate([{ opacity:0, easing:'ease-out' }, { opacity:1, offset:.04 }, { opacity:1, offset:.3, easing:'linear' }, { opacity:0 }], { duration:1500, ...F });
   vig.animate([{ opacity:0 }, { opacity:1 }], { duration:450, ...F });
   // the camera starts up high with the hammer and drops with it: both use the same time and curve, so the hammer stays framed while the ground rushes up
   const camA = world.animate([{ transform:'translateY(' + CAM + 'px)' }, { transform:'translateY(0)' }], { duration:FALL, delay:WAIT, easing:EASE, ...F });
