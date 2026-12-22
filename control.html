@@ -243,6 +243,15 @@ button:active{transform:scale(.95)}
 .mv::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(25,227,255,.07) 1px,transparent 1px) 0 0/10% 100%;pointer-events:none}
 .mvc{position:absolute;background:rgba(255,255,255,.14);pointer-events:none}.mvc.v{left:50%;top:0;bottom:0;width:1px}.mvc.h{top:50%;left:0;right:0;height:1px}
 .mvbox{position:absolute;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;justify-content:center;border:2px solid var(--cyan);border-radius:4px;background:rgba(25,227,255,.22);font-size:10px;font-weight:700;color:var(--ink);cursor:grab;user-select:none;touch-action:none}
+#apBoard{position:fixed;right:14px;bottom:14px;z-index:80;width:min(340px,calc(100vw - 28px));max-height:60vh;display:flex;flex-direction:column;background:#0b1326;border:2px solid var(--cyan);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.6);color:var(--ink)}
+#apBoard[hidden]{display:none}
+#apBoard .aph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#apBoard .apl{overflow:auto;padding:4px 12px 12px}
+#apBoard .api{padding-top:10px;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+#apBoard a{color:var(--cyan);font-weight:500;font-size:13px}
+#apBoard .apb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+#apBoard .apyes{background:#12b76a;border-color:#12b76a;color:#04210f;font-weight:800}
+#apBoard .apno{background:#e0364f;border-color:#e0364f;color:#fff;font-weight:800}
 .mvbox:active{cursor:grabbing}
 [data-move="clipS"] .mvbox{border-color:#b06cff;background:rgba(176,108,255,.22)}
 [data-move="clipL"] .mvbox{border-color:var(--cyan);background:rgba(25,227,255,.22)}
@@ -486,7 +495,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <div id="clipPlWrap" hidden><button class="pri" onclick="clipPlayerOpen()">Open clip player</button><span class="hint"> Keep it open in this same browser, and add it to OBS as its own source.</span></div>
           <p class="hint">Keep this page open. Uses your Twitch channel from the Live tab. On the main overlay, a clip plays on top of everything else, in the same OBS source as your scoreboard.</p></div>
         <div class="panel"><h2>Now playing</h2><p id="clipNow" class="hint" style="margin:0 0 10px">Nothing is playing.</p><button class="danger big-btn" onclick="save({clip:null})">STOP VIDEO</button></div>
-        <div class="panel"><h2>Waiting <small id="clipN"></small></h2><div id="clipList"></div><button class="sm" onclick="clipClear()">Clear list</button></div>
+        <div class="panel"><h2>Approve clips <small id="clipN"></small></h2><div id="clipList"></div><button class="sm" onclick="clipClear()">Clear list</button></div>
         <div class="panel"><h2>Player look</h2><div class="fld"><span>Video size</span><div><button data-ck="clipSize" data-cv="100" onclick="save({clipSize:'100'})">Full</button><button data-ck="clipSize" data-cv="85" onclick="save({clipSize:'85'})">Large</button><button data-ck="clipSize" data-cv="70" onclick="save({clipSize:'70'})">Medium</button></div></div><div class="fld"><span>Frame</span><div><button data-ck="clipFrame" data-cv="none" onclick="save({clipFrame:'none'})">None</button><button data-ck="clipFrame" data-cv="line" onclick="save({clipFrame:'line'})">Thin line</button><button data-ck="clipFrame" data-cv="glow" onclick="save({clipFrame:'glow'})">Neon glow</button></div></div><div class="fld"><span>Pop in</span><div><button data-ck="clipAnim" data-cv="zoom" onclick="save({clipAnim:'zoom'})">Zoom</button><button data-ck="clipAnim" data-cv="slide" onclick="save({clipAnim:'slide'})">Slide up</button><button data-ck="clipAnim" data-cv="none" onclick="save({clipAnim:'none'})">None</button></div></div><div class="fld"><span>Name tag</span><div><button data-ck="clipTag" data-cv="on" onclick="save({clipTag:'on'})">Show who sent it</button><button data-ck="clipTag" data-cv="off" onclick="save({clipTag:'off'})">Hide</button></div></div><p class="hint">The frame and name tag use the accent color from the Style tab. No sounds are added.</p></div>
         <div class="panel"><h2>Where clips sit</h2><div data-move="clipS"></div><div data-move="clipL"></div><p class="hint">Purple is short form (Shorts, TikTok, Reels). Blue is long form (regular YouTube). Drag each box where that kind of clip should sit. Both start centered.</p></div>
         <div class="panel"><h2>Rules</h2><button class="clipall" data-snd="toggle" onclick="save({clipAll:!state.clipAll})">Accept from everyone</button><span class="hint"> Off means mods and streamer only.</span><div class="fld"><span>Stop long clips after</span><div><button data-ck="clipMax" data-cv="0" onclick="save({clipMax:'0'})">No limit</button><button data-ck="clipMax" data-cv="30" onclick="save({clipMax:'30'})">30 sec</button><button data-ck="clipMax" data-cv="60" onclick="save({clipMax:'60'})">1 min</button><button data-ck="clipMax" data-cv="180" onclick="save({clipMax:'180'})">3 min</button></div></div><div class="fld"><span>Waiting clips per viewer</span><div><button data-ck="clipPer" data-cv="1" onclick="save({clipPer:'1'})">1</button><button data-ck="clipPer" data-cv="2" onclick="save({clipPer:'2'})">2</button><button data-ck="clipPer" data-cv="3" onclick="save({clipPer:'3'})">3</button></div></div><div class="fld"><span>Blocked viewers (tap to unblock)</span><div id="clipBlocked"></div></div></div>
@@ -2235,17 +2244,38 @@ function cbSync() {
 { const bind = (id, fn) => { const e = $(id); if (e) e.onchange = () => fn(e.value); };
   bind('cbName', v => { store.set('clipbot_name', v.trim()); cbSync(); }); bind('cbTok', v => { store.set('clipbot_tok', v.trim()); cbSync(); });
   ['cbPend', 'cbAcc', 'cbRej', 'cbRem'].forEach(k => bind(k, v => save({ [k]:v.slice(0, 200) }))); }
+function clipAct(c, tall) {
+  if (tall !== null && !clipPlayerOk()) return toast('Open the clip player window first, or set clips to play on the main overlay.', 'err');
+  clipDone[c.msg] = Date.now(); cbSay(tall !== null ? 'cbAcc' : 'cbRej', c); if (tall !== null) save({ clip:{ site:c.site, id:c.id, tall, user:c.user, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw();
+}
+/* the approval board: pops up on every tab while clips are waiting */
+let apHidden = new Set();
+function apDraw() {
+  let box = $('apBoard');
+  if (!box) { box = document.createElement('div'); box.id = 'apBoard'; box.innerHTML = '<div class="aph"><b></b><button class="sm" type="button">Hide</button></div><div class="apl"></div>'; document.body.appendChild(box); box.querySelector('.aph button').onclick = () => { clipQ.forEach(q => apHidden.add(q.msg)); apDraw(); }; }
+  box.hidden = !clipQ.some(q => !apHidden.has(q.msg));
+  box.querySelector('b').textContent = 'Approve clips (' + clipQ.length + ')';
+  const L = box.querySelector('.apl'); L.textContent = '';
+  clipQ.forEach(c => {
+    const d = document.createElement('div'), m = document.createElement('div'), a = document.createElement('a'), r = document.createElement('div'); d.className = 'api'; r.className = 'apb';
+    a.target = '_blank'; a.rel = 'noopener noreferrer'; a.href = clipLink(c); a.textContent = 'Check the ' + (c.tall ? 'short' : 'wide') + ' ' + c.site + ' clip'; m.append(c.user, document.createElement('br'), a);
+    [['Approve', 'apyes', c.tall], ['Reject', 'apno', null]].forEach(([label, cls, tall]) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.onclick = () => clipAct(c, tall); r.append(b); });
+    d.append(m, r); L.append(d);
+  });
+}
+const clipLink = c => c.site === 'Instagram' ? 'https://www.instagram.com/reel/' + c.id + '/' : c.site === 'YouTube' ? 'https://www.youtube.com/watch?v=' + c.id : 'https://www.tiktok.com/@_/video/' + c.id;
 function clipDraw() {
   clipPrune(); clipStore(); $('clipN').textContent = clipQ.length || '';
+  apDraw();
   const el = $('clipList'); el.textContent = clipQ.length ? '' : 'Nothing waiting.';
   clipQ.forEach(c => {
     const d = document.createElement('div'), m = document.createElement('div'), a = document.createElement('a');
     d.className = 'card'; m.className = 'meta'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.color = 'var(--cyan)';
-    a.href = c.site === 'Instagram' ? 'https://www.instagram.com/reel/' + c.id + '/' : c.site === 'YouTube' ? 'https://www.youtube.com/watch?v=' + c.id : 'https://www.tiktok.com/@_/video/' + c.id; a.textContent = c.site + ' ' + c.id;
+    a.href = clipLink(c); a.textContent = c.site + ' ' + c.id;
     m.append(c.user + ': ', a); d.append(m);
     [['Play ' + (c.tall ? 'tall' : 'wide'), c.tall], ['Play ' + (c.tall ? 'wide' : 'tall'), !c.tall], ['Reject', null]].forEach(([label, tall]) => {
       const b = document.createElement('button'); b.className = 'sm'; b.textContent = label; if (tall !== null) { b.dataset.play = 1; b.disabled = !clipPlayerOk(); }
-      b.onclick = () => { clipDone[c.msg] = Date.now(); cbSay(tall !== null ? 'cbAcc' : 'cbRej', c); if (tall !== null) save({ clip:{ site:c.site, id:c.id, tall, user:c.user, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw(); }; d.append(b);
+      b.onclick = () => clipAct(c, tall); d.append(b);
     });
     const x = document.createElement('button'); x.className = 'sm danger'; x.textContent = 'Block'; x.onclick = () => clipBlockUser(c.login); d.append(x);
     el.append(d);
