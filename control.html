@@ -2116,13 +2116,14 @@ function gmUI() {
 setInterval(gmUI, 500);
 
 /* ---------- viewer clips: chat links wait here until Play is pressed ---------- */
-// Returns {site,id} only for exact YouTube and TikTok video addresses.
+// Returns {site,id} only for exact YouTube (and pie.yt, handled the same way) and TikTok video addresses.
 function clipParse(word) {
   let u; try { u = new URL(/^https?:\/\//i.test(word) ? word : 'https://' + word); } catch (e) { return null; }
   const host = u.hostname.toLowerCase().replace(/^(www|m)\./, ''), p = u.pathname;
   let m, id = null;
   if (host === 'youtu.be') id = p.slice(1);
-  else if (host === 'youtube.com') id = p === '/watch' ? u.searchParams.get('v') : (m = /^\/shorts\/([^/]+)/.exec(p)) && m[1];
+  else if (host === 'pie.yt' && /^\/[\w-]{11}\/?$/.test(p)) id = p.slice(1).replace('/', '');
+  else if (host === 'youtube.com' || host === 'pie.yt') id = p === '/watch' ? u.searchParams.get('v') : (m = /^\/shorts\/([^/]+)/.exec(p)) && m[1];
   else if (host === 'tiktok.com') { m = /^\/@[\w.-]+\/video\/(\d+)\/?$/.exec(p); return m ? { site:'TikTok', id:m[1], tall:true } : null; }
   if (host === 'instagram.com') { m = /^\/(?:[\w.]+\/)?(?:reel|reels|p)\/([\w-]{5,40})\/?$/.exec(p); return m ? { site:'Instagram', id:m[1], tall:true } : null; }
   return id && /^[\w-]{11}$/.test(id) ? { site:'YouTube', id, tall:p.indexOf('/shorts/') === 0 } : null;
