@@ -12,6 +12,7 @@ iframe.tall{width:min(var(--w),calc(var(--h) * 9 / 16));height:min(var(--h),calc
 /* Instagram: show only the video area of their embed. These numbers are estimates:
    IG_W embed width, IG_TOP header height, IG_H video height. */
 #box{display:flex;flex-direction:column;align-items:center;gap:1vh}
+#box.fp{position:fixed;left:var(--mx);top:var(--my);translate:-50% -50%}
 #box iframe,.crop{box-sizing:border-box}
 .line>iframe,.line>.crop{outline:3px solid var(--acc)}
 .glow>iframe,.glow>.crop{outline:3px solid var(--acc);box-shadow:0 0 28px 6px var(--acc)}
@@ -42,6 +43,13 @@ firebase.initializeApp({
 const BID = (new URLSearchParams(location.search).get('id') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
 const box = document.getElementById('box'), start = document.getElementById('start');
 let ready = false, clipAt;
+// Short form (tall) and long form (wide) each keep their own spot.
+function placeBox(c, d) {
+  const tall = !!(c && c.tall), x = d[tall ? 'clipSMx' : 'clipLMx'], y = d[tall ? 'clipSMy' : 'clipLMy'];
+  const free = typeof x === 'number' && typeof y === 'number';
+  box.classList.toggle('fp', free);
+  if (free) { box.style.setProperty('--mx', Math.min(1, Math.max(0, x)) * 100 + '%'); box.style.setProperty('--my', Math.min(1, Math.max(0, y)) * 100 + '%'); }
+}
 // The control panel asks whether this window is open and ready.
 const bc = new BroadcastChannel('clipplayer_' + BID);
 bc.onmessage = e => { if (e.data === 'ping') bc.postMessage(ready ? 'ready' : 'waiting'); };
@@ -74,13 +82,14 @@ addEventListener('resize', fitCrop);
 if (BID) firebase.database().ref('boards/' + BID).on('value', snap => {
   const d = snap.val() || {}; document.getElementById('note').hidden = d.clipWhere === 'player';
   const c = d.clipOn && d.clip, at = c ? c.at : 0, first = clipAt === undefined;
+  placeBox(c, d);
   if (at === clipAt) return; clipAt = at;
   if (first && at) bc.postMessage('done:' + at);
   const ok = !first && ready && c && d.clipWhere === 'player' && (c.site === 'YouTube' ? /^[\w-]{11}$/ : c.site === 'TikTok' ? /^\d+$/ : c.site === 'Instagram' ? /^[\w-]{5,40}$/ : /^$/).test(c.id);
   clearTimeout(maxT); box.replaceChildren(); box.className = ''; if (!ok) return;
   const z = Math.min(100, Math.max(50, +d.clipSize || 100)) / 100, root = document.documentElement.style;
   root.setProperty('--w', 94 * z + 'vw'); root.setProperty('--h', 86 * z + 'vh'); root.setProperty('--acc', d.cAcc || '#19e3ff'); box.dataset.size = z * 100;
-  void box.offsetWidth; box.className = (d.clipFrame || 'glow') + ' ' + (d.clipAnim || 'zoom');
+  void box.offsetWidth; box.className = (d.clipFrame || 'glow') + ' ' + (d.clipAnim || 'zoom'); placeBox(c, d);
   if (+d.clipMax > 0) maxT = setTimeout(finish, +d.clipMax * 1000);
   const f = document.createElement('iframe');
   if (c.site === 'TikTok' || c.tall) f.className = 'tall';
