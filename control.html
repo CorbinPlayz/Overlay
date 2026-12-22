@@ -1490,6 +1490,8 @@ const SFX = (() => {
     ['Soft thump', t => { T('sine', 130, 48, t + .95, .2, .5, .003); }]
   ];
   D.followPop[2].push(...SHORT);
+  /* the goal counter ("Followers: 12/50") goes up: one short sound, played right away, picked from the same list */
+  D.goalUp = ['Follower goal goes up', 'Followers', SHORT.map(([n, f]) => [n, (t, k) => f(t - .95, k)])];
   Object.assign(D, {
     gameStart: ['New word appears', 'Word game', [
       ['Ping', t => { P(84, t, .3, .2); P(91, t + .1, .4, .18); }],
