@@ -496,16 +496,17 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <p class="hint">Keep this page open. Uses your Twitch channel from the Live tab. On the main overlay, a clip plays on top of everything else, in the same OBS source as your scoreboard.</p></div>
         <div class="panel"><h2>Now playing</h2><p id="clipNow" class="hint" style="margin:0 0 10px">Nothing is playing.</p><button class="danger big-btn" onclick="save({clip:null})">STOP VIDEO</button></div>
         <div class="panel"><h2>Approve clips <small id="clipN"></small></h2><div id="clipList"></div><button class="sm" onclick="clipClear()">Clear list</button></div>
+        <div class="panel"><h2>Queue <small id="clipRN"></small></h2><div id="clipReady"></div><button class="sm" onclick="clipClear(true)">Clear queue</button></div>
         <div class="panel"><h2>Player look</h2><div class="fld"><span>Video size</span><div><button data-ck="clipSize" data-cv="100" onclick="save({clipSize:'100'})">Full</button><button data-ck="clipSize" data-cv="85" onclick="save({clipSize:'85'})">Large</button><button data-ck="clipSize" data-cv="70" onclick="save({clipSize:'70'})">Medium</button></div></div><div class="fld"><span>Frame</span><div><button data-ck="clipFrame" data-cv="none" onclick="save({clipFrame:'none'})">None</button><button data-ck="clipFrame" data-cv="line" onclick="save({clipFrame:'line'})">Thin line</button><button data-ck="clipFrame" data-cv="glow" onclick="save({clipFrame:'glow'})">Neon glow</button></div></div><div class="fld"><span>Pop in</span><div><button data-ck="clipAnim" data-cv="zoom" onclick="save({clipAnim:'zoom'})">Zoom</button><button data-ck="clipAnim" data-cv="slide" onclick="save({clipAnim:'slide'})">Slide up</button><button data-ck="clipAnim" data-cv="none" onclick="save({clipAnim:'none'})">None</button></div></div><div class="fld"><span>Name tag</span><div><button data-ck="clipTag" data-cv="on" onclick="save({clipTag:'on'})">Show who sent it</button><button data-ck="clipTag" data-cv="off" onclick="save({clipTag:'off'})">Hide</button></div></div><p class="hint">The frame and name tag use the accent color from the Style tab. No sounds are added.</p></div>
         <div class="panel"><h2>Where clips sit</h2><div data-move="clipS"></div><div data-move="clipL"></div><p class="hint">Purple is short form (Shorts, TikTok, Reels). Blue is long form (regular YouTube). Drag each box where that kind of clip should sit. Both start centered.</p></div>
         <div class="panel"><h2>Rules</h2><button class="clipall" data-snd="toggle" onclick="save({clipAll:!state.clipAll})">Accept from everyone</button><span class="hint"> Off means mods and streamer only.</span><div class="fld"><span>Stop long clips after</span><div><button data-ck="clipMax" data-cv="0" onclick="save({clipMax:'0'})">No limit</button><button data-ck="clipMax" data-cv="30" onclick="save({clipMax:'30'})">30 sec</button><button data-ck="clipMax" data-cv="60" onclick="save({clipMax:'60'})">1 min</button><button data-ck="clipMax" data-cv="180" onclick="save({clipMax:'180'})">3 min</button></div></div><div class="fld"><span>Waiting clips per viewer</span><div><button data-ck="clipPer" data-cv="1" onclick="save({clipPer:'1'})">1</button><button data-ck="clipPer" data-cv="2" onclick="save({clipPer:'2'})">2</button><button data-ck="clipPer" data-cv="3" onclick="save({clipPer:'3'})">3</button></div></div><div class="fld"><span>Blocked viewers (tap to unblock)</span><div id="clipBlocked"></div></div></div>
         <div class="panel"><h2>Chat bot replies <small id="cbSt">off</small></h2>
           <button class="cbon" data-snd="toggle" onclick="save({clipBotOn:!state.clipBotOn})">Bot replies on</button><button class="sm" onclick="cbTest()">Send a test message</button>
-          <p class="hint">When someone posts a clip link, the bot says it is waiting. When you press Play it says the clip was accepted. Reject, Block or a deleted message tells them it was not accepted. Use {user} for their name.</p>
+          <p class="hint">When someone posts a clip link, the bot says it is waiting. When you press Approve it says the clip was approved and puts it in the queue. Reject, Block or a deleted message tells them it was not accepted. Use {user} for their name.</p>
           <div class="fld"><span>Bot account name</span><input type="text" id="cbName" maxlength="30" placeholder="your bot's Twitch name, or your own" autocomplete="off"></div>
           <div class="fld"><span>Bot token</span><input type="password" id="cbTok" maxlength="80" placeholder="paste the token here" autocomplete="off"></div>
           <div class="fld"><span>When a link is received</span><input type="text" id="cbPend" maxlength="200"></div>
-          <div class="fld"><span>When it is accepted</span><input type="text" id="cbAcc" maxlength="200"></div>
+          <div class="fld"><span>When it is approved</span><input type="text" id="cbAcc" maxlength="200"></div>
           <div class="fld"><span>When it is rejected</span><input type="text" id="cbRej" maxlength="200"></div>
           <div class="fld"><span>When the message is removed</span><input type="text" id="cbRem" maxlength="200"></div>
           <details class="adv"><summary>How to get the token</summary><div class="advin"><p class="hint" style="margin-top:0">1) Open twitchtokengenerator.com and choose "Bot Chat Token". 2) Sign in with the Twitch account the bot should talk as (a separate account, or your own). 3) Copy the "Access Token" it shows and paste it above, with that account's name. The name and token stay in this browser only and are never saved online. Keep this page open for the bot to work.</p></div></details></div>
@@ -2161,7 +2162,7 @@ let clipWS = null, clipCh = '', clipT, clipQ = [], clipDone = {};
 const CLIP_TTL = 3600000, clipKey = () => 'clipq_' + BID + '_' + clipCh, clipFresh = at => Date.now() - at < CLIP_TTL;
 function clipStore() { if (clipCh) store.set(clipKey(), JSON.stringify({ q:clipQ, done:clipDone })); }
 function clipPrune() {
-  clipQ = clipQ.filter(c => clipFresh(c.at));
+  clipQ = clipQ.filter(c => clipFresh(c.ok || c.at));
   Object.keys(clipDone).forEach(k => { if (!clipFresh(clipDone[k])) delete clipDone[k]; });
 }
 function clipLoad() {
@@ -2180,7 +2181,7 @@ const clipPlayerOk = () => state.clipWhere !== 'player' || Date.now() - clipSeen
 function clipPlayerShow(text) {
   if (state.clipWhere !== 'player') text = 'Plays on the main overlay';
   $('clipPl').textContent = text; $('clipPl').classList.toggle('done', clipPlayerOk());
-  $$('#clipList [data-play]').forEach(b => b.disabled = !clipPlayerOk());
+  $$('#clipReady [data-play]').forEach(b => b.disabled = !clipPlayerOk());
 }
 function clipPing() {
   if (clipBCId !== BID) {
@@ -2204,7 +2205,7 @@ function clipBlockUser(login) {
   if (!confirm('Block ' + login + ' from sending clips?')) return;
   clipQ.filter(q => q.login === login).forEach(q => cbSay('cbRej', q)); save({ clipBlock:clipBlocks().concat(login).join(',') }); clipQ = clipQ.filter(q => q.login !== login); clipDraw();
 }
-function clipClear() { clipQ.forEach(c => clipDone[c.msg] = Date.now()); clipQ = []; clipDraw(); }
+function clipClear(queue) { const gone = queue ? clipReady() : clipWaiting(); gone.forEach(c => clipDone[c.msg] = Date.now()); clipQ = clipQ.filter(c => !gone.includes(c)); clipDraw(); }
 function clipUI() {
   $$('[data-ck]').forEach(b => b.classList.toggle('on', String(state[b.dataset.ck] || CLIP_DEF[b.dataset.ck]) === b.dataset.cv));
   const c = state.clip; $('clipNow').textContent = c ? c.site + ' clip' + (c.user ? ' from ' + c.user : '') + (state.clipWhere === 'player' ? '' : ' (sent to the overlay; press Stop video to end it early)') : 'Nothing is playing.';
@@ -2212,7 +2213,7 @@ function clipUI() {
   clipBlocks().forEach(n => { const b = document.createElement('button'); b.className = 'sm'; b.textContent = n; b.onclick = () => save({ clipBlock:clipBlocks().filter(x => x !== n).join(',') }); el.append(b); });
 }
 /* ---------- chat bot: tells viewers what happened to their clip link (sends from this page, so keep it open) ---------- */
-const CB_DEF = { cbPend:'@{user} your clip link was received and is waiting for approval.', cbAcc:'@{user} your clip was accepted and is playing!', cbRej:'@{user} sorry, your clip was not accepted.', cbRem:'@{user} your clip message was removed.' };
+const CB_DEF = { cbPend:'@{user} your clip link was received and is waiting for approval.', cbAcc:'@{user} your clip was approved and added to the queue.', cbRej:'@{user} sorry, your clip was not accepted.', cbRem:'@{user} your clip message was removed.' };
 let cbWS = null, cbCh = '', cbReady = false, cbKey = '', cbT = null, cbOut = [], cbSent = {};
 const cbSt = t => { const e = $('cbSt'); if (e) e.textContent = t; };
 function cbSay(kind, c) {
@@ -2244,42 +2245,47 @@ function cbSync() {
 { const bind = (id, fn) => { const e = $(id); if (e) e.onchange = () => fn(e.value); };
   bind('cbName', v => { store.set('clipbot_name', v.trim()); cbSync(); }); bind('cbTok', v => { store.set('clipbot_tok', v.trim()); cbSync(); });
   ['cbPend', 'cbAcc', 'cbRej', 'cbRem'].forEach(k => bind(k, v => save({ [k]:v.slice(0, 200) }))); }
-function clipAct(c, tall) {
-  if (tall !== null && !clipPlayerOk()) return toast('Open the clip player window first, or set clips to play on the main overlay.', 'err');
-  clipDone[c.msg] = Date.now(); cbSay(tall !== null ? 'cbAcc' : 'cbRej', c); if (tall !== null) save({ clip:{ site:c.site, id:c.id, tall, user:c.user, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw();
+const clipWaiting = () => clipQ.filter(c => !c.ok), clipReady = () => clipQ.filter(c => c.ok).sort((a, z) => a.ok - z.ok);
+function clipApprove(c) { if (c.ok) return; c.ok = Date.now(); clipDone[c.msg] = c.ok; cbSay('cbAcc', c); clipDraw(); toast('Added to the queue', 'ok'); }
+function clipReject(c) { clipDone[c.msg] = Date.now(); if (!c.ok) cbSay('cbRej', c); clipQ = clipQ.filter(q => q !== c); clipDraw(); }
+function clipPlay(c, tall) {
+  if (!clipPlayerOk()) return toast('Open the clip player window first, or set clips to play on the main overlay.', 'err');
+  clipDone[c.msg] = Date.now(); save({ clip:{ site:c.site, id:c.id, tall, user:c.user, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw();
 }
 /* the approval board: pops up on every tab while clips are waiting */
 let apHidden = new Set();
 function apDraw() {
   let box = $('apBoard');
-  if (!box) { box = document.createElement('div'); box.id = 'apBoard'; box.innerHTML = '<div class="aph"><b></b><button class="sm" type="button">Hide</button></div><div class="apl"></div>'; document.body.appendChild(box); box.querySelector('.aph button').onclick = () => { clipQ.forEach(q => apHidden.add(q.msg)); apDraw(); }; }
-  box.hidden = !clipQ.some(q => !apHidden.has(q.msg));
-  box.querySelector('b').textContent = 'Approve clips (' + clipQ.length + ')';
+  if (!box) { box = document.createElement('div'); box.id = 'apBoard'; box.innerHTML = '<div class="aph"><b></b><button class="sm" type="button">Hide</button></div><div class="apl"></div>'; document.body.appendChild(box); box.querySelector('.aph button').onclick = () => { clipWaiting().forEach(q => apHidden.add(q.msg)); apDraw(); }; }
+  box.hidden = !clipWaiting().some(q => !apHidden.has(q.msg));
+  box.querySelector('b').textContent = 'Approve clips (' + clipWaiting().length + ')';
   const L = box.querySelector('.apl'); L.textContent = '';
-  clipQ.forEach(c => {
+  clipWaiting().forEach(c => {
     const d = document.createElement('div'), m = document.createElement('div'), a = document.createElement('a'), r = document.createElement('div'); d.className = 'api'; r.className = 'apb';
     a.target = '_blank'; a.rel = 'noopener noreferrer'; a.href = clipLink(c); a.textContent = 'Check the ' + (c.tall ? 'short' : 'wide') + ' ' + c.site + ' clip'; m.append(c.user, document.createElement('br'), a);
-    [['Approve', 'apyes', c.tall], ['Reject', 'apno', null]].forEach(([label, cls, tall]) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.onclick = () => clipAct(c, tall); r.append(b); });
+    [['Approve', 'apyes', clipApprove], ['Reject', 'apno', clipReject]].forEach(([label, cls, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.onclick = () => fn(c); r.append(b); });
     d.append(m, r); L.append(d);
   });
 }
 const clipLink = c => c.site === 'Instagram' ? 'https://www.instagram.com/reel/' + c.id + '/' : c.site === 'YouTube' ? 'https://www.youtube.com/watch?v=' + c.id : 'https://www.tiktok.com/@_/video/' + c.id;
-function clipDraw() {
-  clipPrune(); clipStore(); $('clipN').textContent = clipQ.length || '';
-  apDraw();
-  const el = $('clipList'); el.textContent = clipQ.length ? '' : 'Nothing waiting.';
-  clipQ.forEach(c => {
-    const d = document.createElement('div'), m = document.createElement('div'), a = document.createElement('a');
-    d.className = 'card'; m.className = 'meta'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.color = 'var(--cyan)';
-    a.href = clipLink(c); a.textContent = c.site + ' ' + c.id;
-    m.append(c.user + ': ', a); d.append(m);
-    [['Play ' + (c.tall ? 'tall' : 'wide'), c.tall], ['Play ' + (c.tall ? 'wide' : 'tall'), !c.tall], ['Reject', null]].forEach(([label, tall]) => {
-      const b = document.createElement('button'); b.className = 'sm'; b.textContent = label; if (tall !== null) { b.dataset.play = 1; b.disabled = !clipPlayerOk(); }
-      b.onclick = () => clipAct(c, tall); d.append(b);
-    });
-    const x = document.createElement('button'); x.className = 'sm danger'; x.textContent = 'Block'; x.onclick = () => clipBlockUser(c.login); d.append(x);
-    el.append(d);
+function clipCard(c, buttons) {
+  const d = document.createElement('div'), m = document.createElement('div'), a = document.createElement('a');
+  d.className = 'card'; m.className = 'meta'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.color = 'var(--cyan)';
+  a.href = clipLink(c); a.textContent = c.site + ' ' + c.id;
+  m.append(c.user + ': ', a); d.append(m);
+  buttons.concat([['Block', () => clipBlockUser(c.login), 'sm danger']]).forEach(([label, fn, cls, play]) => {
+    const b = document.createElement('button'); b.className = cls || 'sm'; b.textContent = label; if (play) { b.dataset.play = 1; b.disabled = !clipPlayerOk(); }
+    b.onclick = fn; d.append(b);
   });
+  return d;
+}
+function clipDraw() {
+  clipPrune(); clipStore(); const wait = clipWaiting(), ready = clipReady(); $('clipN').textContent = wait.length || ''; $('clipRN').textContent = ready.length || '';
+  apDraw();
+  const el = $('clipList'); el.textContent = wait.length ? '' : 'Nothing waiting.';
+  wait.forEach(c => el.append(clipCard(c, [['Approve', () => clipApprove(c)], ['Reject', () => clipReject(c)]])));
+  const q = $('clipReady'); q.textContent = ready.length ? '' : 'The queue is empty. Approved clips show up here.';
+  ready.forEach(c => q.append(clipCard(c, [['Play ' + (c.tall ? 'tall' : 'wide'), () => clipPlay(c, c.tall), 'sm', 1], ['Play ' + (c.tall ? 'wide' : 'tall'), () => clipPlay(c, !c.tall), 'sm', 1], ['Remove', () => clipReject(c)]])));
 }
 function clipLine(l) {
   let m = /target-msg-id=([^; ]+).* CLEARMSG /.exec(l);
@@ -2292,7 +2298,7 @@ function clipLine(l) {
   const trusted = t.mod === '1' || /(^|,)broadcaster\//.test(t.badges || ''), login = m[2];
   if (!trusted && (!state.clipAll || clipBlocks().includes(login))) return;
   const c = m[3].split(/\s+/).map(clipParse).find(Boolean);
-  if (!c || clipQ.length >= 20 || clipQ.some(q => q.id === c.id || (!trusted && q.login === login && clipQ.filter(x => x.login === login).length >= (+state.clipPer || 1)))) return;
+  if (!c || clipWaiting().length >= 20 || clipQ.length >= 50 || clipQ.some(q => q.id === c.id || (!trusted && q.login === login && clipQ.filter(x => x.login === login).length >= (+state.clipPer || 1)))) return;
   const item = Object.assign(c, { login, user:t['display-name'] || login, msg:t.id, at }); clipQ.push(item); if (Date.now() - at < 60000) cbSay('cbPend', item); clipDraw();
 }
 function clipClose() { clearTimeout(clipT); if (clipWS) { clipWS.onclose = null; clipWS.close(); clipWS = null; } clipCh = ''; }
