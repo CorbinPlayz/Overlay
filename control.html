@@ -491,7 +491,7 @@ body::before,body::after{opacity:.11}
           <div><button class="gb" data-snd="toggle" onclick="gToggle()">Show goal</button><button class="gbar" data-snd="toggle" onclick="save({gNoBar:!state.gNoBar})">Progress bar</button></div></div>
         <div class="panel"><h2>Challenge</h2>
           <p class="hint">Put a challenge on the overlay, with a time limit or without one.</p>
-          <div class="fld"><span>Do this</span><input type="text" id="sgTitle" maxlength="28" placeholder="Win 3 games"></div>
+          <div class="fld"><span>Do this</span><input type="text" id="sgTitle" maxlength="90" placeholder="Win 3 games"></div>
           <div class="inl"><label class="fld"><span>Time limit in minutes (0 = no limit)</span><input type="number" id="sgMins" min="0" step="any"></label><label class="fld"><span>How many (0 = no counting)</span><input type="number" id="sgMax" min="0"></label></div>
           <div><button class="sgb" data-snd="toggle" onclick="save({sgOn:!state.sgOn})">Show on stream</button><button class="pri" onclick="sgStart()">Start</button><button onclick="sgFinish()">Done!</button><button class="danger" onclick="save({sgCur:0,sgEnd:null,sgStop:null,sgDone:null})">Reset</button></div>
           <div style="margin-top:10px"><button onclick="sgAdd(1)">+1</button><button onclick="sgAdd(5)">+5</button><button class="danger" onclick="sgAdd(-1)">-1</button><span class="hint"> Count so far: <b id="sgCurV">0</b></span></div>
@@ -1200,7 +1200,7 @@ function sgSync() {
   [['sgTitle', state.sgTitle || ''], ['sgMins', +state.sgMins || 0], ['sgMax', +state.sgMax || 0]].forEach(([id, v]) => { const e = $(id); if (e && document.activeElement !== e) e.value = v; });
 }
 { const bind = (id, fn) => { const e = document.getElementById(id); if (e) e.onchange = () => { const up = { [id]:fn(e.value) }; if (id === 'sgMins') Object.assign(up, { sgEnd:null, sgStop:null, sgDone:null }); save(up); }; };
-  bind('sgTitle', v => v.trim().slice(0, 28)); bind('sgMins', v => Math.min(1440, Math.max(0, +v || 0))); bind('sgMax', v => Math.max(0, Math.floor(+v || 0))); }
+  bind('sgTitle', v => v.trim().slice(0, 90)); bind('sgMins', v => Math.min(1440, Math.max(0, +v || 0))); bind('sgMax', v => Math.max(0, Math.floor(+v || 0))); }
 function gToggle() { save({ gOn:!state.gOn }); }
 /* ---- Move: place any overlay piece on a small copy of the screen (1920x1080) ---- */
 const GPOS = { tc:['c','t'], tl:['l','t'], tr:['r','t'], bc:['c','b'], bl:['l','b'], br:['r','b'], c:['c','m'], cl:['l','m'], cr:['r','m'] };
