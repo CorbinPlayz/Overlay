@@ -1206,7 +1206,7 @@ function sgRender() {
   const done = !!d.sgDone || (max > 0 && cur >= max), failed = total > 0 && left <= 0 && !done;
   const pct = max ? Math.min(100, Math.floor(cur / max * 100)) : total ? left / total * 100 : done ? 100 : 0;
   const box = $('sgBox');
-  box.classList.toggle('on', !!d.sgOn && d.page !== 'off'); box.classList.toggle('done', done && !failed); box.classList.toggle('fail', failed);
+  box.classList.toggle('on', !!d.sgOn); box.classList.toggle('done', done && !failed); box.classList.toggle('fail', failed);
   box.classList.toggle('low', running && !done && !failed && left <= 10000);
   $('sgTitle').textContent = d.sgTitle || 'CHALLENGE'; $('sgNum').style.display = max ? '' : 'none'; $('sgCur').textContent = cur; $('sgMax').textContent = max;
   const s = Math.ceil(left / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), two = n => String(n).padStart(2, '0');
