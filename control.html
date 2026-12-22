@@ -503,6 +503,7 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
         <div class="panel"><h2>Chat bot replies <small id="cbSt">off</small></h2>
           <button class="cbon" data-snd="toggle" onclick="save({clipBotOn:!state.clipBotOn})">Bot replies on</button><button class="sm" onclick="cbTest()">Send a test message</button>
           <p class="hint">When someone posts a clip link, the bot says it is waiting. When you press Approve it says the clip was approved and puts it in the queue. Reject, Block or a deleted message tells them it was not accepted. Use {user} for their name.</p>
+          <p class="hint" id="cbLast">No bot message sent yet.</p>
           <div class="fld"><span>Bot account name</span><input type="text" id="cbName" maxlength="30" placeholder="your bot's Twitch name, or your own" autocomplete="off"></div>
           <div class="fld"><span>Bot token</span><input type="password" id="cbTok" maxlength="80" placeholder="paste the token here" autocomplete="off"></div>
           <div class="fld"><span>When a link is received</span><input type="text" id="cbPend" maxlength="200"></div>
@@ -2217,19 +2218,26 @@ const CB_DEF = { cbPend:'@{user} your clip link was received and is waiting for 
 let cbWS = null, cbCh = '', cbReady = false, cbKey = '', cbT = null, cbOut = [], cbSent = {};
 const cbSt = t => { const e = $('cbSt'); if (e) e.textContent = t; };
 function cbSay(kind, c) {
-  if (!state.clipBotOn || !cbReady || !c || cbSent[c.msg + kind]) return; cbSent[c.msg + kind] = 1;
+  if (!c || cbSent[c.msg + kind]) return;
+  if (!state.clipBotOn || !cbKey && !cbReady) { if (kind !== 'cbPend') toast('No chat reply sent: the bot is ' + (state.clipBotOn ? 'not set up. See Chat bot replies in the Clips tab.' : 'turned off.'), 'err'); return; }
+  cbSent[c.msg + kind] = 1;
   if (cbOut.length < 15) cbOut.push(String(state[kind] || CB_DEF[kind]).replace(/\{user\}/g, c.user || c.login).slice(0, 300));
 }
-setInterval(() => { if (cbReady && cbOut.length && cbWS && cbWS.readyState === 1) cbWS.send('PRIVMSG #' + cbCh + ' :' + cbOut.shift()); }, 1700);
+setInterval(() => { if (cbReady && cbOut.length && cbWS && cbWS.readyState === 1) { cbLastText = cbOut.shift(); cbWS.send('PRIVMSG #' + cbCh + ' :' + cbLastText); cbNote('Sending: ' + cbLastText); } }, 1700);
+let cbLastText = '';
+const cbNote = t => { const e = $('cbLast'); if (e) e.textContent = t; };
 function cbTest() { if (!cbReady) return toast('The bot is not connected yet. Add its name and token and turn it on.', 'err'); cbOut.push('Clip bot is connected and ready.'); }
-function cbClose() { clearTimeout(cbT); cbReady = false; cbOut = []; if (cbWS) { cbWS.onclose = null; cbWS.close(); cbWS = null; } }
+function cbClose() { clearTimeout(cbT); cbReady = false; if (cbWS) { cbWS.onclose = null; cbWS.close(); cbWS = null; } }
 function cbOpen(ch, name, tok) {
   cbClose(); cbCh = ch; cbSt('connecting');
   const ws = cbWS = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
-  ws.onopen = () => { ws.send('PASS oauth:' + tok); ws.send('NICK ' + name); ws.send('JOIN #' + ch); };
+  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands'); ws.send('PASS oauth:' + tok); ws.send('NICK ' + name); ws.send('JOIN #' + ch); };
   ws.onmessage = e => String(e.data).split('\r\n').forEach(l => {
     if (l.indexOf('PING') === 0) return ws.send('PONG :tmi.twitch.tv');
     if (/ NOTICE \* :(Login authentication failed|Improperly formatted auth|Login unsuccessful)/.test(l)) { ws.onclose = null; ws.close(); cbWS = null; cbSt('wrong name or token'); return; }
+    const no = / NOTICE #\w+ :(.*)$/.exec(l);
+    if (no) { cbNote('Twitch refused the message: ' + no[1]); return toast('Twitch refused the bot message: ' + no[1], 'err'); }
+    if (/ USERSTATE #/.test(l) && cbLastText) { cbNote('Sent to chat: ' + cbLastText); cbLastText = ''; return; }
     if (/^:\S+ 001 /.test(l)) { cbReady = true; cbSt('ready, talking as ' + name); }
   });
   ws.onclose = () => { cbReady = false; cbSt('reconnecting'); cbT = setTimeout(() => { cbKey = ''; cbSync(); }, 5000); };
@@ -2239,6 +2247,7 @@ function cbSync() {
   $$('.cbon').forEach(b => b.classList.toggle('on', on));
   [['cbName', store.get('clipbot_name') || ''], ['cbPend', state.cbPend == null ? CB_DEF.cbPend : state.cbPend], ['cbAcc', state.cbAcc == null ? CB_DEF.cbAcc : state.cbAcc], ['cbRej', state.cbRej == null ? CB_DEF.cbRej : state.cbRej], ['cbRem', state.cbRem == null ? CB_DEF.cbRem : state.cbRem]].forEach(([id, v]) => { const e = $(id); if (e && document.activeElement !== e) e.value = v; });
   const key = on && name && tok && ch ? ch + '|' + name + '|' + tok : '';
+  if (!key) cbOut = [];
   if (key === cbKey) return; cbKey = key; cbClose();
   if (key) cbOpen(ch, name, tok); else cbSt(!on ? 'off' : !name || !tok ? 'add the bot name and token' : 'turn Clips on and set your channel first');
 }
