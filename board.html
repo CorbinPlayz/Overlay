@@ -391,12 +391,12 @@
   #jailBox.on { display:block; animation:jBox 5s linear both; }
   #jailBox.fp { right:auto; left:var(--mx); top:var(--my); translate:-50% -50%; }
   #jailLights { position:absolute; left:-90px; right:-90px; top:-30px; bottom:-30px; z-index:-1; opacity:0; }
-  #jailLights::before, #jailLights::after { content:""; position:absolute; top:0; bottom:0; width:60%; filter:blur(8px); opacity:0; }
-  #jailLights::before { left:0; background:radial-gradient(closest-side,rgba(255,45,70,.85),transparent); }
-  #jailLights::after { right:0; background:radial-gradient(closest-side,rgba(60,120,255,.85),transparent); }
+  #jailLights::before, #jailLights::after { content:""; position:absolute; top:0; bottom:0; width:60%; filter:blur(14px); opacity:0; }
+  #jailLights::before { left:0; background:radial-gradient(closest-side,rgba(255,45,70,.45),transparent); }
+  #jailLights::after { right:0; background:radial-gradient(closest-side,rgba(60,120,255,.45),transparent); }
   #jailBox.on #jailLights { animation:jLights 5s linear both; }
-  #jailBox.on #jailLights::before { animation:jFlash .5s steps(1) .12s 9 both; }
-  #jailBox.on #jailLights::after { animation:jFlash .5s steps(1) .37s 9 both; }
+  #jailBox.on #jailLights::before { animation:jFlash 1s ease-in-out .12s 4 both; }
+  #jailBox.on #jailLights::after { animation:jFlash 1s ease-in-out .62s 4 both; }
   #jailTag { font-size:22px; font-weight:800; letter-spacing:.32em; text-indent:.32em; color:#ff4d5e; text-shadow:0 0 16px rgba(255,77,94,.9),0 3px 0 rgba(0,0,0,.6); margin-bottom:8px; opacity:0; }
   #jailBox.on #jailTag { animation:jTag .35s cubic-bezier(.2,1.5,.4,1) .2s both; }
   #jailCell { position:relative; z-index:3; width:360px; height:230px; border-radius:12px; filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)); }
@@ -411,6 +411,9 @@
   #jailBars { position:absolute; left:10px; right:10px; top:10px; bottom:10px; display:flex; justify-content:space-around; overflow:hidden; }
   #jailBars i { display:block; width:15px; height:100%; border-radius:3px 3px 7px 7px; background:linear-gradient(90deg,#2d3446 0,#8792a8 20%,#f1f5fc 40%,#a1acc0 62%,#2a3142 100%); box-shadow:2px 0 6px rgba(0,0,0,.55); transform:translateY(-110%); }
   #jailBox.on #jailBars i { animation:jBar .26s cubic-bezier(.4,1.4,.6,1) calc(.1s + var(--i)*.03s) both; }
+  #jailBars::after { content:''; position:absolute; top:0; bottom:0; left:0; width:70px; background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent); transform:translateX(-120px); pointer-events:none; }
+  #jailBox.on #jailBars::after { animation:jShine 1.3s ease-in-out 1.1s 1 both; }
+  @keyframes jShine { to { transform:translateX(400px); } }
   #jailRail { position:absolute; z-index:2; left:10px; right:10px; top:26px; height:13px; display:flex; justify-content:space-around; align-items:center; background:linear-gradient(#e3e9f4,#8691a8 45%,#3a4254); border-radius:3px; box-shadow:0 3px 5px rgba(0,0,0,.55); transform:translateX(-110%); }
   #jailRail b { width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#7d889e 60%,#2e3547); }
   #jailBox.on #jailRail { animation:jRail .26s cubic-bezier(.3,1.3,.5,1) .38s both; }
@@ -427,21 +430,21 @@
   #jailBox.on #jailLock { animation:jLock .3s cubic-bezier(.2,1.6,.4,1) .75s both, jGold .5s ease-out 1.05s both; }
   #jailBox.on #jailShackle { animation:jShackle .22s ease-in .95s both; }
   #jailRing { position:absolute; left:50%; top:150px; width:44px; height:44px; margin:-22px 0 0 -22px; border:5px solid #dbe2ee; border-radius:50%; opacity:0; }
-  #jailBox.on #jailRing { animation:jRing .65s ease-out .5s forwards; }
+  #jailBox.on #jailRing { display:none; }
   #jailSp { position:absolute; left:50%; top:150px; width:0; height:0; }
   #jailSp i { position:absolute; left:0; top:0; width:8px; height:8px; margin:-4px; background:#ffd27a; border-radius:2px; }
-  @keyframes jBox { 0% { opacity:0; transform:scale(.9); } 6% { opacity:1; transform:scale(1); } 84% { opacity:1; transform:scale(1) translateY(0); } 100% { opacity:0; transform:scale(.94) translateY(-14px); } }
+  @keyframes jBox { 0% { opacity:0; transform:scale(.97) translateY(10px); } 10% { opacity:1; transform:none; } 84% { opacity:1; transform:scale(1) translateY(0); } 100% { opacity:0; transform:scale(.94) translateY(-14px); } }
   @keyframes jLights { 0%,80% { opacity:1; } 100% { opacity:0; } }
-  @keyframes jFlash { 0% { opacity:.9; } 50%,100% { opacity:0; } }
-  @keyframes jTag { from { opacity:0; transform:translateY(-16px) scale(1.4); } to { opacity:1; transform:none; } }
-  @keyframes jCell { from { opacity:0; transform:scale(1.12); } to { opacity:1; transform:none; } }
-  @keyframes jShake { 0% { transform:translate(0,0); } 20% { transform:translate(-7px,5px); } 40% { transform:translate(6px,-4px); } 60% { transform:translate(-4px,3px); } 80% { transform:translate(2px,-1px); } 100% { transform:none; } }
+  @keyframes jFlash { 0%,100% { opacity:0; } 50% { opacity:.7; } }
+  @keyframes jTag { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+  @keyframes jCell { from { opacity:0; transform:scale(1.04); } to { opacity:1; transform:none; } }
+  @keyframes jShake { 0% { transform:translate(0,0); } 25% { transform:translate(-2px,2px); } 55% { transform:translate(2px,-1px); } 80% { transform:translate(-1px,0); } 100% { transform:none; } }
   @keyframes jBar { from { transform:translateY(-110%); } to { transform:none; } }
   @keyframes jRail { from { transform:translateX(-110%); } to { transform:none; } }
-  @keyframes jPlate { from { opacity:0; transform:scale(1.5); filter:blur(6px); } to { opacity:1; transform:none; filter:none; } }
-  @keyframes jLock { from { opacity:0; transform:translateY(-40px) scale(1.5); } to { opacity:1; transform:none; } }
+  @keyframes jPlate { from { opacity:0; transform:scale(1.12); } to { opacity:1; transform:none; filter:none; } }
+  @keyframes jLock { from { opacity:0; transform:translateY(-18px) scale(1.15); } to { opacity:1; transform:none; } }
   @keyframes jShackle { from { transform:translateY(-16px); } to { transform:none; } }
-  @keyframes jGold { 0% { box-shadow:0 0 0 rgba(255,184,77,0); } 40% { box-shadow:0 0 46px rgba(255,184,77,.95); } 100% { box-shadow:0 0 16px rgba(255,184,77,.35); } }
+  @keyframes jGold { 0% { box-shadow:0 0 0 rgba(255,184,77,0); } 40% { box-shadow:0 0 22px rgba(255,184,77,.6); } 100% { box-shadow:0 0 10px rgba(255,184,77,.25); } }
   @keyframes jRing { from { opacity:.95; transform:scale(1); } to { opacity:0; transform:scale(15); border-width:1px; } }
   @keyframes jSwing { from { transform:rotate(-3deg); } to { transform:rotate(3deg); } }
   @keyframes jFlick { 0% { opacity:1; } 35% { opacity:.82; } 40% { opacity:1; } 80% { opacity:.9; } }
@@ -857,7 +860,7 @@ const SFX = (() => {
     banStamp: ['BANNED stamp lands', 'Moderation', [
       ['Loud thud', rec('ban-stamp', 1)]]],
     jailSlam: ['Jail door slam', 'Moderation', [
-      ['Recorded door clank', rec('jail', 1)]]],
+      ['Recorded door clank', rec('jail', .28)]]],
     fxWin: ['Viewer fun: W', 'Viewer fun', [
       ['Bright chime', brightChime(.1)],
       ['Recorded chime (needs sounds/chime.mp3)', rec('chime', .1, 1.5)]]],
@@ -1132,8 +1135,8 @@ function sndCredit(n) { const e = $('sndCredit'); if (!e || !SND_CREDIT[n]) retu
 function jailHide() { clearTimeout(jailT); clearTimeout(jailS); clearInterval(jailI); $('jailBox').classList.remove('on'); $('jailSp').textContent = ''; }
 function jailSparks() {
   const box = $('jailSp'); if (!box || !box.animate) return;
-  for (let i = 0; i < 16; i++) {
-    const e = document.createElement('i'), a = (i / 16) * Math.PI * 2 + Math.random() * .4, r = 70 + Math.random() * 110;
+  for (let i = 0; i < 7; i++) {
+    const e = document.createElement('i'), a = (i / 7) * Math.PI * 2 + Math.random() * .4, r = 40 + Math.random() * 60;
     box.appendChild(e); e.animate([{ transform:'translate(0,0) scale(1)', opacity:1 }, { transform:'translate(' + Math.cos(a) * r + 'px,' + (Math.sin(a) * r * .8 + 26) + 'px) scale(.2)', opacity:0 }], { duration:520 + Math.random() * 280, easing:'cubic-bezier(.1,.7,.3,1)', fill:'both' }).onfinish = () => e.remove();
   }
 }
