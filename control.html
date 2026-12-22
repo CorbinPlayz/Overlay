@@ -510,7 +510,8 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <div class="fld"><span>When it is approved</span><input type="text" id="cbAcc" maxlength="200"></div>
           <div class="fld"><span>When it is rejected</span><input type="text" id="cbRej" maxlength="200"></div>
           <div class="fld"><span>When the message is removed</span><input type="text" id="cbRem" maxlength="200"></div>
-          <details class="adv"><summary>How to get the token</summary><div class="advin"><p class="hint" style="margin-top:0">1) Open twitchtokengenerator.com and choose "Bot Chat Token". 2) Sign in with the Twitch account the bot should talk as (a separate account, or your own). 3) Copy the "Access Token" it shows and paste it above, with that account's name. The name and token stay in this browser only and are never saved online. Keep this page open for the bot to work.</p></div></details></div>
+          <button type="button" id="cbLockB" data-snd="toggle" onclick="cbLock()">🔓 Lock it in</button><p class="hint">Locking saves the name and token for this board, so the admin gets them too. They stay put until someone clicks the lock.</p>
+          <details class="adv"><summary>How to get the token</summary><div class="advin"><p class="hint" style="margin-top:0">1) Open twitchtokengenerator.com and choose "Bot Chat Token". 2) Sign in with the Twitch account the bot should talk as (a separate account, or your own). 3) Copy the "Access Token" it shows and paste it above, with that account's name. The name and token stay in this browser unless you lock them in. Keep this page open for the bot to work.</p></div></details></div>
       </section>
 
       <section class="pane needs" data-pane="cloud">
@@ -2216,10 +2217,36 @@ function clipUI() {
 /* ---------- chat bot: tells viewers what happened to their clip link (sends from this page, so keep it open) ---------- */
 const CB_DEF = { cbPend:'@{user} your clip link was received and is waiting for approval.', cbAcc:'@{user} your clip was approved and added to the queue.', cbRej:'@{user} sorry, your clip was not accepted.', cbRem:'@{user} your clip message was removed.' };
 let cbWS = null, cbCh = '', cbReady = false, cbKey = '', cbT = null, cbOut = [], cbSent = {};
+/* a locked-in name and token are shared by everyone who runs this board (its owner and the admin). They live in botKeys/<board>,
+   which only those two can read. They are never put under boards/, because the overlay can be read by anyone with its link. */
+let cbShared = null, cbBoard = null, cbUnsub = null;
+const cbMe = Math.random().toString(36).slice(2);
+function cbWatch() {
+  if (cbBoard === BID) return; cbBoard = BID; cbShared = null; if (cbUnsub) cbUnsub(); cbUnsub = null; if (!BID) return;
+  const r = db.ref('botKeys/' + BID), f = s => { cbShared = s.val(); cbSync(); }; r.on('value', f, () => {}); cbUnsub = () => r.off('value', f);
+}
+const cbCreds = () => cbShared && cbShared.tok ? cbShared : { name:store.get('clipbot_name'), tok:store.get('clipbot_tok') };
+/* when two panels are open, only one of them announces new and removed links */
+const cbLead = () => { const h = cbShared && cbShared.host; return !h || h.id === cbMe || Date.now() + off - h.at > 30000; };
+setInterval(() => { if (cbReady && cbShared && cbShared.tok && cbLead()) db.ref('botKeys/' + cbBoard + '/host').set({ id:cbMe, at:Date.now() + off }).catch(() => {}); }, 10000);
+function cbEdit(key, v) {
+  store.set('clipbot_' + key, v);
+  if (cbShared && !cbShared.locked) db.ref('botKeys/' + BID).update({ [key]:v }).catch(() => toast('Could not save the change for the other person.', 'err'));
+  cbSync();
+}
+function cbLock() {
+  if (!BID) return;
+  const fail = () => toast('Could not lock it in. The Firebase rule for botKeys has not been added yet.', 'err');
+  if (cbShared && cbShared.locked) return db.ref('botKeys/' + BID).update({ locked:false }).then(() => toast('Unlocked. You can change it now.', 'ok'), fail);
+  const c = cbCreds(), name = String($('cbName').value || c.name || '').trim(), tok = String($('cbTok').value || c.tok || '').trim();
+  if (!name || !tok) return toast('Add the bot name and token first.', 'err');
+  db.ref('botKeys/' + BID).update({ name, tok, locked:true }).then(() => toast('Locked in for this board.', 'ok'), fail);
+}
 const cbSt = t => { const e = $('cbSt'); if (e) e.textContent = t; };
 function cbSay(kind, c) {
   if (!c || cbSent[c.msg + kind]) return;
   if (!state.clipBotOn || !cbKey && !cbReady) { if (kind !== 'cbPend') toast('No chat reply sent: the bot is ' + (state.clipBotOn ? 'not set up. See Chat bot replies in the Clips tab.' : 'turned off.'), 'err'); return; }
+  if ((kind === 'cbPend' || kind === 'cbRem') && !cbLead()) return;
   cbSent[c.msg + kind] = 1;
   if (cbOut.length < 15) cbOut.push(String(state[kind] || CB_DEF[kind]).replace(/\{user\}/g, c.user || c.login).slice(0, 300));
 }
@@ -2243,16 +2270,20 @@ function cbOpen(ch, name, tok) {
   ws.onclose = () => { cbReady = false; cbSt('reconnecting'); cbT = setTimeout(() => { cbKey = ''; cbSync(); }, 5000); };
 }
 function cbSync() {
-  const on = !!state.clipBotOn, name = String(store.get('clipbot_name') || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, ''), tok = String(store.get('clipbot_tok') || '').trim().replace(/^oauth:/i, ''), ch = clipCh;
+  cbWatch();
+  const locked = !!(cbShared && cbShared.locked), creds = cbCreds(), lk = $('cbLockB');
+  if (lk) { lk.textContent = locked ? '\uD83D\uDD12 Locked (click to unlock)' : '\uD83D\uDD13 Lock it in'; lk.classList.toggle('on', locked); }
+  ['cbName', 'cbTok'].forEach(id => { const e = $(id); if (!e) return; e.disabled = locked; if (document.activeElement !== e) e.value = (id === 'cbName' ? creds.name : creds.tok) || ''; });
+  const on = !!state.clipBotOn, name = String(creds.name || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, ''), tok = String(creds.tok || '').trim().replace(/^oauth:/i, ''), ch = clipCh;
   $$('.cbon').forEach(b => b.classList.toggle('on', on));
-  [['cbName', store.get('clipbot_name') || ''], ['cbPend', state.cbPend == null ? CB_DEF.cbPend : state.cbPend], ['cbAcc', state.cbAcc == null ? CB_DEF.cbAcc : state.cbAcc], ['cbRej', state.cbRej == null ? CB_DEF.cbRej : state.cbRej], ['cbRem', state.cbRem == null ? CB_DEF.cbRem : state.cbRem]].forEach(([id, v]) => { const e = $(id); if (e && document.activeElement !== e) e.value = v; });
+  [['cbPend', state.cbPend == null ? CB_DEF.cbPend : state.cbPend], ['cbAcc', state.cbAcc == null ? CB_DEF.cbAcc : state.cbAcc], ['cbRej', state.cbRej == null ? CB_DEF.cbRej : state.cbRej], ['cbRem', state.cbRem == null ? CB_DEF.cbRem : state.cbRem]].forEach(([id, v]) => { const e = $(id); if (e && document.activeElement !== e) e.value = v; });
   const key = on && name && tok && ch ? ch + '|' + name + '|' + tok : '';
   if (!key) cbOut = [];
   if (key === cbKey) return; cbKey = key; cbClose();
   if (key) cbOpen(ch, name, tok); else cbSt(!on ? 'off' : !name || !tok ? 'add the bot name and token' : 'turn Clips on and set your channel first');
 }
 { const bind = (id, fn) => { const e = $(id); if (e) e.onchange = () => fn(e.value); };
-  bind('cbName', v => { store.set('clipbot_name', v.trim()); cbSync(); }); bind('cbTok', v => { store.set('clipbot_tok', v.trim()); cbSync(); });
+  bind('cbName', v => cbEdit('name', v.trim())); bind('cbTok', v => cbEdit('tok', v.trim()));
   ['cbPend', 'cbAcc', 'cbRej', 'cbRem'].forEach(k => bind(k, v => save({ [k]:v.slice(0, 200) }))); }
 const clipWaiting = () => clipQ.filter(c => !c.ok), clipReady = () => clipQ.filter(c => c.ok).sort((a, z) => a.ok - z.ok);
 function clipApprove(c) { if (c.ok) return; c.ok = Date.now(); clipDone[c.msg] = c.ok; cbSay('cbAcc', c); clipDraw(); toast('Added to the queue', 'ok'); }
