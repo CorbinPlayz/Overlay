@@ -337,6 +337,40 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
 #bcast span{flex:1}
 .note{width:100%!important;margin-top:6px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* ---------- polish: calmer surfaces, clearer hierarchy (kept last so it wins) ---------- */
+#bg{opacity:.22}
+body::before,body::after{opacity:.11}
+.top{background:#0e1630;border:1px solid #223056;border-radius:18px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.top::before,.top::after,.panel::before,.panel::after{display:none!important}
+.top button{font-size:13px;background:transparent;border-color:#2a3961;box-shadow:none;border-radius:10px}
+.top button:hover{background:#17224a;border-color:var(--cyan)}
+.top button.on,.top button.pri{background:rgba(25,227,255,.14);border-color:var(--cyan);color:var(--cyan)}
+.onair{background:#0e1630;border:1px solid #223056;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.onair .seg{background:#080e20;border:1px solid #223056;border-radius:12px;padding:4px;gap:4px}
+.onair .seg button{border:0;border-radius:9px;margin:0}
+.nav{background:#0e1630;border:1px solid #223056;border-radius:18px;padding:8px;gap:4px;align-self:start}
+.nav .navbtn{border:1px solid transparent;border-radius:11px;margin:0;box-shadow:none}
+.nav .navbtn:hover{background:#17224a}
+.nav .navbtn.on{background:linear-gradient(100deg,rgba(25,227,255,.22),rgba(255,46,136,.14));border-color:rgba(25,227,255,.45);color:var(--ink);box-shadow:none}
+.nav .navbtn.on::before{display:none}
+.panel,.panel:hover{background:#101934;border:1px solid #223056;box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:none}
+.panel:hover{border-color:#33477a}
+.panel h2{font-size:15px;letter-spacing:.09em;margin-bottom:14px}
+.panel.fold.shut>h2{margin:0}
+.panel .hint{font-size:13.5px;line-height:1.55;color:#93a3c8}
+.pane input[type=text],.pane input[type=number],.pane input[type=password],.pane select,.pane textarea{background:#080e20;border:1px solid #2a3961;border-radius:11px;min-height:42px}
+.pane input:focus,.pane select:focus,.pane textarea:focus{border-color:var(--cyan);outline:2px solid rgba(25,227,255,.25);outline-offset:0}
+.pane button:not(.navbtn){border-radius:11px;min-height:40px}
+.pane button.on{box-shadow:0 4px 16px rgba(25,227,255,.28)}
+.panel .fld>span{font-size:12px;letter-spacing:.1em;color:#93a3c8}
+.panel .fld{margin-top:12px}
+.panel .inl+div{margin-top:10px}
+#clipList,#clipReady{margin-bottom:12px}
+@media(max-width:700px){
+  .onair .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .top button{min-height:36px}
+  .panel{padding:16px 14px}
+}
 </style>
 </head>
 <body>
