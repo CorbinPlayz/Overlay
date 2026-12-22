@@ -455,6 +455,13 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
           <div class="inl"><label class="fld"><span>Followers now</span><input type="number" id="gCur" min="0"></label><label class="fld"><span>Goal</span><input type="number" id="gGoal" min="1"></label><button class="pri" id="gUp" onclick="gSet()">Update</button></div>
           <div style="margin-top:10px"><button onclick="gAdd(1)">+1</button><button onclick="gAdd(5)">+5</button><button onclick="gAdd(10)">+10</button><button class="danger" onclick="gAdd(-1)">-1</button></div>
           <div><button class="gb" data-snd="toggle" onclick="gToggle()">Show goal</button><button class="gbar" data-snd="toggle" onclick="save({gNoBar:!state.gNoBar})">Progress bar</button></div></div>
+        <div class="panel"><h2>Stream goal</h2>
+          <p class="hint">Your own goal with a progress bar on the overlay: subs, donations, wins, anything you like.</p>
+          <div class="fld"><span>What is the goal?</span><input type="text" id="sgTitle" maxlength="28" placeholder="Sub goal"></div>
+          <div class="inl"><label class="fld"><span>Progress now</span><input type="number" id="sgCur" min="0"></label><label class="fld"><span>Target</span><input type="number" id="sgMax" min="1"></label></div>
+          <div><button onclick="sgAdd(1)">+1</button><button onclick="sgAdd(5)">+5</button><button onclick="sgAdd(10)">+10</button><button class="danger" onclick="sgAdd(-1)">-1</button><button class="danger" onclick="save({sgCur:0})">Start over</button></div>
+          <div style="margin-top:10px"><button class="sgb" data-snd="toggle" onclick="save({sgOn:!state.sgOn})">Show on stream</button></div>
+          <div data-move="sg"></div></div>
         <div class="panel"><h2>Twitch auto-count</h2>
           <div><button class="gauto" data-snd="toggle" onclick="gAutoToggle()">Auto mode</button></div>
           <p class="hint">Auto mode follows the real Twitch count every 20 seconds. Off, it uses the number you type above.</p>
@@ -1117,7 +1124,7 @@ function render() {
   $$('[data-gstyle]').forEach(b => b.classList.toggle('on', b.dataset.gstyle === (s.gStyle || '')));
   if (window.mvDrawAll) mvDrawAll();
   $$('[data-gmode]').forEach(b => b.classList.toggle('on', b.dataset.gmode === (s.gMode === 'always' ? 'always' : 'pop')));
-  sndSync(); if (window.gmUI) gmUI(); if (window.clipSync) clipSync();
+  sndSync(); if (window.gmUI) gmUI(); if (window.clipSync) clipSync(); if (window.sgSync) sgSync();
 }
 
 /* ---------- scoreboard, timer, screens ---------- */
@@ -1144,6 +1151,13 @@ function toggleLower() { save({ lowOn:!state.lowOn }); }
 /* ---------- follower goal, celebration, raid, colors ---------- */
 function gSet() { const c = $('gCur').value, g = $('gGoal').value; save({ gCur:c === '' ? (state.gCur || 0) : Math.max(0, +c), gGoal:g === '' ? (state.gGoal || 100) : Math.max(1, +g), gLabel:$('gLabel').value.trim().toUpperCase() || 'FOLLOWER GOAL' }); toast('Goal updated', 'ok'); }
 function gAdd(n) { save({ gCur:Math.max(0, (state.gCur || 0) + n) }); $('gCur').value = state.gCur; }
+function sgAdd(n) { save({ sgCur:Math.max(0, (+state.sgCur || 0) + n) }); }
+function sgSync() {
+  $$('.sgb').forEach(b => b.classList.toggle('on', !!state.sgOn));
+  [['sgTitle', state.sgTitle || ''], ['sgCur', +state.sgCur || 0], ['sgMax', +state.sgMax || 100]].forEach(([id, v]) => { const e = $(id); if (e && document.activeElement !== e) e.value = v; });
+}
+{ const bind = (id, fn) => { const e = document.getElementById(id); if (e) e.onchange = () => save({ [id]:fn(e.value) }); };
+  bind('sgTitle', v => v.trim().slice(0, 28)); bind('sgCur', v => Math.max(0, Math.floor(+v || 0))); bind('sgMax', v => Math.max(1, Math.floor(+v || 100))); }
 function gToggle() { save({ gOn:!state.gOn }); }
 /* ---- Move: place any overlay piece on a small copy of the screen (1920x1080) ---- */
 const GPOS = { tc:['c','t'], tl:['l','t'], tr:['r','t'], bc:['c','b'], bl:['l','b'], br:['r','b'], c:['c','m'], cl:['l','m'], cr:['r','m'] };
@@ -1164,6 +1178,8 @@ const MVK = {
     home() { return { x:.5, y:.5 }; }, label() { return 'Default position (center)'; }, reset:{} },
   clipL:{ name:'long form clip (blue)', kx:'clipLMx', ky:'clipLMy', m:() => [40, 40, 40], size() { const z = clampSc((+state.clipSize || 100) / 100, .5, 1), tag = state.clipTag === 'off' ? 0 : 65; return { w:Math.min(1805 * z, 929 * z * 16 / 9), h:929 * z + tag }; },
     home() { return { x:.5, y:.5 }; }, label() { return 'Default position (center)'; }, reset:{} },
+  sg:{ name:'stream goal', kx:'sgMx', ky:'sgMy', m:() => [40, 40, 40], size() { return { w:640, h:170 }; },
+    home() { return { x:(40 + 320) / 1920, y:(40 + 85) / 1080 }; }, label() { return 'Default position (top left)'; }, reset:{} },
   jail:{ name:'jail', kx:'jMx', ky:'jMy', m:() => [40, 40, 40], size() { return { w:360, h:372 }; },
     home() { return { x:(1920 - 40 - 180) / 1920, y:(200 + 165) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
   goal:{ name:'follower goal', kx:'gMx', ky:'gMy', m:() => state.gStyle === 'classic' ? [0, 0, 0] : [80, 60, 90], size:gSize,
@@ -1188,7 +1204,7 @@ const MVK = {
 };
 /* Sizes come from a hidden copy of the real overlay (so they match exactly); the estimates above are the fallback. */
 let mvFrame = null, mvFrameId = null;
-const MVID = { cd:'cdBox', goal:'goal', score:'score', timer:'timer', lower:'lower', poll:'pollBox', cloud:'cloudBox' };
+const MVID = { sg:'sgBox', cd:'cdBox', goal:'goal', score:'score', timer:'timer', lower:'lower', poll:'pollBox', cloud:'cloudBox' };
 function mvEnsureFrame() {
   if (!BID || (mvFrame && mvFrameId === BID)) return;
   if (mvFrame) mvFrame.remove();
