@@ -64,6 +64,11 @@
   .sgFoot { display:flex; justify-content:space-between; margin-top:8px; font-size:22px; font-weight:700; opacity:.85; }
   #sgBox.done { animation:sgGlow 1.2s ease-in-out infinite; } #sgBox.done #sgLeft { color:#ffd54a; opacity:1; }
   @keyframes sgGlow { 50% { box-shadow:0 0 0 2px #ffd54a,0 0 60px 4px #ffd54a,0 16px 34px rgba(0,0,0,.45); } }
+  #sgClock { margin-top:6px; text-align:center; font-size:64px; font-weight:800; line-height:1.1; color:var(--acc); text-shadow:0 0 22px currentColor; font-variant-numeric:tabular-nums; }
+  #sgBox.low #sgClock { color:#ff4d63; animation:sgTick 1s ease-in-out infinite; } @keyframes sgTick { 50% { transform:scale(1.08); } }
+  #sgBox.done #sgClock { color:#ffd54a; }
+  #sgBox.fail { border-color:#ff4d63; box-shadow:0 0 34px -4px #ff4d63,0 16px 34px rgba(0,0,0,.45); }
+  #sgBox.fail #sgClock, #sgBox.fail #sgLeft { color:#ff4d63; opacity:1; } #sgBox.fail #sgFill { filter:grayscale(1) brightness(.7); }
   #pollBox { left:40px; top:50%; width:560px; box-sizing:border-box; padding:16px 26px 18px; transform:translateY(-50%) translateX(-30px); background:var(--glass); border-left:6px solid var(--acc); border-right:3px solid var(--b); clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%); }
   #pollBox.on { transform:translateY(-50%); }
   #pollBox.fp { left:var(--mx); top:var(--my); transform:translate(-50%,-50%) translateX(-30px); }
@@ -488,7 +493,7 @@
 <div id="gmBox" class="gm"><div class="gm-top"><span id="gmCat"></span><span id="gmRnd"></span></div><div class="gm-hint" id="gmHint"></div><div class="gm-word" id="gmWord"></div><div class="gm-bar"><b id="gmBarF"></b></div><div class="gm-foot" id="gmFoot"></div></div>
 <div id="cloudBox" class="pg"><div id="cwTag"></div><div id="cwWords"></div><div id="cwCount"></div></div>
 <div id="pollBox" class="pg"><div id="plQ"></div><div id="plRows"></div><div id="plFoot"></div><div id="plBar"><b id="plBarF"></b></div></div>
-<div id="sgBox" class="pg"><div class="sgTop"><span id="sgTitle"></span><span class="sgNum"><b id="sgCur">0</b><i>/</i><em id="sgMax">100</em></span></div><div class="sgTrack"><div id="sgFill"><u></u></div></div><div class="sgFoot"><span id="sgPct">0%</span><span id="sgLeft"></span></div></div>
+<div id="sgBox" class="pg"><div class="sgTop"><span id="sgTitle"></span><span class="sgNum" id="sgNum"><b id="sgCur">0</b><i>/</i><em id="sgMax">100</em></span></div><div id="sgClock"></div><div class="sgTrack"><div id="sgFill"><u></u></div></div><div class="sgFoot"><span id="sgPct">0%</span><span id="sgLeft"></span></div></div>
 <div id="cdBox" class="pg"><div id="cdBack"><div id="cdRays"></div></div><div id="cdGlow"></div>
 <div id="cdText"><span id="cdLab"></span><span id="cdNum"></span><span id="cdSl">/</span><span id="cdTot"></span><b id="cdDelta"></b></div>
 <div id="cdFront"><b class="cdwave"></b><b class="cdwave"></b><b class="cdwave"></b><div id="cdSp"></div></div></div>
@@ -1192,17 +1197,29 @@ function clipPlace(c) {
   L.dataset.fp = free ? '1' : '0';
   if (free) { L.style.setProperty('--mx', Math.min(1, Math.max(0, x)) * 100 + '%'); L.style.setProperty('--my', Math.min(1, Math.max(0, y)) * 100 + '%'); }
 }
-/* stream goal: a title and a number the streamer sets */
+/* challenge: something to do, with or without a time limit, with or without a number to reach */
 let sgPrev = null;
 function sgRender() {
-  const max = Math.max(1, +d.sgMax || 100), cur = Math.max(0, +d.sgCur || 0), pct = Math.min(100, Math.floor(cur / max * 100)), done = cur >= max;
-  $('sgBox').classList.toggle('on', !!d.sgOn && d.page !== 'off'); $('sgBox').classList.toggle('done', done);
-  $('sgTitle').textContent = d.sgTitle || 'STREAM GOAL'; $('sgCur').textContent = cur; $('sgMax').textContent = max;
-  $('sgFill').style.width = pct + '%'; $('sgPct').textContent = pct + '%'; $('sgLeft').textContent = done ? 'GOAL REACHED!' : (max - cur) + ' to go';
+  const max = Math.max(0, +d.sgMax || 0), cur = Math.max(0, +d.sgCur || 0), mins = Math.max(0, +d.sgMins || 0), total = mins * 60000;
+  const running = total > 0 && typeof d.sgEnd === 'number', stopped = typeof d.sgStop === 'number';
+  const left = !total ? 0 : stopped ? d.sgStop : running ? Math.max(0, d.sgEnd - (Date.now() + off)) : total;
+  const done = !!d.sgDone || (max > 0 && cur >= max), failed = total > 0 && left <= 0 && !done;
+  const pct = max ? Math.min(100, Math.floor(cur / max * 100)) : total ? left / total * 100 : done ? 100 : 0;
+  const box = $('sgBox');
+  box.classList.toggle('on', !!d.sgOn && d.page !== 'off'); box.classList.toggle('done', done && !failed); box.classList.toggle('fail', failed);
+  box.classList.toggle('low', running && !done && !failed && left <= 10000);
+  $('sgTitle').textContent = d.sgTitle || 'CHALLENGE'; $('sgNum').style.display = max ? '' : 'none'; $('sgCur').textContent = cur; $('sgMax').textContent = max;
+  const s = Math.ceil(left / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), two = n => String(n).padStart(2, '0');
+  $('sgClock').style.display = total ? '' : 'none'; $('sgClock').textContent = (h ? h + ':' + two(m) : m) + ':' + two(s % 60);
+  box.querySelector('.sgTrack').style.display = max || total ? '' : 'none'; $('sgFill').style.width = pct + '%';
+  $('sgPct').textContent = max ? Math.floor(pct) + '%' : total ? 'TIME LIMIT' : 'NO TIME LIMIT';
+  $('sgLeft').textContent = failed ? "TIME'S UP!" : done ? 'COMPLETE!' : total && !running ? 'READY' : max ? (max - cur) + ' to go' : 'IN PROGRESS';
+  const state = failed ? 'fail' : done ? 'done' : 'go';
   if (sgPrev !== null && cur > sgPrev.cur) { const b = $('sgCur'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
-  if (sgPrev !== null && done && !sgPrev.done && d.sgOn) snd('gameWin');
-  sgPrev = { cur, done };
+  if (sgPrev !== null && state !== sgPrev.state && d.sgOn) { if (state === 'done') snd('gameWin'); else if (state === 'fail') snd('timerEnd'); }
+  sgPrev = { cur, state };
 }
+setInterval(() => { if (d.sgOn) sgRender(); }, 250);
 function clipCheck() {
   if (MEASURE) return;
   const c = d.clipOn && d.clip && d.clipWhere !== 'player' ? d.clip : null, at = c ? c.at : 0, first = clipAtB === undefined;
