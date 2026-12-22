@@ -485,6 +485,16 @@ body.red button.pink{background:linear-gradient(180deg,#ff4d5e,#c4182a)}
         <div class="panel"><h2>Waiting <small id="clipN"></small></h2><div id="clipList"></div><button class="sm" onclick="clipClear()">Clear list</button></div>
         <div class="panel"><h2>Player look</h2><div class="fld"><span>Video size</span><div><button data-ck="clipSize" data-cv="100" onclick="save({clipSize:'100'})">Full</button><button data-ck="clipSize" data-cv="85" onclick="save({clipSize:'85'})">Large</button><button data-ck="clipSize" data-cv="70" onclick="save({clipSize:'70'})">Medium</button></div></div><div class="fld"><span>Frame</span><div><button data-ck="clipFrame" data-cv="none" onclick="save({clipFrame:'none'})">None</button><button data-ck="clipFrame" data-cv="line" onclick="save({clipFrame:'line'})">Thin line</button><button data-ck="clipFrame" data-cv="glow" onclick="save({clipFrame:'glow'})">Neon glow</button></div></div><div class="fld"><span>Pop in</span><div><button data-ck="clipAnim" data-cv="zoom" onclick="save({clipAnim:'zoom'})">Zoom</button><button data-ck="clipAnim" data-cv="slide" onclick="save({clipAnim:'slide'})">Slide up</button><button data-ck="clipAnim" data-cv="none" onclick="save({clipAnim:'none'})">None</button></div></div><div class="fld"><span>Name tag</span><div><button data-ck="clipTag" data-cv="on" onclick="save({clipTag:'on'})">Show who sent it</button><button data-ck="clipTag" data-cv="off" onclick="save({clipTag:'off'})">Hide</button></div></div><p class="hint">The frame and name tag use the accent color from the Style tab. No sounds are added.</p></div>
         <div class="panel"><h2>Rules</h2><button class="clipall" data-snd="toggle" onclick="save({clipAll:!state.clipAll})">Accept from everyone</button><span class="hint"> Off means mods and streamer only.</span><div class="fld"><span>Stop long clips after</span><div><button data-ck="clipMax" data-cv="0" onclick="save({clipMax:'0'})">No limit</button><button data-ck="clipMax" data-cv="30" onclick="save({clipMax:'30'})">30 sec</button><button data-ck="clipMax" data-cv="60" onclick="save({clipMax:'60'})">1 min</button><button data-ck="clipMax" data-cv="180" onclick="save({clipMax:'180'})">3 min</button></div></div><div class="fld"><span>Waiting clips per viewer</span><div><button data-ck="clipPer" data-cv="1" onclick="save({clipPer:'1'})">1</button><button data-ck="clipPer" data-cv="2" onclick="save({clipPer:'2'})">2</button><button data-ck="clipPer" data-cv="3" onclick="save({clipPer:'3'})">3</button></div></div><div class="fld"><span>Blocked viewers (tap to unblock)</span><div id="clipBlocked"></div></div></div>
+        <div class="panel"><h2>Chat bot replies <small id="cbSt">off</small></h2>
+          <button class="cbon" data-snd="toggle" onclick="save({clipBotOn:!state.clipBotOn})">Bot replies on</button><button class="sm" onclick="cbTest()">Send a test message</button>
+          <p class="hint">When someone posts a clip link, the bot says it is waiting. When you press Play it says the clip was accepted. Reject, Block or a deleted message tells them it was not accepted. Use {user} for their name.</p>
+          <div class="fld"><span>Bot account name</span><input type="text" id="cbName" maxlength="30" placeholder="your bot's Twitch name, or your own" autocomplete="off"></div>
+          <div class="fld"><span>Bot token</span><input type="password" id="cbTok" maxlength="80" placeholder="paste the token here" autocomplete="off"></div>
+          <div class="fld"><span>When a link is received</span><input type="text" id="cbPend" maxlength="200"></div>
+          <div class="fld"><span>When it is accepted</span><input type="text" id="cbAcc" maxlength="200"></div>
+          <div class="fld"><span>When it is rejected</span><input type="text" id="cbRej" maxlength="200"></div>
+          <div class="fld"><span>When the message is removed</span><input type="text" id="cbRem" maxlength="200"></div>
+          <details class="adv"><summary>How to get the token</summary><div class="advin"><p class="hint" style="margin-top:0">1) Open twitchtokengenerator.com and choose "Bot Chat Token". 2) Sign in with the Twitch account the bot should talk as (a separate account, or your own). 3) Copy the "Access Token" it shows and paste it above, with that account's name. The name and token stay in this browser only and are never saved online. Keep this page open for the bot to work.</p></div></details></div>
       </section>
 
       <section class="pane needs" data-pane="cloud">
@@ -2174,7 +2184,7 @@ const CLIP_DEF = { clipSize:'100', clipFrame:'glow', clipAnim:'zoom', clipTag:'o
 const clipBlocks = () => String(state.clipBlock || '').split(',').filter(Boolean);
 function clipBlockUser(login) {
   if (!confirm('Block ' + login + ' from sending clips?')) return;
-  save({ clipBlock:clipBlocks().concat(login).join(',') }); clipQ = clipQ.filter(q => q.login !== login); clipDraw();
+  clipQ.filter(q => q.login === login).forEach(q => cbSay('cbRej', q)); save({ clipBlock:clipBlocks().concat(login).join(',') }); clipQ = clipQ.filter(q => q.login !== login); clipDraw();
 }
 function clipClear() { clipQ.forEach(c => clipDone[c.msg] = Date.now()); clipQ = []; clipDraw(); }
 function clipUI() {
@@ -2183,6 +2193,39 @@ function clipUI() {
   const el = $('clipBlocked'); el.textContent = clipBlocks().length ? '' : 'Nobody is blocked.';
   clipBlocks().forEach(n => { const b = document.createElement('button'); b.className = 'sm'; b.textContent = n; b.onclick = () => save({ clipBlock:clipBlocks().filter(x => x !== n).join(',') }); el.append(b); });
 }
+/* ---------- chat bot: tells viewers what happened to their clip link (sends from this page, so keep it open) ---------- */
+const CB_DEF = { cbPend:'@{user} your clip link was received and is waiting for approval.', cbAcc:'@{user} your clip was accepted and is playing!', cbRej:'@{user} sorry, your clip was not accepted.', cbRem:'@{user} your clip message was removed.' };
+let cbWS = null, cbCh = '', cbReady = false, cbKey = '', cbT = null, cbOut = [], cbSent = {};
+const cbSt = t => { const e = $('cbSt'); if (e) e.textContent = t; };
+function cbSay(kind, c) {
+  if (!state.clipBotOn || !cbReady || !c || cbSent[c.msg + kind]) return; cbSent[c.msg + kind] = 1;
+  if (cbOut.length < 15) cbOut.push(String(state[kind] || CB_DEF[kind]).replace(/\{user\}/g, c.user || c.login).slice(0, 300));
+}
+setInterval(() => { if (cbReady && cbOut.length && cbWS && cbWS.readyState === 1) cbWS.send('PRIVMSG #' + cbCh + ' :' + cbOut.shift()); }, 1700);
+function cbTest() { if (!cbReady) return toast('The bot is not connected yet. Add its name and token and turn it on.', 'err'); cbOut.push('Clip bot is connected and ready.'); }
+function cbClose() { clearTimeout(cbT); cbReady = false; cbOut = []; if (cbWS) { cbWS.onclose = null; cbWS.close(); cbWS = null; } }
+function cbOpen(ch, name, tok) {
+  cbClose(); cbCh = ch; cbSt('connecting');
+  const ws = cbWS = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+  ws.onopen = () => { ws.send('PASS oauth:' + tok); ws.send('NICK ' + name); ws.send('JOIN #' + ch); };
+  ws.onmessage = e => String(e.data).split('\r\n').forEach(l => {
+    if (l.indexOf('PING') === 0) return ws.send('PONG :tmi.twitch.tv');
+    if (/ NOTICE \* :(Login authentication failed|Improperly formatted auth|Login unsuccessful)/.test(l)) { ws.onclose = null; ws.close(); cbWS = null; cbSt('wrong name or token'); return; }
+    if (/^:\S+ 001 /.test(l)) { cbReady = true; cbSt('ready, talking as ' + name); }
+  });
+  ws.onclose = () => { cbReady = false; cbSt('reconnecting'); cbT = setTimeout(() => { cbKey = ''; cbSync(); }, 5000); };
+}
+function cbSync() {
+  const on = !!state.clipBotOn, name = String(store.get('clipbot_name') || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, ''), tok = String(store.get('clipbot_tok') || '').trim().replace(/^oauth:/i, ''), ch = clipCh;
+  $$('.cbon').forEach(b => b.classList.toggle('on', on));
+  [['cbName', store.get('clipbot_name') || ''], ['cbPend', state.cbPend == null ? CB_DEF.cbPend : state.cbPend], ['cbAcc', state.cbAcc == null ? CB_DEF.cbAcc : state.cbAcc], ['cbRej', state.cbRej == null ? CB_DEF.cbRej : state.cbRej], ['cbRem', state.cbRem == null ? CB_DEF.cbRem : state.cbRem]].forEach(([id, v]) => { const e = $(id); if (e && document.activeElement !== e) e.value = v; });
+  const key = on && name && tok && ch ? ch + '|' + name + '|' + tok : '';
+  if (key === cbKey) return; cbKey = key; cbClose();
+  if (key) cbOpen(ch, name, tok); else cbSt(!on ? 'off' : !name || !tok ? 'add the bot name and token' : 'turn Clips on and set your channel first');
+}
+{ const bind = (id, fn) => { const e = $(id); if (e) e.onchange = () => fn(e.value); };
+  bind('cbName', v => { store.set('clipbot_name', v.trim()); cbSync(); }); bind('cbTok', v => { store.set('clipbot_tok', v.trim()); cbSync(); });
+  ['cbPend', 'cbAcc', 'cbRej', 'cbRem'].forEach(k => bind(k, v => save({ [k]:v.slice(0, 200) }))); }
 function clipDraw() {
   clipPrune(); clipStore(); $('clipN').textContent = clipQ.length || '';
   const el = $('clipList'); el.textContent = clipQ.length ? '' : 'Nothing waiting.';
@@ -2193,7 +2236,7 @@ function clipDraw() {
     m.append(c.user + ': ', a); d.append(m);
     [['Play ' + (c.tall ? 'tall' : 'wide'), c.tall], ['Play ' + (c.tall ? 'wide' : 'tall'), !c.tall], ['Reject', null]].forEach(([label, tall]) => {
       const b = document.createElement('button'); b.className = 'sm'; b.textContent = label; if (tall !== null) { b.dataset.play = 1; b.disabled = !clipPlayerOk(); }
-      b.onclick = () => { clipDone[c.msg] = Date.now(); if (tall !== null) save({ clip:{ site:c.site, id:c.id, tall, user:c.user, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw(); }; d.append(b);
+      b.onclick = () => { clipDone[c.msg] = Date.now(); cbSay(tall !== null ? 'cbAcc' : 'cbRej', c); if (tall !== null) save({ clip:{ site:c.site, id:c.id, tall, user:c.user, at:TS } }); clipQ = clipQ.filter(q => q !== c); clipDraw(); }; d.append(b);
     });
     const x = document.createElement('button'); x.className = 'sm danger'; x.textContent = 'Block'; x.onclick = () => clipBlockUser(c.login); d.append(x);
     el.append(d);
@@ -2201,7 +2244,7 @@ function clipDraw() {
 }
 function clipLine(l) {
   let m = /target-msg-id=([^; ]+).* CLEARMSG /.exec(l);
-  if (m) { clipQ = clipQ.filter(q => q.msg !== m[1]); return clipDraw(); }
+  if (m) { clipQ.filter(q => q.msg === m[1]).forEach(q => cbSay('cbRem', q)); clipQ = clipQ.filter(q => q.msg !== m[1]); return clipDraw(); }
   m = / CLEARCHAT #\w+ :?(\w+)/.exec(l);
   if (m) { clipQ = clipQ.filter(q => q.login !== m[1]); return clipDraw(); }
   m = /^@(\S+) :(\w+)!\S+ PRIVMSG #\w+ :?(.*)$/.exec(l); if (!m) return;
@@ -2211,7 +2254,7 @@ function clipLine(l) {
   if (!trusted && (!state.clipAll || clipBlocks().includes(login))) return;
   const c = m[3].split(/\s+/).map(clipParse).find(Boolean);
   if (!c || clipQ.length >= 20 || clipQ.some(q => q.id === c.id || (!trusted && q.login === login && clipQ.filter(x => x.login === login).length >= (+state.clipPer || 1)))) return;
-  clipQ.push(Object.assign(c, { login, user:t['display-name'] || login, msg:t.id, at })); clipDraw();
+  const item = Object.assign(c, { login, user:t['display-name'] || login, msg:t.id, at }); clipQ.push(item); if (Date.now() - at < 60000) cbSay('cbPend', item); clipDraw();
 }
 function clipClose() { clearTimeout(clipT); if (clipWS) { clipWS.onclose = null; clipWS.close(); clipWS = null; } clipCh = ''; }
 function clipReset() { clipClose(); clipQ = []; clipDone = {}; clipDraw(); }
@@ -2227,8 +2270,9 @@ function clipSync() {
   { const w = $('clipWhere'); if (w) { w.value = state.clipWhere === 'player' ? 'player' : 'board'; $('clipPlWrap').hidden = w.value !== 'player'; if (!w.dataset.b) { w.dataset.b = 1; w.onchange = () => save({ clipWhere:w.value }); } clipPlayerShow($('clipPl').textContent); } }
   $$('.clipon').forEach(b => b.classList.toggle('on', !!state.clipOn)); $$('.clipall').forEach(b => b.classList.toggle('on', !!state.clipAll));
   const ch = state.clipOn ? String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, '') : '';
-  if (!ch) { clipReset(); $('clipSt').textContent = state.clipOn ? 'set the channel in the Live tab' : 'off'; return; }
+  if (!ch) { clipReset(); $('clipSt').textContent = state.clipOn ? 'set the channel in the Live tab' : 'off'; cbSync(); return; }
   if (ch !== clipCh) { $('clipSt').textContent = 'connecting'; clipOpen(ch); }
+  cbSync();
 }
 clipDraw();
 /* ---------- viewer fun (W / L) and moderation (timeouts) ---------- */
