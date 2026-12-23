@@ -252,6 +252,9 @@ button:active{transform:scale(.95)}
 #apBoard .apb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 #apBoard .apyes{background:#12b76a;border-color:#12b76a;color:#04210f;font-weight:800}
 #apBoard .apno{background:#e0364f;border-color:#e0364f;color:#fff;font-weight:800}
+.mvh{position:absolute;width:11px;height:11px;background:#fff;border:2px solid #0e1630;border-radius:3px;touch-action:none;z-index:2}
+.mvh::after{content:"";position:absolute;inset:-7px}
+.mvh.tl{left:-2px;top:-2px;cursor:nwse-resize}.mvh.br{right:-2px;bottom:-2px;cursor:nwse-resize}.mvh.tr{right:-2px;top:-2px;cursor:nesw-resize}.mvh.bl{left:-2px;bottom:-2px;cursor:nesw-resize}
 .mvbox:active{cursor:grabbing}
 [data-move="clipS"] .mvbox{border-color:#b06cff;background:rgba(176,108,255,.22)}
 [data-move="clipL"] .mvbox{border-color:var(--cyan);background:rgba(25,227,255,.22)}
@@ -1263,8 +1266,35 @@ function mvMeasured(k) {
     return w > 40 && h > 20 ? { w, h } : null;
   } catch (e) { return null; }
 }
-Object.keys(MVK).forEach(k => { const est = MVK[k].size; MVK[k].size = () => mvMeasured(k) || est.call(MVK[k]); });
-const mvLive = {}, mvBusy = {};
+const mvLive = {}, mvBusy = {}, mvLiveZ = {};
+/* each piece can be stretched: these may change width and height on their own, the others keep their shape */
+const MVXY = { sg:1, poll:1, cloud:1, gl:1, goal:1, score:1, lower:1, clipS:1, clipL:1 };
+const mvZoom = k => { const c = v => Math.min(4, Math.max(.25, +v || 1)); return mvLiveZ[k] || { x:c(state['zx_' + k]), y:c(state['zy_' + k]) }; };
+const mvBase = {};
+Object.keys(MVK).forEach(k => { const est = MVK[k].size; mvBase[k] = () => mvMeasured(k) || est.call(MVK[k]); MVK[k].size = () => { const z = mvBase[k](), s = mvZoom(k); return { w:z.w * s.x, h:z.h * s.y }; }; });
+/* drag a corner: sideways changes the width, up or down the height, diagonal both together (the opposite corner stays put) */
+function mvResize(k, h, a, b) {
+  ['tl', 'tr', 'bl', 'br'].forEach(cn => {
+    const g = document.createElement('i'); g.className = 'mvh ' + cn; const dx0 = cn[1] === 'r' ? 1 : -1, dy0 = cn[0] === 'b' ? 1 : -1; let s = null, last = 0;
+    const put = (e, fin) => {
+      const C = MVK[k], K = a.clientWidth / 1920, mx = (e.clientX - s.x) * dx0, my = (e.clientY - s.y) * dy0, ang = Math.atan2(Math.abs(my), Math.abs(mx)) * 180 / Math.PI;
+      const mode = ang < 22.5 ? 'x' : ang > 67.5 ? 'y' : 'xy', fx = (s.w + mx / K) / s.w, fy = (s.h + my / K) / s.h;
+      const lim = v => Math.min(4, Math.max(.25, v)); let zx = s.z.x, zy = s.z.y;
+      if (mode === 'xy' || !MVXY[k]) { let f = mode === 'x' ? fx : mode === 'y' ? fy : (fx + fy) / 2; f = Math.max(f, .25 / Math.min(zx, zy)); f = Math.min(f, 4 / Math.max(zx, zy)); zx *= f; zy *= f; }
+      else if (mode === 'x') zx = lim(zx * fx); else zy = lim(zy * fy);
+      zx = +zx.toFixed(3); zy = +zy.toFixed(3);
+      const w = s.w * zx / s.z.x, hh = s.h * zy / s.z.y, cx = s.cx + dx0 * (w - s.w) / 2 / 1920, cy = s.cy + dy0 * (hh - s.h) / 2 / 1080;
+      mvLiveZ[k] = { x:zx, y:zy }; mvLive[k] = { x:+Math.min(1, Math.max(0, cx)).toFixed(4), y:+Math.min(1, Math.max(0, cy)).toFixed(4) }; mvDraw(k);
+      h.querySelector('.mvinfo').textContent = 'Width ' + Math.round(zx * 100) + '%, height ' + Math.round(zy * 100) + '%';
+      if (fin || Date.now() - last > 120) { last = Date.now(); save({ [C.kx]:mvLive[k].x, [C.ky]:mvLive[k].y, ['zx_' + k]:zx, ['zy_' + k]:zy }); }
+    };
+    g.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); g.setPointerCapture(e.pointerId); const z = MVK[k].size(), c = mvCenter(k); s = { x:e.clientX, y:e.clientY, w:z.w, h:z.h, cx:c.x, cy:c.y, z:mvZoom(k) }; mvBusy[k] = true; });
+    g.addEventListener('pointermove', e => { e.stopPropagation(); if (s) put(e, false); });
+    const end = e => { e.stopPropagation(); if (!s) return; if (e.clientX !== s.x || e.clientY !== s.y) put(e, true); s = null; mvBusy[k] = false; setTimeout(() => { if (!mvBusy[k]) { delete mvLive[k]; delete mvLiveZ[k]; mvDraw(k); } }, 1500); };
+    g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+    b.appendChild(g);
+  });
+}
 /* ---------- global hotkeys (Windows app) ---------- */
 const HK = {
   clear:{ label:'Clear the screen', def:'', run() { modClear(); } },
@@ -1295,14 +1325,14 @@ function mvDraw(k) {
   const h = document.querySelector('[data-move="' + k + '"]'), a = h && h.querySelector('.mv'); if (!a || !a.clientWidth) return;
   const b = a.querySelector('.mvbox'), K = a.clientWidth / 1920, z = MVK[k].size(), c = mvCenter(k);
   b.style.width = z.w * K + 'px'; b.style.height = z.h * K + 'px'; b.style.left = c.x * a.clientWidth - z.w * K / 2 + 'px'; b.style.top = c.y * a.clientHeight - z.h * K / 2 + 'px';
-  b.textContent = MVK[k].name; h.querySelector('.mvinfo').textContent = mvFree(k) || mvLive[k] ? 'Custom position' : MVK[k].label();
+  let lab = b.querySelector('span'); if (!lab) { lab = document.createElement('span'); b.prepend(lab); } lab.textContent = MVK[k].name; h.querySelector('.mvinfo').textContent = mvFree(k) || mvLive[k] ? 'Custom position' : MVK[k].label();
 }
 function mvDrawAll() { mvEnsureFrame(); Object.keys(MVK).forEach(mvDraw); }
 function mvTo(k, cx, cy) {
   const C = MVK[k], z = C.size(), m = C.m(), x = cx === 'l' ? (m[0] + z.w / 2) / 1920 : cx === 'r' ? (1920 - m[0] - z.w / 2) / 1920 : .5, y = cy === 't' ? (m[1] + z.h / 2) / 1080 : cy === 'b' ? (1080 - m[2] - z.h / 2) / 1080 : .5;
   save({ [C.kx]:+x.toFixed(4), [C.ky]:+y.toFixed(4) });
 }
-function mvReset(k) { const C = MVK[k]; delete mvLive[k]; save(Object.assign({}, C.reset, { [C.kx]:null, [C.ky]:null })); }
+function mvReset(k) { const C = MVK[k]; delete mvLive[k]; delete mvLiveZ[k]; save(Object.assign({}, C.reset, { [C.kx]:null, [C.ky]:null, ['zx_' + k]:null, ['zy_' + k]:null })); }
 function mvBuild(root) {
   const names = { l:'Top left', c:'Top center', r:'Top right' }, rows = [['t', 'Top'], ['m', 'Middle'], ['b', 'Bottom']], cols = [['l', 'left'], ['c', 'center'], ['r', 'right']];
   (root || document).querySelectorAll('[data-move]').forEach(h => {
@@ -1310,10 +1340,11 @@ function mvBuild(root) {
     const k = h.dataset.move, C = MVK[k];
     h.innerHTML = '<details class="adv"><summary>Move the ' + C.name + '</summary><div class="advin"><div class="mv"><i class="mvc v"></i><i class="mvc h"></i><div class="mvbox"></div></div><p class="hint mvinfo" style="margin:0 0 10px"></p><div class="mvgrid">'
       + rows.map(r => cols.map(q => '<button data-cx="' + q[0] + '" data-cy="' + r[0] + '">' + (r[0] === 'm' && q[0] === 'c' ? 'Center' : r[1] + ' ' + q[1]) + '</button>').join('')).join('')
-      + '</div><button class="danger mvreset">Reset position</button><p class="hint">The big box is the whole overlay screen, shrunk. Drag the small box to place the ' + C.name + '. It snaps to the middle lines; hold Shift to turn that off.</p></div></details>';
+      + '</div><button class="danger mvreset">Reset position and size</button><p class="hint">The big box is the whole overlay screen, shrunk. Drag the small box to place the ' + C.name + '. It snaps to the middle lines; hold Shift to turn that off. Drag a corner to resize it: ' + (MVXY[k] ? 'sideways for width, up or down for height, diagonally to keep its shape.' : 'it always keeps its shape.') + '</p></div></details>';
     h.querySelectorAll('.mvgrid button').forEach(bt => bt.onclick = () => mvTo(k, bt.dataset.cx, bt.dataset.cy));
     h.querySelector('.mvreset').onclick = () => mvReset(k);
     const a = h.querySelector('.mv'), b = h.querySelector('.mvbox'); let sx, sy, c0, last = 0;
+    mvResize(k, h, a, b);
     const put = (e, fin) => {
       const z = C.size(), W = a.clientWidth, H = a.clientHeight, hx = z.w / 1920 / 2, hy = z.h / 1080 / 2;
       let x = c0.x + (e.clientX - sx) / W, y = c0.y + (e.clientY - sy) / H;
