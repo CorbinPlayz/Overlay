@@ -1231,6 +1231,18 @@ function sgRender() {
   sgPrev = { cur, state };
 }
 setInterval(() => { if (d.sgOn) sgRender(); }, 250);
+/* OBS keeps a page open for days: check once a minute for a newer version of this overlay and reload into it */
+let verSeen = null;
+async function verCheck() {
+  try {
+    const r = await fetch(location.pathname, { method:'HEAD', cache:'no-store' }), v = r.ok && (r.headers.get('etag') || r.headers.get('last-modified'));
+    if (!v) return;
+    if (verSeen === null) { verSeen = v; return; }
+    const busy = (d.clipOn && d.clip) || document.querySelector('#jailBox.on');   // never cut off a clip or a jail animation
+    if (v !== verSeen && !busy) location.reload();
+  } catch (e) {}
+}
+if (!MEASURE) { verCheck(); setInterval(verCheck, 60000); }
 function clipCheck() {
   if (MEASURE) return;
   const c = d.clipOn && d.clip && d.clipWhere !== 'player' ? d.clip : null, at = c ? c.at : 0, first = clipAtB === undefined;
