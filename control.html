@@ -1126,6 +1126,7 @@ auth.onAuthStateChanged(u => {
 const FILL = { gLabel:'', gCur:'', gGoal:'', gHold:12, gChan:'', gWorker:'', rName:'', rCount:'', rHead:'', rMsg:'', rDur:8, wHead:'', wSub:'', wLen:10, wInt:10, rMin:1, gmEvery:30, gmPts:1, gmGap:12, gmTop:5 };
 const COLORDEF = { cA:'#19e3ff', cB:'#ff2e88', cAcc:'#19e3ff', cBg:'#060a18', cText:'#eaf9ff', cGF:'#19e3ff', cGT:'#1a2440', cGB:'#060a18', cGK:'#eaf9ff', cR1:'#ff2e88', cR2:'#19e3ff', cW1:'#19e3ff', cW2:'#ff2e88' };
 const colorIds = Object.keys(COLORDEF);
+let seenFill = {};
 function save(p) {
   if (!ref) return toast('Pick a board first (Admin tab).', 'err');
   Object.assign(state, p); ref.update(p).catch(e => toast(/permission/i.test(e.message) ? 'This account is not allowed to change board "' + BID + '". Ask the admin to use Move to board or Repair link.' : 'Save failed: ' + e.message, 'err'));
@@ -1133,7 +1134,7 @@ function save(p) {
 function loadBoard(id) {
   if (window.modReset) modReset(); if (window.gmReset) gmReset(); if (window.clipReset) clipReset(); if (window.plReset) plReset(); if (window.cwReset) cwReset();
   if (offBoard) { offBoard(); offBoard = null; }
-  BID = id || null; state = { page:'score', scoreA:0, scoreB:0 }; filled = false;
+  BID = id || null; state = { page:'score', scoreA:0, scoreB:0 }; filled = false; seenFill = {};
   $('boardChip').textContent = BID || 'none'; document.body.classList.toggle('nob', !BID);
   $('boardLink').value = BID ? SITE + 'board.html?id=' + BID : '';
   const cur = document.querySelector('.pane.show'); if (cur) tab(cur.dataset.pane);
@@ -1146,6 +1147,8 @@ function render() {
   const s = state;
   if (!filled) { filled = true; Object.keys(FILL).forEach(k => $(k).value = s[k] != null ? s[k] : FILL[k]); setTimeout(() => window.plResume && plResume(), 0); }
   if ($('cwWin')) { if (document.activeElement !== $('cwBlock')) $('cwBlock').value = s.cwBlock || ''; $('cwWin').value = String(s.cwWin == null ? 60 : s.cwWin); $('cwMax').value = String(s.cwMax || 14); $('cwRep').value = String(s.cwRep == null ? 8 : s.cwRep); $('cwCommonB').classList.toggle('on', s.cwKeepCommon !== true); $$('[data-cwstyle]').forEach(b => b.classList.toggle('on', b.dataset.cwstyle === (s.cwStyle === 'top' ? 'top' : 'cloud'))); }
+  Object.keys(FILL).forEach(k => { const v = s[k] != null ? s[k] : FILL[k]; if (k in seenFill && seenFill[k] !== v && document.activeElement !== $(k)) $(k).value = v; seenFill[k] = v; });
+  runSync();
   if (window.modSync) modSync(); cdSync();
   if (window.plUI && !PL.on) plUI(); if (window.gsRender) gsRender();
   ['A', 'B'].forEach(t => { setScore('[data-s="' + t + '"]', s['score' + t] || 0); const n = s['name' + t] || 'TEAM ' + t; $$('[data-name="' + t + '"]').forEach(e => e.textContent = n); $('name' + t).placeholder = n; });
@@ -2004,6 +2007,7 @@ function gmNext() {
 }
 function gmTick() { if (GM.st === 'play') gmReveal(); }
 function gmReveal(manual) {
+  if (manual && !GM.run && runElse('game')) return runAsk('game', 'reveal');
   if (GM.st !== 'play') return; if (!GM.run) return manual ? toast('Start the game first.', 'err') : undefined; const left = []; for (let i = 0; i < GM.word.length; i++) if (!GM.rev.includes(i)) left.push(i);
   if (left.length <= 1) return manual ? toast('Only one letter left.', 'err') : gmTimeUp();
   GM.rev.push(left[(Math.random() * left.length) | 0]); clearTimeout(GM.t); GM.nextAt = Date.now() + off + gmEvery() * 1000; GM.t = setTimeout(gmTick, gmEvery() * 1000); gmPublish(); gmSave(); gmUI();
@@ -2018,19 +2022,20 @@ function gmAfter() { clearTimeout(GM.t); if (GM.run) GM.t = setTimeout(() => { i
 function gmStart() {
   if (!BID) return toast('Pick a board first.', 'err');
   if (!state.gChan) { jarvis('nochannel'); return toast('Save your Twitch channel in the Live tab first.', 'err'); }
-  GM.run = true; GM.since = Date.now() + off; gmChat(); if (ref) ref.update({ 'game/on':true, 'game/haltAt':null }).catch(() => {});
+  if (!GM.run && runElse('game')) return toast('The game is already running on the other screen. Press Stop first to move it here.', 'err');
+  runClaim('game'); GM.run = true; GM.since = Date.now() + off; gmChat(); if (ref) ref.update({ 'game/on':true, 'game/haltAt':null }).catch(() => {});
   if (GM.st === 'play') { clearTimeout(GM.t); GM.nextAt = Date.now() + off + gmEvery() * 1000; GM.t = setTimeout(gmTick, gmEvery() * 1000); gmPublish(); } else gmNext(); gmSave(); gmUI();
 }
 /* a game running in some other window or device (this one is stopped) still shows up on the overlay, so say so */
-function gmElse() { const g = state.game || {}; return !GM.run && g.state === 'play' && g.nextAt && g.nextAt > Date.now() + off - 5000; }
+function gmElse() { const g = state.game || {}; return !GM.run && !runElse('game') && g.state === 'play' && g.nextAt && g.nextAt > Date.now() + off - 5000; }
 /* a "stop everywhere" sent from another window stops this one too */
 function gmWatch() { const g = state.game || {}; if (GM.run && g.haltAt && g.haltAt > (GM.since || 0)) gmStop(); }
 function gmStopAll() {
   gmStop(); if (!ref) return;
   ref.update({ 'game/on':false, 'game/state':'idle', 'game/nextAt':null, 'game/haltAt':TS }).then(() => toast('Told every window to stop the game.', 'ok'), e => toast('Failed: ' + e.message, 'err'));
 }
-function gmStop() { const was = GM.run; GM.run = false; if (was && ref) ref.update({ 'game/on':false, 'game/state':'idle', 'game/nextAt':null }).catch(() => {}); clearTimeout(GM.t); clearTimeout(GM.wsT); if (GM.ws) { GM.ws.onclose = null; try { GM.ws.close(); } catch (e) {} GM.ws = null; } GM.wsCh = ''; GM.wsOk = false; if (BID) gmSave(); gmUI(); }
-function gmSkip() { if (!GM.run) return toast('Start the game first.', 'err'); gmNext(); }
+function gmStop(quiet) { const here = GM.run, was = quiet !== true && (here || !!runOf('game') || !!(state.game && state.game.state === 'play')); GM.run = false; if (was) runSet('game', null); if (was && ref) ref.update({ 'game/on':false, 'game/state':'idle', 'game/nextAt':null }).catch(() => {}); clearTimeout(GM.t); clearTimeout(GM.wsT); if (GM.ws) { GM.ws.onclose = null; try { GM.ws.close(); } catch (e) {} GM.ws = null; } GM.wsCh = ''; GM.wsOk = false; if (BID && here) gmSave(); gmUI(); }
+function gmSkip() { if (!GM.run && runElse('game')) return runAsk('game', 'skip'); if (!GM.run) return toast('Start the game first.', 'err'); gmNext(); }
 function gmToggleShow() { if (ref) ref.update({ 'game/on':!(state.game && state.game.on) }); }
 function gmChat() {
   const ch = String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); if (!GM.run || !ch) return;
@@ -2048,6 +2053,27 @@ function gmChat() {
   ws.onclose = () => { GM.wsOk = false; gmUI(); if (GM.ws === ws && GM.run) GM.wsT = setTimeout(() => { GM.ws = null; GM.wsCh = ''; gmChat(); }, 5000); };
   ws.onerror = () => { try { ws.close(); } catch (e) {} };
 }
+/* ---------- one board, several screens ----------
+   The word game, word cloud and poll run inside one open panel. run/<name> says which one, so every other
+   screen shows the same on/off state, and a Stop (or a Start) on any screen is obeyed by all of them. */
+const ME = (() => { try { const v = sessionStorage.getItem('ov_win') || Math.random().toString(36).slice(2); sessionStorage.setItem('ov_win', v); return v; } catch (e) { return Math.random().toString(36).slice(2); } })();
+const runOf = k => (state.run && state.run[k]) || null;
+const runMine = k => !!(runOf(k) && runOf(k).id === ME);
+const runElse = k => { const r = runOf(k); return !!(r && r.id !== ME && Date.now() + off - r.at < 90000); };
+function runSet(k, v) { if (!ref) return; const run = Object.assign({}, state.run); if (v) run[k] = v; else delete run[k]; state.run = run; ref.update({ ['run/' + k]:v }).catch(() => {}); }
+const runClaim = k => runSet(k, { id:ME, at:Date.now() + off });
+function runAsk(k, c) { if (ref) ref.update({ ['run/' + k + '/cmd']:{ k:c, at:Date.now() + off } }).catch(() => {}); }   // button pressed on a screen that is not running it
+const runDid = {};
+function runSync() {
+  if (GM.run && !runMine('game')) gmStop(true);
+  if (CW.run && !runMine('cloud')) cwStop(true);
+  if (PL.on && !runMine('poll')) { PL.on = false; clearTimeout(PL.endT); plClose(); }
+  const acts = { game:{ skip:() => GM.run && gmNext(), reveal:() => GM.run && gmReveal(true) }, cloud:{ clear:() => CW.run && cwClear() }, poll:{ end:() => PL.on && plEnd() } };
+  Object.keys(acts).forEach(k => { const r = runOf(k), c = r && r.cmd; if (!c || !runMine(k) || runDid[k] === c.at) return; runDid[k] = c.at; if (acts[k][c.k]) acts[k][c.k](); });
+  cwUI();
+}
+setInterval(() => { [['game', GM.run], ['cloud', CW.run], ['poll', PL.on]].forEach(([k, on]) => { if (on && ref && runMine(k)) ref.update({ ['run/' + k + '/at']:Date.now() + off }).catch(() => {}); }); }, 10000);
+
 /* ---------- chat word cloud ---------- */
 const CW = { run:false, ws:null, wsCh:'', wsT:null, tick:null, ev:[], last:{}, sig:'' };
 const CW_COMMON = new Set('the a an and or but if so to of in on at for with from by as is are was were be been am it its this that these those i you he she we they me my your our their him her them us not no do does did have has had will would can could just im ive dont thats what when how why who which there here then than too very'.split(' '));
@@ -2074,12 +2100,12 @@ function cwPub(force) {
 }
 function cwStart() {
   if (!ref) return toast('Pick a board first.', 'err'); if (!String(state.gChan || '').trim()) return toast('Set your Twitch channel on the Live tab first.', 'err');
-  CW.run = true; cwChat(); clearInterval(CW.tick); CW.tick = setInterval(() => cwPub(), 2000); cwPub(true); cwUI();
+  runClaim('cloud'); CW.run = true; cwChat(); clearInterval(CW.tick); CW.tick = setInterval(() => cwPub(), 2000); cwPub(true); cwUI();
 }
-function cwStop() { CW.run = false; clearInterval(CW.tick); clearTimeout(CW.wsT); if (CW.ws) { CW.ws.onclose = null; try { CW.ws.close(); } catch (e) {} } CW.ws = null; CW.wsCh = ''; cwPub(true); cwUI(); }
-function cwClear() { CW.ev = []; CW.last = {}; cwPub(true); toast('Count started over', 'ok'); }
+function cwStop(quiet) { if (quiet !== true) runSet('cloud', null); CW.run = false; clearInterval(CW.tick); clearTimeout(CW.wsT); if (CW.ws) { CW.ws.onclose = null; try { CW.ws.close(); } catch (e) {} } CW.ws = null; CW.wsCh = ''; if (quiet !== true) cwPub(true); cwUI(); }
+function cwClear() { if (!CW.run && runElse('cloud')) { runAsk('cloud', 'clear'); return toast('Count started over', 'ok'); } CW.ev = []; CW.last = {}; cwPub(true); toast('Count started over', 'ok'); }
 function cwReset() { clearInterval(CW.tick); clearTimeout(CW.wsT); CW.run = false; CW.ev = []; CW.last = {}; CW.sig = ''; if (CW.ws) { CW.ws.onclose = null; try { CW.ws.close(); } catch (e) {} } CW.ws = null; CW.wsCh = ''; }
-function cwUI() { const s = $('cwState'); if (s) s.textContent = CW.run ? (CW.wsOk ? 'counting' : 'connecting to chat…') : 'stopped'; }
+function cwUI() { const s = $('cwState'); if (s) s.textContent = CW.run ? (CW.wsOk ? 'counting' : 'connecting to chat…') : runElse('cloud') ? 'counting (on the other screen)' : 'stopped'; }
 function cwChat() {
   const ch = String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); if (!CW.run || !ch) return; if (CW.ws && CW.wsCh === ch) return;
   if (CW.ws) { CW.ws.onclose = null; try { CW.ws.close(); } catch (e) {} } CW.wsCh = ch;
@@ -2118,7 +2144,7 @@ function twMap(type, ev) {   // a Twitch poll event -> the poll the overlay draw
   const closed = type === 'end', gone = closed && (ev.status === 'terminated' || ev.status === 'archived' || ev.status === 'moderated' || ev.status === 'invalid');
   return { src:'twitch', id:ev.id, on:!gone, q:ev.title || 'POLL', opts, counts, total:counts.reduce((a, b) => a + b, 0), state:closed ? 'closed' : 'open', dur:!closed && start && end ? end - start : null, endsAt:!closed ? end : null };
 }
-function twPoll(type, ev) { if (!ref) return; if (ev.started_at && Date.parse(ev.started_at) < MOD.clearedAt) return; const p = twMap(type, ev); if (!p.opts.length) return; PL.on = false; clearTimeout(PL.endT); plClose(); state.poll = p; ref.update({ poll:p }).catch(() => {}); plUI(); }
+function twPoll(type, ev) { if (!ref) return; if (ev.started_at && Date.parse(ev.started_at) < MOD.clearedAt) return; const p = twMap(type, ev); if (!p.opts.length) return; PL.on = false; clearTimeout(PL.endT); plClose(); if (runOf('poll')) runSet('poll', null); state.poll = p; ref.update({ poll:p }).catch(() => {}); plUI(); }
 async function twConnect(interactive) {
   const id = twClientId(); if (!id) { if (interactive) toast('Paste the Twitch app ID first (see the steps below it).', 'err'); return; }
   state.twClient = id; store.set('twClient', id); if (ref) ref.update({ twClient:id }).catch(() => {});
@@ -2164,7 +2190,7 @@ function plPublish(extra) {
 function plUI() {
   const p = state.poll, st = $('plState'), res = $('plRes'); if (!st) return;
   if (!p) { st.textContent = 'not running'; res.textContent = 'No poll yet.'; return; }
-  st.textContent = p.state === 'closed' ? 'finished' : PL.ws && PL.wsOk ? 'counting votes' : 'connecting to chat…';
+  st.textContent = p.state === 'closed' ? 'finished' : runElse('poll') || PL.ws && PL.wsOk ? 'counting votes' : 'connecting to chat…';
   const best = Math.max(0, ...(p.counts || [0]));
   res.innerHTML = '<b>' + String(p.q || 'Poll').replace(/</g, '') + '</b>' + p.opts.map((o, i) => { const n = (p.counts || [])[i] || 0; return '<div style="margin-top:6px' + (p.state === 'closed' && best && n === best ? ';color:var(--green)' : '') + '">' + (i + 1) + '. ' + String(o).replace(/</g, '') + ' — ' + n + ' vote' + (n === 1 ? '' : 's') + '</div>'; }).join('') + '<div style="margin-top:8px">' + (p.total || 0) + ' total</div>';
 }
@@ -2173,13 +2199,13 @@ function plStart() {
   const opts = [0, 1, 2, 3].map(i => $('plO' + i).value.trim()).filter(Boolean), q = $('plQ').value.trim();
   if (!q) return toast('Type a question first.', 'err'); if (opts.length < 2) return toast('Add at least two options.', 'err');
   if (!String(state.gChan || '').trim()) return toast('Set your Twitch channel on the Live tab first.', 'err');
-  const dur = (+$('plDur').value || 0) * 1000; PL.votes = {}; PL.on = true; clearTimeout(PL.endT);
+  const dur = (+$('plDur').value || 0) * 1000; PL.votes = {}; runClaim('poll'); PL.on = true; clearTimeout(PL.endT);
   state.poll = { on:true, q, opts, counts:opts.map(() => 0), total:0, state:'open', dur:dur || null, endsAt:dur ? Date.now() + srvNow() + dur : null };
   plPublish(); plChat(); if (dur) PL.endT = setTimeout(plEnd, dur); toast('Poll started', 'ok');
 }
 const srvNow = () => off || 0;
-function plEnd() { if (!state.poll || state.poll.state === 'closed') return; clearTimeout(PL.endT); PL.on = false; plPublish({ state:'closed', endsAt:null }); plClose(); }
-function plHide() { clearTimeout(PL.endT); PL.on = false; plClose(); if (state.poll) { state.poll.on = false; if (ref) ref.update({ 'poll/on':false }); plUI(); } }
+function plEnd() { if (!state.poll || state.poll.state === 'closed') return; if (!PL.on && runElse('poll')) return runAsk('poll', 'end'); clearTimeout(PL.endT); PL.on = false; plPublish({ state:'closed', endsAt:null }); plClose(); runSet('poll', null); }
+function plHide() { runSet('poll', null); clearTimeout(PL.endT); PL.on = false; plClose(); if (state.poll) { state.poll.on = false; if (ref) ref.update({ 'poll/on':false }); plUI(); } }
 function plClose() { clearTimeout(PL.wsT); if (PL.ws) { PL.ws.onclose = null; try { PL.ws.close(); } catch (e) {} } PL.ws = null; PL.wsCh = ''; PL.wsOk = false; plUI(); }
 function plChat() {
   const ch = String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); if (!PL.on || !ch) return;
@@ -2198,10 +2224,10 @@ function plChat() {
 }
 function plReset() { clearTimeout(PL.endT); clearTimeout(PL.pubT); PL.on = false; PL.votes = {}; plClose(); }
 function plResume() {   // after a refresh: keep counting a poll that is still open
-  const p = state.poll; if (!p || p.state !== 'open' || !p.on || p.src === 'twitch') return;
+  const p = state.poll; if (!p || p.state !== 'open' || !p.on || p.src === 'twitch' || runElse('poll')) return;
   if (p.endsAt && p.endsAt <= Date.now() + srvNow()) { plPublish({ state:'closed', endsAt:null }); return; }
   try { PL.votes = JSON.parse(store.get(plKey()) || '{}').votes || {}; } catch (e) { PL.votes = {}; }
-  PL.on = true; plChat(); if (p.endsAt) { clearTimeout(PL.endT); PL.endT = setTimeout(plEnd, Math.max(0, p.endsAt - Date.now() - srvNow())); }
+  runClaim('poll'); PL.on = true; plChat(); if (p.endsAt) { clearTimeout(PL.endT); PL.endT = setTimeout(plEnd, Math.max(0, p.endsAt - Date.now() - srvNow())); }
 }
 function gmReset() { clearTimeout(GM.t); clearTimeout(GM.wsT); if (GM.ws) { GM.ws.onclose = null; try { GM.ws.close(); } catch (e) {} } Object.assign(GM, { run:false, word:'', hint:'', cat:'', rev:[], round:0, st:'idle', nextAt:0, t:null, ws:null, wsCh:'', wsOk:false, used:{} }); }
 function gmLoad() {
@@ -2227,8 +2253,13 @@ function gmUI() {
   $('gmNext').textContent = GM.st === 'play' ? Math.max(0, Math.round((GM.nextAt - (Date.now() + off)) / 1000)) + 's' : '-';
   $('gmChat').textContent = !GM.run ? 'off' : GM.wsOk ? 'listening to #' + GM.wsCh : 'connecting...';
   if (GM.run) gmChat();
+  const there = !GM.run && runElse('game');
+  if (there) { const g = state.game || {}; $('gmSt').textContent = g.state === 'play' ? 'running' : g.state === 'won' ? 'winner!' : g.state === 'timeup' ? 'time up' : 'ready';
+    $('gmMask').textContent = g.mask || '_ _ _ _ _'; $('gmHintC').textContent = g.hint ? 'Hint: ' + g.hint + ' (' + g.cat + ')' : 'Running on the other screen.';
+    $('gmSecret').textContent = 'on the other screen'; $('gmRound').textContent = g.round || 0;
+    $('gmNext').textContent = g.state === 'play' && g.nextAt ? Math.max(0, Math.round((g.nextAt - (Date.now() + off)) / 1000)) + 's' : '-'; $('gmChat').textContent = 'on the other screen'; }
   const t = (sel, on) => $$(sel).forEach(b => b.classList.toggle('on', !!on)), s = state;
-  t('.gmrun', GM.run); t('.gmon', s.game && s.game.on); t('.glon', !s.glOff); gmCats().length; $$('[data-cat]').forEach(b => b.classList.toggle('on', gmCats().includes(b.dataset.cat)));
+  t('.gmrun', GM.run || there); t('.gmon', s.game && s.game.on); t('.glon', !s.glOff); gmCats().length; $$('[data-cat]').forEach(b => b.classList.toggle('on', gmCats().includes(b.dataset.cat)));
   $$('[data-gmpos]').forEach(b => b.classList.toggle('on', !(typeof s.gmMx === 'number') && b.dataset.gmpos === (s.gmPos || 'bc'))); $$('[data-glpos]').forEach(b => b.classList.toggle('on', !(typeof s.glMx === 'number') && b.dataset.glpos === (s.glPos || 'cr')));
   $$('[data-gmscale]').forEach(b => b.classList.toggle('on', Math.abs((s.gmScale || 1) - +b.dataset.gmscale) < .01)); $$('[data-glscale]').forEach(b => b.classList.toggle('on', Math.abs((s.glScale || 1) - +b.dataset.glscale) < .01));
   const rows = Object.entries(s.gameLb || {}).filter(([, v]) => v && v.n).sort((a, b) => (b[1].s || 0) - (a[1].s || 0));
@@ -2252,15 +2283,26 @@ function clipParse(word) {
 let clipWS = null, clipCh = '', clipT, clipQ = [], clipDone = {};
 // Waiting links are kept for one hour, separately for each board and channel.
 const CLIP_TTL = 3600000, clipKey = () => 'clipq_' + BID + '_' + clipCh, clipFresh = at => Date.now() - at < CLIP_TTL;
-function clipStore() { if (clipCh) store.set(clipKey(), JSON.stringify({ q:clipQ, done:clipDone })); }
+/* the queue lives on the board, so an Approve, Reject or Play on one screen is seen on all of them */
+function clipStore() {
+  if (!clipCh || !ref) return; const was = state.clipq || {}, done = state.clipdone || {}, up = {}, now = {};
+  clipQ.forEach(c => { now[c.msg] = 1; const item = Object.assign({ ch:clipCh }, c); if (JSON.stringify(was[c.msg]) !== JSON.stringify(item)) up['clipq/' + c.msg] = item; });
+  Object.keys(was).forEach(k => { if (!now[k] && (was[k].ch === clipCh || !clipFresh(was[k].ok || was[k].at))) up['clipq/' + k] = null; });
+  Object.keys(clipDone).forEach(k => { if (done[k] !== clipDone[k]) up['clipdone/' + k] = clipDone[k]; });
+  Object.keys(done).forEach(k => { if (!clipFresh(done[k])) up['clipdone/' + k] = null; });
+  if (!Object.keys(up).length) return;
+  const q = {}; clipQ.forEach(c => q[c.msg] = Object.assign({ ch:clipCh }, c));
+  state.clipq = q; state.clipdone = Object.assign({}, clipDone); ref.update(up).catch(() => {});
+}
+function clipPull() {
+  clipDone = Object.assign({}, state.clipdone || {});
+  clipQ = Object.values(state.clipq || {}).filter(c => c && c.ch === clipCh).map(c => { const o = Object.assign({}, c); delete o.ch; return o; }).sort((a, z) => a.at - z.at);
+}
 function clipPrune() {
   clipQ = clipQ.filter(c => clipFresh(c.ok || c.at));
   Object.keys(clipDone).forEach(k => { if (!clipFresh(clipDone[k])) delete clipDone[k]; });
 }
-function clipLoad() {
-  let o = {}; try { o = JSON.parse(store.get(clipKey())) || {}; } catch (e) {}
-  clipQ = o.q || []; clipDone = o.done || {}; clipPrune(); clipDraw();
-}
+function clipLoad() { clipPull(); clipDraw(); }
 // Picks up messages sent while this page was closed or paused.
 function clipCatchUp() {
   const ch = clipCh, board = BID; if (!ch) return;
@@ -2440,6 +2482,7 @@ function clipOpen(ch) {
   ws.onmessage = e => String(e.data).split('\r\n').forEach(l => { if (l.indexOf('PING') === 0) return ws.send('PONG :tmi.twitch.tv'); clipLine(l); });
   ws.onclose = () => { $('clipSt').textContent = 'reconnecting'; clipT = setTimeout(() => clipOpen(ch), 5000); };
 }
+let clipSig = '';
 function clipSync() {
   clipUI();
   { const w = $('clipWhere'); if (w) { w.value = state.clipWhere === 'player' ? 'player' : 'board'; $('clipPlWrap').hidden = w.value !== 'player'; if (!w.dataset.b) { w.dataset.b = 1; w.onchange = () => save({ clipWhere:w.value }); } clipPlayerShow($('clipPl').textContent); } }
@@ -2447,6 +2490,7 @@ function clipSync() {
   const ch = state.clipOn ? String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, '') : '';
   if (!ch) { clipReset(); $('clipSt').textContent = state.clipOn ? 'set the channel in the Live tab' : 'off'; cbSync(); return; }
   if (ch !== clipCh) { $('clipSt').textContent = 'connecting'; clipOpen(ch); }
+  else { const sig = JSON.stringify([state.clipq, state.clipdone]); if (sig !== clipSig) { clipSig = sig; clipPull(); clipDraw(); } }
   cbSync();
 }
 clipDraw();
@@ -2510,7 +2554,7 @@ function modReset() { modClose(); Object.assign(MOD, { ch:'', who:{ w:{}, l:{} }
 function modClear() {
   if (!ref) return toast('Pick a board first.', 'err');
   MOD.clearedAt = Date.now(); MOD.who = { w:{}, l:{} };
-  if (state.poll) plHide(); if (CW.run) cwStop(); if (GM.run) gmStop();
+  if (state.poll) plHide(); if (CW.run || runOf('cloud')) cwStop(); if (GM.run || runOf('game')) gmStop();
   save({ clip:null, jail:null, ban:null, clearAt:Date.now() });
   if (state.cloud) ref.update({ 'cloud/on':false }); if (state.game) ref.update({ 'game/on':false });
   toast('Screen cleared', 'ok');
