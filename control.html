@@ -532,6 +532,13 @@ body::before,body::after{opacity:.11}
           <details class="adv"><summary>Advanced</summary><div class="advin"><div class="fld"><span>Ignore raids smaller than (viewers)</span><input type="number" id="rMin" min="1" value="1"></div></div></details></div>
       </section>
 
+      <section class="pane needs" data-pane="fight">
+        <div class="panel"><h2>Boss fight <small id="bfSt">not running</small></h2>
+          <p class="hint" style="margin-top:0">A dragon shows up and chat decides everything by typing 1, 2, 3 or 4. Seven rounds, about 5 minutes, 3,456 possible paths and four endings. Keep this page open while it runs.</p>
+          <button class="pri" type="button" onclick="bfStart()">Start fight</button><button type="button" onclick="bfSkip()">Skip ahead</button><button class="danger" type="button" onclick="bfStop()">Stop</button></div>
+        <div class="panel"><h2>Right now</h2><div id="bfNow" class="hint">Press Start fight when you are ready.</div><div data-move="bf"></div></div>
+      </section>
+
       <section class="pane needs" data-pane="clips">
         <div class="panel"><h2>Viewer clips <small id="clipSt">off</small></h2>
           <button class="clipon" data-snd="toggle" onclick="save({clipOn:!state.clipOn,clip:null})">Clips on</button><span class="badge" id="clipPl">Plays on the main overlay</span>
@@ -775,14 +782,15 @@ const ICON = {
   sound:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
   guide:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg>',
   cloud:'<svg viewBox="0 0 24 24"><path d="M6 17a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.4A4.5 4.5 0 0 1 18 17z"/></svg>',
+  fight:'<svg viewBox="0 0 24 24"><path d="M4 4l12 12M20 4L8 16M5 15l4 4M19 15l-4 4M3 21l4-4M21 21l-4-4"/></svg>',
   poll:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
   game:'<svg viewBox="0 0 24 24"><path d="M3 20h4M10 20h4M17 20h4"/><path d="M4 15l2-7 2 7M14 15V9h3a2 2 0 0 1 0 4h-3"/></svg>',
   req:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>',
   admin:'<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>'
 };
-const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['cloud','Word cloud'], ['fun','Viewer fun'], ['mod','Moderation'], ['style','Style'], ['sound','Sound'], ['guide','Setup guide'], ['req','Requests']];
+const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['fight','Boss fight'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['cloud','Word cloud'], ['fun','Viewer fun'], ['mod','Moderation'], ['style','Style'], ['sound','Sound'], ['guide','Setup guide'], ['req','Requests']];
 /* The menu: [icon, name, pages inside]. A group with more than one page gets a row of buttons above it. */
-const GROUPS = [['live','Live',['live']], ['score','Scoreboard',['score','screens']], ['goal','Alerts',['goal','raid']], ['game','Chat fun',['clips','game','poll','cloud','fun']], ['mod','Moderation',['mod']], ['style','Look & sound',['style','sound']], ['guide','Help',['guide','req']], ['admin','Admin',['admin']]];
+const GROUPS = [['live','Live',['live']], ['score','Scoreboard',['score','screens']], ['goal','Alerts',['goal','raid']], ['game','Chat fun',['fight','clips','game','poll','cloud','fun']], ['mod','Moderation',['mod']], ['style','Look & sound',['style','sound']], ['guide','Help',['guide','req']], ['admin','Admin',['admin']]];
 const groupOf = t => GROUPS.findIndex(g => g[2].includes(t));
 
 /* ---------- boot sequence, access scenes and the voice ---------- */
@@ -1093,7 +1101,7 @@ function navMark(t) {
   if (pages.length > 1) pages.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.go = p; b.textContent = navName(p); if (p === t) b.className = 'on'; sn.appendChild(b); });
 }
 function clearSubs() { subs.forEach(f => f()); subs = []; }
-function leaveApp() { if (window.modReset) modReset(); if (window.plReset) plReset(); if (window.cwReset) cwReset(); if (window.gmStop) gmStop(); if (window.clipReset) clipReset(); clearSubs(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; $$('[data-pane="admin"]').forEach(e => e.remove()); $('boardSel').style.display = 'none'; }
+function leaveApp() { if (window.modReset) modReset(); if (window.plReset) plReset(); if (window.cwReset) cwReset(); if (window.gmStop) gmStop(); if (window.bfStop) bfStop(); if (window.clipReset) clipReset(); clearSubs(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; $$('[data-pane="admin"]').forEach(e => e.remove()); $('boardSel').style.display = 'none'; }
 function signOut() { auth.signOut(); }
 function listen(path, cb, label) { const r = db.ref(path), f = s => cb(s.val()), off = () => r.off('value', f); r.on('value', f, e => toast((label || path) + ' unavailable: ' + e.message, 'err')); subs.push(off); return off; }
 let reqOff = null;
@@ -1132,7 +1140,7 @@ function save(p) {
   Object.assign(state, p); ref.update(p).catch(e => toast(/permission/i.test(e.message) ? 'This account is not allowed to change board "' + BID + '". Ask the admin to use Move to board or Repair link.' : 'Save failed: ' + e.message, 'err'));
 }
 function loadBoard(id) {
-  if (window.modReset) modReset(); if (window.gmReset) gmReset(); if (window.clipReset) clipReset(); if (window.plReset) plReset(); if (window.cwReset) cwReset();
+  if (window.modReset) modReset(); if (window.gmReset) gmReset(); if (window.bfStop) bfStop(true); if (window.clipReset) clipReset(); if (window.plReset) plReset(); if (window.cwReset) cwReset();
   if (offBoard) { offBoard(); offBoard = null; }
   BID = id || null; state = { page:'score', scoreA:0, scoreB:0 }; filled = false; seenFill = {};
   $('boardChip').textContent = BID || 'none'; document.body.classList.toggle('nob', !BID);
@@ -1248,6 +1256,8 @@ const MVK = {
     home() { const z = this.size(); return { x:(40 + z.w / 2) / 1920, y:.5 }; }, label() { return 'Default position'; }, reset:{} },
   cloud:{ name:'word cloud', kx:'cMx', ky:'cMy', m:() => [40, 40, 40], size() { return { w:560, h:300 }; },
     home() { const z = this.size(); return { x:(1920 - 40 - z.w / 2) / 1920, y:.5 }; }, label() { return 'Default position'; }, reset:{} },
+  bf:{ name:'boss fight', kx:'bfMx', ky:'bfMy', m:() => [20, 20, 20], size() { return { w:1280, h:760 }; },
+    home() { return { x:.5, y:.5 }; }, label() { return 'Default position (center)'; }, reset:{} },
   gl:{ name:'leaderboard', kx:'glMx', ky:'glMy', m:() => [40, 40, 40], size() { const s = clampSc(state.glScale, .4, 2); return { w:400 * s, h:(86 + 41 * Math.min(10, Math.max(3, +state.gmTop || 5))) * s }; },
     home() { return gpCenter(state.glPos || 'cr', this.size()); }, label() { return 'Preset: ' + (state.glPos || 'cr'); }, reset:{} }
 };
@@ -2065,14 +2075,141 @@ const runClaim = k => runSet(k, { id:ME, at:Date.now() + off });
 function runAsk(k, c) { if (ref) ref.update({ ['run/' + k + '/cmd']:{ k:c, at:Date.now() + off } }).catch(() => {}); }   // button pressed on a screen that is not running it
 const runDid = {};
 function runSync() {
+  if (BF.run && !runMine('fight')) bfStop(true);
   if (GM.run && !runMine('game')) gmStop(true);
   if (CW.run && !runMine('cloud')) cwStop(true);
   if (PL.on && !runMine('poll')) { PL.on = false; clearTimeout(PL.endT); plClose(); }
-  const acts = { game:{ skip:() => GM.run && gmNext(), reveal:() => GM.run && gmReveal(true) }, cloud:{ clear:() => CW.run && cwClear() }, poll:{ end:() => PL.on && plEnd() } };
+  const acts = { fight:{ skip:() => BF.run && bfSkip() }, game:{ skip:() => GM.run && gmNext(), reveal:() => GM.run && gmReveal(true) }, cloud:{ clear:() => CW.run && cwClear() }, poll:{ end:() => PL.on && plEnd() } };
   Object.keys(acts).forEach(k => { const r = runOf(k), c = r && r.cmd; if (!c || !runMine(k) || runDid[k] === c.at) return; runDid[k] = c.at; if (acts[k][c.k]) acts[k][c.k](); });
   cwUI();
 }
-setInterval(() => { [['game', GM.run], ['cloud', CW.run], ['poll', PL.on]].forEach(([k, on]) => { if (on && ref && runMine(k)) ref.update({ ['run/' + k + '/at']:Date.now() + off }).catch(() => {}); }); }, 10000);
+setInterval(() => { [['fight', BF.run], ['game', GM.run], ['cloud', CW.run], ['poll', PL.on]].forEach(([k, on]) => { if (on && ref && runMine(k)) ref.update({ ['run/' + k + '/at']:Date.now() + off }).catch(() => {}); }); }, 10000);
+
+/* ---------- boss fight: chat votes 1-4, seven rounds, about five minutes ---------- */
+/* Each choice: [label, animation id, result(f)] where f holds what chat did earlier.
+   result returns { ok, line, hit (to the dragon), hurt (to the team), set (remember for later) }. */
+const R = (ok, line, hit, hurt, set) => ({ ok, line, hit:hit || 0, hurt:hurt || 0, set });
+const BF_ROUNDS = [
+  { q:'The dragon\u2019s lair is ahead. How do we get in?', o:[
+    ['Sneak in', 'sneak', f => f.luck < .7 ? R(1, 'Not a sound. You catch the dragon mid-yawn and get a free jab!', 10, 0, { sneaky:1 }) : R(0, 'CRUNCH. You stepped on a bag of chips. The dragon is wide awake.', 0, 8)],
+    ['Charge in', 'charge', f => R(1, 'You kick the door down yelling. It works, mostly. You both get a bruise.', 12, 8, { loud:1 })],
+    ['Bribe the guard', 'bribe', f => f.luck < .6 ? R(1, 'The guard takes the gold and winks. \u201CI\u2019ll remember this.\u201D', 0, 0, { guard:1, kind:1 }) : R(0, 'The guard takes the gold\u2026 and runs away with it.', 0, 5, { broke:1 })],
+    ['Catapult', 'catapult', f => f.luck < .5 ? R(1, 'PERFECT LANDING. Straight onto the dragon\u2019s nose!', 18, 4, { loud:1 }) : R(0, 'You missed the door and hit the wall. Very heroic.', 0, 14)] ] },
+  { q:'A pile of weapons! Grab one.', o:[
+    ['Sword', 'sword', f => R(1, 'A shiny, sensible sword. One clean slash.', 12, 0, { wpn:'sword' })],
+    ['Frying pan', 'pan', f => R(1, 'BONK. It looks silly, but it is very solid.', 8, 0, { wpn:'pan' })],
+    ['Magic staff', 'staff', f => f.luck < .65 ? R(1, 'The staff hums. A bolt of lightning hits the dragon!', 20, 0, { wpn:'staff' }) : R(0, 'The staff backfires. You are now slightly crispy.', 4, 14, { wpn:'staff' })],
+    ['Rubber chicken', 'chicken', f => R(1, 'SQUEAK. The dragon is so confused it bites its own tail.', 6, 0, { wpn:'chicken' })] ] },
+  { q:'The dragon takes a deep breath. FIRE!', o:[
+    ['Block it', 'block', f => f.wpn === 'pan' ? R(1, 'The frying pan reflects the fire right back at it!', 18, 0) : f.wpn === 'chicken' ? R(0, 'You block fire with a rubber chicken. Now it is a roast chicken.', 0, 24) : R(1, 'You hide behind a barrel lid. Hot, but you made it.', 0, 10)],
+    ['Duck', 'duck', f => f.luck < .75 ? R(1, 'The flames pass right over your heads.', 0, 0) : R(0, 'You ducked. The dragon aimed low.', 0, 22)],
+    ['Spit water', 'water', f => f.wpn === 'staff' ? R(1, 'The staff turns your spit into a tidal wave. Disgusting. Effective.', 18, 0, { wet:1 }) : R(0, 'It was a very small spit. It did not help.', 0, 20, { wet:1 })] ] },
+  { q:'It\u2019s wide open! Where do we strike?', o:[
+    ['Head', 'head', f => f.sneaky || f.luck < .4 ? R(1, 'Right between the eyes! Huge hit!', 24, 0) : R(0, 'It sees you coming and headbutts you.', 6, 16)],
+    ['Wings', 'wings', f => R(1, 'You tear a hole in the wing. Flying just got harder.', 14, 4, { wing:1 })],
+    ['Tail', 'tail', f => f.loud ? R(0, 'It is already angry. The tail swats your whole team.', 8, 18) : R(1, 'Off comes the tip of the tail. It cannot swat like that now.', 16, 0, { tail:1 })],
+    ['Belly', 'belly', f => f.wpn === 'chicken' ? R(1, 'You tickle its belly with the chicken. The dragon GIGGLES.', 10, 0, { kind:1, tickled:1 }) : R(1, 'A solid hit to the soft belly.', 18, 6)] ] },
+  { q:'A hooded stranger: \u201CI can help you\u2026\u201D', o:[
+    ['Trust him', 'trust', f => f.luck < .55 ? R(1, 'He is a healer! Your team feels brand new.', 0, -28, { kind:1 }) : R(0, 'He is three goblins in a cloak. They take your lunch.', 0, 14, { kind:1 })],
+    ['Rob him', 'rob', f => f.luck < .5 ? R(1, 'You find a bomb in his pocket. You throw it. Obviously.', 20, 0, { mean:1 }) : R(0, 'He is a wizard. You are a frog for a little while.', 0, 18, { mean:1 })],
+    ['Ignore him', 'ignore', f => f.guard ? R(1, 'No need: the guard you paid shows up with soup and a spear!', 14, -12) : R(0, 'He shrugs and leaves. Nothing happens. Awkward.', 0, 4)] ] },
+  { q:'The dragon takes off!', o:[
+    ['Climb on', 'climb', f => f.wing ? R(1, 'With that torn wing it can barely lift you. You bring it crashing down!', 20, 4) : R(0, 'It does a barrel roll. You do not hang on.', 0, 20)],
+    ['Throw something', 'throw', f => f.wpn === 'sword' || f.wpn === 'pan' ? R(1, 'Your ' + (f.wpn === 'pan' ? 'frying pan' : 'sword') + ' spins through the air. DIRECT HIT!', 18, 0) : R(1, 'A rock bounces off its nose. It felt that.', 8, 4)],
+    ['Insult it', 'insult', f => f.tickled ? R(0, '\u201CI thought we were friends,\u201D it sniffs, and burps fire at you.', 0, 12, { mean:1 }) : R(1, '\u201CNICE SCALES, DID YOUR MOM PICK THEM?\u201D It flies into a tower.', 16, 0, { mean:1 })] ] },
+  { q:'This is it. The final move.', o:[
+    ['Go all in', 'allin', f => null],
+    ['Show mercy', 'mercy', f => null] ] }
+];
+const BF_PATHS = BF_ROUNDS.reduce((n, r) => n * r.o.length, 1);
+const BF_END = {
+  win:['VICTORY!', 'The dragon goes down. Chat is legendary.'],
+  pet:['NEW PET!', 'The dragon curls up beside you. You have a dragon now.'],
+  flee:['IT GOT AWAY', 'The dragon flaps off, grumbling. It will be back.'],
+  lose:['DEFEAT', 'The dragon wins this one. Snacks were lost.'] };
+function bfFinal(i, f, boss, team) {
+  if (i === 0) {
+    const power = 34 + (f.wpn === 'staff' || f.wpn === 'sword' ? 8 : 0) + (f.guard ? 6 : 0) + Math.round(f.luck * 10);
+    return boss <= power ? { end:'win', r:R(1, 'Everyone charges at once. THE FINAL BLOW LANDS!', boss, 0) } : { end:'lose', r:R(0, 'You charge. It still had plenty left in it.', power, team) };
+  }
+  if (f.kind && !f.mean) return { end:'pet', r:R(1, 'You lower your weapons. The dragon sniffs your hand\u2026 and purrs.', 0, 0) };
+  if (team >= boss) return { end:'flee', r:R(1, 'It can tell you are stronger. It takes the offer and leaves.', 0, 0) };
+  return { end:'lose', r:R(0, 'Mercy? It does not remember being asked for any.', 0, team) };
+}
+/* one round, worked out from a fight s = { i, boss, team, f } and the chosen option */
+function bfStep(s, pick, luck) {
+  s.f.luck = luck; const o = BF_ROUNDS[s.i].o[pick]; let end = null, r;
+  if (s.i === BF_ROUNDS.length - 1) { const z = bfFinal(pick, s.f, s.boss, s.team); r = z.r; end = z.end; } else r = o[2](s.f);
+  Object.assign(s.f, r.set || {});
+  if (!end) r.hit = Math.round(r.hit * 1.2); s.boss = Math.max(0, s.boss - r.hit); s.team = Math.min(100, Math.max(0, s.team - r.hurt));
+  if (!end) end = s.boss <= 0 ? 'win' : s.team <= 0 ? 'lose' : null;
+  return { r, end, fx:o[1], label:o[0] };
+}
+const BF_T = { intro:12000, vote:22000, act:16000, end:18000 };
+const BF = { run:false, s:null, phase:'', until:0, votes:{}, ws:null, wsCh:'', wsOk:false, wsT:null, t:null, pubT:null, seq:0 };
+function bfCounts() { const n = (BF_ROUNDS[BF.s.i].o).map(() => 0); Object.values(BF.votes).forEach(i => { if (n[i] != null) n[i]++; }); return n; }
+function bfPub(x) {
+  if (!ref) return; const f = Object.assign({ on:true, phase:BF.phase, round:BF.s.i + 1, of:BF_ROUNDS.length, boss:BF.s.boss, team:BF.s.team, until:BF.until, len:BF_T[BF.phase], seq:BF.seq }, x);
+  BF.last = f; state.fight = f; ref.update({ fight:f }).catch(e => toast('Save failed: ' + e.message, 'err')); bfUI();
+}
+function bfNext(ms, fn) { clearTimeout(BF.t); BF.until = Date.now() + off + ms; BF.t = setTimeout(() => { if (BF.run) fn(); }, ms); }
+function bfStart() {
+  if (!ref) return toast('Pick a board first.', 'err');
+  if (!String(state.gChan || '').trim()) return toast('Set your Twitch channel on the Live tab first.', 'err');
+  if (runElse('fight')) return toast('A fight is already running on the other screen. Press Stop first.', 'err');
+  if (state.poll && state.poll.on && state.poll.state === 'open') return toast('End the chat poll first, so votes do not mix.', 'err');
+  if (state.poll && state.poll.on) plHide();
+  runClaim('fight'); BF.run = true; BF.seq = Date.now(); BF.s = { i:0, boss:100, team:100, f:{} }; BF.votes = {}; bfChat();
+  BF.phase = 'intro'; bfNext(BF_T.intro, bfVote); bfPub({ line:'A DRAGON APPEARS!', sub:'Type 1, 2, 3 or 4 in chat to decide what happens.' });
+}
+function bfVote() {
+  BF.phase = 'vote'; BF.votes = {}; BF.seq++; const r = BF_ROUNDS[BF.s.i];
+  bfNext(BF_T.vote, bfAct); bfPub({ line:r.q, opts:r.o.map(o => o[0]), votes:r.o.map(() => 0) });
+}
+function bfAct() {
+  const n = bfCounts(), top = Math.max(...n), best = n.map((v, i) => v === top ? i : -1).filter(i => i >= 0), pick = best[(Math.random() * best.length) | 0];
+  const before = BF.s.i, z = bfStep(BF.s, pick, Math.random());
+  BF.phase = 'act'; BF.seq++; BF.end = z.end;
+  bfNext(BF_T.act, () => { if (BF.end) return bfEnd(); BF.s.i++; bfVote(); });
+  bfPub({ round:before + 1, line:z.r.line, sub:(top ? 'Chat chose: ' : 'Nobody voted, so fate chose: ') + z.label, fx:z.fx, ok:!!z.r.ok, hit:z.r.hit, hurt:z.r.hurt, wpn:BF.s.f.wpn || '' });
+}
+function bfEnd() {
+  BF.phase = 'end'; BF.seq++; bfNext(BF_T.end, () => bfStop());
+  bfPub({ line:BF_END[BF.end][0], sub:BF_END[BF.end][1], end:BF.end, wpn:BF.s.f.wpn || '' });
+}
+function bfStop(quiet) {
+  const here = BF.run; BF.run = false; clearTimeout(BF.t); clearTimeout(BF.pubT); BF.pubT = null; bfClose();
+  if (quiet !== true && (here || runOf('fight') || state.fight)) { runSet('fight', null); state.fight = null; if (ref) ref.update({ fight:null }).catch(() => {}); }
+  bfUI();
+}
+function bfSkip() {
+  if (!BF.run) return runElse('fight') ? runAsk('fight', 'skip') : toast('Start a fight first.', 'err');
+  clearTimeout(BF.t); if (BF.phase === 'intro') bfVote(); else if (BF.phase === 'vote') bfAct(); else if (BF.phase === 'act') { if (BF.end) bfEnd(); else { BF.s.i++; bfVote(); } } else bfStop();
+}
+function bfVoteIn(user, text) {
+  if (!BF.run || BF.phase !== 'vote') return; const m = /^!?([1-4])$/.exec(String(text).trim()); if (!m) return;
+  const i = +m[1] - 1; if (i >= BF_ROUNDS[BF.s.i].o.length) return; BF.votes[user] = i;
+  if (!BF.pubT) BF.pubT = setTimeout(() => { BF.pubT = null; if (BF.run && BF.phase === 'vote' && ref) { const n = bfCounts(); state.fight = Object.assign({}, state.fight, { votes:n }); ref.update({ 'fight/votes':n }).catch(() => {}); bfUI(); } }, 500);
+}
+function bfClose() { clearTimeout(BF.wsT); if (BF.ws) { BF.ws.onclose = null; try { BF.ws.close(); } catch (e) {} } BF.ws = null; BF.wsCh = ''; BF.wsOk = false; }
+function bfChat() {
+  const ch = String(state.gChan || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); if (!BF.run || !ch || (BF.ws && BF.wsCh === ch)) return;
+  bfClose(); BF.wsCh = ch; const ws = BF.ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + ch); BF.wsOk = true; bfUI(); };
+  ws.onmessage = e => String(e.data).split('\r\n').forEach(l => { if (l.indexOf('PING') === 0) return ws.send('PONG :tmi.twitch.tv'); const m = /^(?:@\S+ )?:(\w+)!\S+ PRIVMSG #\w+ :(.*)$/.exec(l); if (m) bfVoteIn(m[1].toLowerCase(), m[2]); });
+  ws.onclose = () => { BF.wsOk = false; bfUI(); if (BF.ws === ws && BF.run) BF.wsT = setTimeout(() => { BF.ws = null; BF.wsCh = ''; bfChat(); }, 4000); };
+  ws.onerror = () => { try { ws.close(); } catch (e) {} };
+}
+function bfUI() {
+  const st = $('bfSt'); if (!st) return; const there = !BF.run && runElse('fight'), f = state.fight, live = (BF.run || there) && f && f.on;
+  st.textContent = !live ? 'not running' : (f.phase === 'intro' ? 'the dragon is arriving' : f.phase === 'end' ? 'finished' : 'round ' + f.round + ' of ' + f.of + (f.phase === 'vote' ? ', chat is voting' : '')) + (there ? ' (on the other screen)' : '');
+  const box = $('bfNow'); box.textContent = '';
+  if (!live) { box.textContent = 'Press Start fight when you are ready.'; return; }
+  const add = (t, b) => { const d = document.createElement(b ? 'b' : 'div'); d.textContent = t; d.style.display = 'block'; d.style.marginBottom = '6px'; box.append(d); };
+  add(f.line, true); if (f.phase === 'vote') (f.opts || []).forEach((o, i) => add((i + 1) + '. ' + o + ': ' + ((f.votes || [])[i] || 0))); else if (f.sub) add(f.sub);
+  add('Dragon ' + f.boss + '% \u00B7 Your team ' + f.team + '%');
+}
+setInterval(() => { if (BF.run) bfChat(); bfUI(); }, 2000);
 
 /* ---------- chat word cloud ---------- */
 const CW = { run:false, ws:null, wsCh:'', wsT:null, tick:null, ev:[], last:{}, sig:'' };
@@ -2554,7 +2691,7 @@ function modReset() { modClose(); Object.assign(MOD, { ch:'', who:{ w:{}, l:{} }
 function modClear() {
   if (!ref) return toast('Pick a board first.', 'err');
   MOD.clearedAt = Date.now(); MOD.who = { w:{}, l:{} };
-  if (state.poll) plHide(); if (CW.run || runOf('cloud')) cwStop(); if (GM.run || runOf('game')) gmStop();
+  if (BF.run || runOf('fight') || state.fight) bfStop(); if (state.poll) plHide(); if (CW.run || runOf('cloud')) cwStop(); if (GM.run || runOf('game')) gmStop();
   save({ clip:null, jail:null, ban:null, clearAt:Date.now() });
   if (state.cloud) ref.update({ 'cloud/on':false }); if (state.game) ref.update({ 'game/on':false });
   toast('Screen cleared', 'ok');

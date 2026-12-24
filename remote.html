@@ -98,7 +98,7 @@ function bind() {
   $('tgo').onclick = () => { if (!st.tRun) save({ tRun:true, tStart:TS }); };
   $('tpa').onclick = () => { if (st.tRun) save({ tBase:cur(), tRun:false, tStart:null }); };
   $('trs').onclick = () => save({ tBase:st.tMode === 'up' ? 0 : (st.tInit || 0), tRun:false, tStart:null });
-  $('stopfx').onclick = () => { if (!ref) return; buzz(); ref.update({ clip:null, jail:null, clearAt:Date.now(), 'cloud/on':false, 'game/on':false, run:null, 'poll/on':false }).then(() => toast('Cleared'), e => toast('Failed: ' + e.message)); };
+  $('stopfx').onclick = () => { if (!ref) return; buzz(); ref.update({ clip:null, jail:null, clearAt:Date.now(), 'cloud/on':false, 'game/on':false, run:null, fight:null, 'poll/on':false }).then(() => toast('Cleared'), e => toast('Failed: ' + e.message)); };
   $('low').onclick = () => save({ lowOn:!st.lowOn }); $('gl').onclick = () => save({ gOn:!st.gOn });
 }
 function open_(id) {
