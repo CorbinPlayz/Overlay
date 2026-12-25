@@ -2088,36 +2088,79 @@ setInterval(() => { [['fight', BF.run], ['game', GM.run], ['cloud', CW.run], ['p
 /* ---------- boss fight: chat votes 1-4, seven rounds, about five minutes ---------- */
 /* Each choice: [label, animation id, result(f)] where f holds what chat did earlier.
    result returns { ok, line, hit (to the dragon), hurt (to the team), set (remember for later) }. */
-const R = (ok, line, hit, hurt, set) => ({ ok, line, hit:hit || 0, hurt:hurt || 0, set });
+const R = (ok, lines, hit, hurt, set, v, say) => ({ ok, lines, hit:hit || 0, hurt:hurt || 0, set:set || {}, v, say });
 const BF_ROUNDS = [
-  { q:'The dragon\u2019s lair is ahead. How do we get in?', o:[
-    ['Sneak in', 'sneak', f => f.luck < .7 ? R(1, 'Not a sound. You catch the dragon mid-yawn and get a free jab!', 10, 0, { sneaky:1 }) : R(0, 'CRUNCH. You stepped on a bag of chips. The dragon is wide awake.', 0, 8)],
-    ['Charge in', 'charge', f => R(1, 'You kick the door down yelling. It works, mostly. You both get a bruise.', 12, 8, { loud:1 })],
-    ['Bribe the guard', 'bribe', f => f.luck < .6 ? R(1, 'The guard takes the gold and winks. \u201CI\u2019ll remember this.\u201D', 0, 0, { guard:1, kind:1 }) : R(0, 'The guard takes the gold\u2026 and runs away with it.', 0, 5, { broke:1 })],
-    ['Catapult', 'catapult', f => f.luck < .5 ? R(1, 'PERFECT LANDING. Straight onto the dragon\u2019s nose!', 18, 4, { loud:1 }) : R(0, 'You missed the door and hit the wall. Very heroic.', 0, 14)] ] },
-  { q:'A pile of weapons! Grab one.', o:[
-    ['Sword', 'sword', f => R(1, 'A shiny, sensible sword. One clean slash.', 12, 0, { wpn:'sword' })],
-    ['Frying pan', 'pan', f => R(1, 'BONK. It looks silly, but it is very solid.', 8, 0, { wpn:'pan' })],
-    ['Magic staff', 'staff', f => f.luck < .65 ? R(1, 'The staff hums. A bolt of lightning hits the dragon!', 20, 0, { wpn:'staff' }) : R(0, 'The staff backfires. You are now slightly crispy.', 4, 14, { wpn:'staff' })],
-    ['Rubber chicken', 'chicken', f => R(1, 'SQUEAK. The dragon is so confused it bites its own tail.', 6, 0, { wpn:'chicken' })] ] },
-  { q:'The dragon takes a deep breath. FIRE!', o:[
-    ['Block it', 'block', f => f.wpn === 'pan' ? R(1, 'The frying pan reflects the fire right back at it!', 18, 0) : f.wpn === 'chicken' ? R(0, 'You block fire with a rubber chicken. Now it is a roast chicken.', 0, 24) : R(1, 'You hide behind a barrel lid. Hot, but you made it.', 0, 10)],
-    ['Duck', 'duck', f => f.luck < .75 ? R(1, 'The flames pass right over your heads.', 0, 0) : R(0, 'You ducked. The dragon aimed low.', 0, 22)],
-    ['Spit water', 'water', f => f.wpn === 'staff' ? R(1, 'The staff turns your spit into a tidal wave. Disgusting. Effective.', 18, 0, { wet:1 }) : R(0, 'It was a very small spit. It did not help.', 0, 20, { wet:1 })] ] },
-  { q:'It\u2019s wide open! Where do we strike?', o:[
-    ['Head', 'head', f => f.sneaky || f.luck < .4 ? R(1, 'Right between the eyes! Huge hit!', 24, 0) : R(0, 'It sees you coming and headbutts you.', 6, 16)],
-    ['Wings', 'wings', f => R(1, 'You tear a hole in the wing. Flying just got harder.', 14, 4, { wing:1 })],
-    ['Tail', 'tail', f => f.loud ? R(0, 'It is already angry. The tail swats your whole team.', 8, 18) : R(1, 'Off comes the tip of the tail. It cannot swat like that now.', 16, 0, { tail:1 })],
-    ['Belly', 'belly', f => f.wpn === 'chicken' ? R(1, 'You tickle its belly with the chicken. The dragon GIGGLES.', 10, 0, { kind:1, tickled:1 }) : R(1, 'A solid hit to the soft belly.', 18, 6)] ] },
-  { q:'A hooded stranger: \u201CI can help you\u2026\u201D', o:[
-    ['Trust him', 'trust', f => f.luck < .55 ? R(1, 'He is a healer! Your team feels brand new.', 0, -28, { kind:1 }) : R(0, 'He is three goblins in a cloak. They take your lunch.', 0, 14, { kind:1 })],
-    ['Rob him', 'rob', f => f.luck < .5 ? R(1, 'You find a bomb in his pocket. You throw it. Obviously.', 20, 0, { mean:1 }) : R(0, 'He is a wizard. You are a frog for a little while.', 0, 18, { mean:1 })],
-    ['Ignore him', 'ignore', f => f.guard ? R(1, 'No need: the guard you paid shows up with soup and a spear!', 14, -12) : R(0, 'He shrugs and leaves. Nothing happens. Awkward.', 0, 4)] ] },
-  { q:'The dragon takes off!', o:[
-    ['Climb on', 'climb', f => f.wing ? R(1, 'With that torn wing it can barely lift you. You bring it crashing down!', 20, 4) : R(0, 'It does a barrel roll. You do not hang on.', 0, 20)],
-    ['Throw something', 'throw', f => f.wpn === 'sword' || f.wpn === 'pan' ? R(1, 'Your ' + (f.wpn === 'pan' ? 'frying pan' : 'sword') + ' spins through the air. DIRECT HIT!', 18, 0) : R(1, 'A rock bounces off its nose. It felt that.', 8, 4)],
-    ['Insult it', 'insult', f => f.tickled ? R(0, '\u201CI thought we were friends,\u201D it sniffs, and burps fire at you.', 0, 12, { mean:1 }) : R(1, '\u201CNICE SCALES, DID YOUR MOM PICK THEM?\u201D It flies into a tower.', 16, 0, { mean:1 })] ] },
-  { q:'This is it. The final move.', o:[
+  { q:f => 'The dragon\u2019s lair is ahead. How do we get in?', o:[
+    ['Sneak in', 'sneak', f => f.luck < .68
+      ? R(1, ['Not a sound. You catch the dragon mid-yawn and get a free jab!', 'You tiptoe past a pile of bones and poke it right on the nose.'], 11, 0, { sneaky:1 }, 'hit', ['OW! Who invited you?', 'I was NAPPING.'])
+      : R(0, ['CRUNCH. You stepped on a bag of chips. The dragon is wide awake.', 'Somebody\u2019s phone goes off. Full volume.'], 0, 9, {}, 'crunch', ['Those were MY chips.', 'Nice ringtone. Now burn.'])],
+    ['Charge in', 'charge', f => f.luck < .75
+      ? R(1, ['You kick the door down yelling. It works, mostly.', 'Full speed, zero plan. You smack it before it can stand up.'], 13, 8, { loud:1 }, 'hit', ['We have a DOORBELL.', 'So rude!'])
+      : R(0, ['You trip on the welcome mat and slide into its foot.', 'The door was a \u201Cpull\u201D door. You hit it at full speed.'], 3, 13, { loud:1 }, 'slip', ['Ha! Ten out of ten.', 'Did you just bow to me?'])],
+    ['Bribe the guard', 'bribe', f => f.luck < .6
+      ? R(1, ['The guard takes the gold and winks. \u201CI\u2019ll remember this.\u201D', 'The guard counts it twice. \u201CI never saw you. Good luck.\u201D'], 0, 0, { guard:1, kind:1 }, 'wink', ['Gary? Who are you talking to?', 'I should pay that guard more.'])
+      : R(0, ['The guard takes the gold\u2026 and runs away with it.', 'The guard says \u201CThanks!\u201D and quits on the spot.'], 0, 5, { broke:1 }, 'run', ['Good help is so hard to find.', 'He owed me money too.'])],
+    ['Catapult', 'catapult', f => f.luck < .5
+      ? R(1, ['PERFECT LANDING. Straight onto the dragon\u2019s nose!', 'You fly in screaming and land boots first on its face.'], 19, 4, { loud:1, bump:1 }, 'nose', ['MY NOSE!', 'Where did you even come from?!'])
+      : R(0, ['You missed the door and hit the wall. Very heroic.', 'Straight into the window. The window wins.'], 0, 14, {}, 'splat', ['Was that the whole plan?', 'Take your time. I\u2019ll wait.'])] ] },
+  { q:f => f.sneaky ? 'While it rubs its nose, you find its weapon pile!' : f.broke ? 'Broke, but not done. A pile of free weapons!' : 'A pile of weapons! Grab one.', o:[
+    ['Sword', 'sword', f => f.luck < .78
+      ? R(1, ['A shiny, sensible sword. One clean slash.', 'Finally, a normal choice. Swish! It leaves a mark.'], 13, 0, { wpn:'sword' }, 'slash', ['Hey, that\u2019s MY sword.', 'Ouch. Boring, but ouch.'])
+      : R(0, ['The sword is stuck in a rock. You pull\u2026 and bring the rock with it.', 'Stuck! You swing sword, rock and all.'], 6, 4, { wpn:'sword' }, 'stuck', ['Chosen one? I think not.', 'Put my rock back.'])],
+    ['Frying pan', 'pan', f => f.luck < .75
+      ? R(1, ['BONK. It looks silly, but it is very solid.', 'The pan rings like a church bell off its skull.'], 10, 0, { wpn:'pan', bump:1 }, 'bonk', ['Is that a PAN?', 'Why does that hurt so much?'])
+      : R(1, ['There are still eggs in the pan. The dragon eats them and calms down.', 'You offer breakfast first. It was very good breakfast.'], 4, -8, { wpn:'pan', kind:1 }, 'eggs', ['\u2026needs salt. Thank you though.', 'Nobody ever cooks for me.'])],
+    ['Magic staff', 'staff', f => f.luck < .65
+      ? R(1, ['The staff hums. A bolt of lightning hits the dragon!', 'You say a word you made up. Lightning agrees with it.'], 20, 0, { wpn:'staff' }, 'zap', ['My scales are all tingly!', 'That is CHEATING.'])
+      : R(0, ['The staff backfires. You are now slightly crispy.', 'Wrong end. You were holding the wrong end.'], 4, 14, { wpn:'staff', soot:1 }, 'fizzle', ['Ha! Did you read the manual?', 'Nice hair.'])],
+    ['Rubber chicken', 'chicken', f => f.luck < .75
+      ? R(1, ['SQUEAK. The dragon is so confused it bites its own tail.', 'You squeak it once. The dragon\u2019s whole brain stops.'], 8, 0, { wpn:'chicken' }, 'squeak', ['What IS that noise?!', 'I\u2019m scared and I don\u2019t know why.'])
+      : R(1, ['The chicken lays a golden egg. The egg explodes. HUGE!', 'Plot twist: the chicken is magic. BOOM!'], 22, 0, { wpn:'chicken', soot:1 }, 'egg', ['THE CHICKEN?!', 'Nobody warned me about the chicken.'])] ] },
+  { q:f => f.kind ? 'It hesitates\u2026 then takes a deep breath. FIRE!' : 'The dragon takes a deep breath. FIRE!', o:[
+    ['Block it', 'block', f => f.wpn === 'pan' ? R(1, ['The frying pan reflects the fire right back at it!', 'Return to sender! The pan throws the fire back.'], 18, 0, {}, 'reflect', ['HOT! HOT! HOT!', 'Who MADE that pan?'])
+      : f.wpn === 'chicken' ? R(0, ['You block fire with a rubber chicken. Now it is a roast chicken.', 'The chicken did its best. Rest in gravy.'], 0, 22, { soot:1 }, 'roast', ['Mmm. Smells amazing.', 'Dinner AND a show.'])
+      : f.wpn === 'staff' ? R(1, ['The staff puts up a magic bubble. Not even warm.', 'A shield of light! The flames slide right off.'], 6, 0, {}, 'bubble', ['No fair. Pop it!', 'My best fire\u2026 gone.'])
+      : f.wpn === 'sword' && f.luck < .5 ? R(1, ['You slice the fireball in half. Unbelievably cool.', 'One swing and the fire splits around you.'], 12, 0, {}, 'slice', ['Okay, that was cool.', 'Do that again. No, don\u2019t.'])
+      : R(1, ['You hide behind a barrel lid. Hot, but you made it.', 'A barrel lid saves the day. Barely.'], 0, 10, { soot:1 }, 'lid', ['Come out of there!', 'You\u2019re a little toasty.'])],
+    ['Duck', 'duck', f => f.luck < .72
+      ? R(1, ['The flames pass right over your heads. You sneak in a kick while it coughs.', 'Flat on the floor! It runs out of breath and coughs.'], 7, 0, {}, 'miss', ['*cough* *wheeze*', 'Stand still!'])
+      : R(0, ['You ducked. The dragon aimed low.', 'It saw that coming.'], 0, 22, { soot:1 }, 'low', ['I practiced that one.', 'Every time. They always duck.'])],
+    ['Spit water', 'water', f => f.wpn === 'staff' ? R(1, ['The staff turns your spit into a tidal wave. Disgusting. Effective.', 'Magic plus spit equals a flood.'], 19, 0, { wet:1 }, 'tidal', ['EWWW.', 'I just dried off!'])
+      : f.luck < .4 ? R(1, ['Your tiny spit goes right up its nose. It sneezes the fire out!', 'Bullseye, straight into a nostril. AH\u2026CHOO!'], 9, 0, { wet:1 }, 'sneeze', ['AH\u2026 AH\u2026 CHOO!', 'That is SO gross.'])
+      : R(0, ['It was a very small spit. It did not help.', 'You needed a bucket. You had a mouthful.'], 0, 19, { wet:1, soot:1 }, 'tiny', ['Was that supposed to do something?', 'Adorable.'])] ] },
+  { q:f => f.wet ? 'It\u2019s soaked and grumpy. Where do we strike?' : 'It\u2019s wide open! Where do we strike?', o:[
+    ['Head', 'head', f => f.sneaky || f.luck < .42
+      ? R(1, ['Right between the eyes! Huge hit!', 'You leap up and bop it on the forehead.'], 23, 0, { bump:1 }, 'hit', ['I see two of you\u2026', 'Is that a lump? Is there a lump?'])
+      : R(0, ['It sees you coming and headbutts you.', 'You jump. Its forehead jumps harder.'], 6, 16, {}, 'butt', ['I have a very hard head.', 'Boop.'])],
+    ['Wings', 'wings', f => f.luck < .75
+      ? R(1, ['You tear a hole in the wing. Flying just got harder.', 'RIIIP. That wing will need patching.'], 14, 4, { wing:1 }, 'rip', ['I JUST had those cleaned!', 'My wing!'])
+      : R(0, ['One big flap and your whole team goes tumbling.', 'You grab for the wing. The wind grabs you.'], 3, 15, {}, 'gust', ['Bye bye!', 'Feel the breeze.'])],
+    ['Tail', 'tail', f => f.loud && f.luck < .6
+      ? R(0, ['It is already angry. The tail swats your whole team.', 'WHACK. The tail was waiting for you.'], 6, 18, {}, 'whack', ['You woke me up. Remember?', 'Home run!'])
+      : R(1, ['Off comes the tip of the tail. It cannot swat like that now.', 'Snip! A souvenir for the team.'], 16, 0, { tail:1 }, 'snip', ['That was my favorite bit!', 'It\u2019ll grow back. Probably.'])],
+    ['Belly', 'belly', f => f.wpn === 'chicken' ? R(1, ['You tickle its belly with the chicken. The dragon GIGGLES.', 'Tickle attack! It can\u2019t stop laughing.'], 10, 0, { kind:1, tickled:1 }, 'tickle', ['Hee hee! STOP! Okay, don\u2019t stop.', 'Ha ha ha! No fair!'])
+      : f.wpn === 'pan' ? R(1, ['GONG. Its belly rings like a drum.', 'The pan bounces off its tummy. BWOOONG.'], 15, 3, {}, 'gong', ['My lunch moved.', 'Urp.'])
+      : R(1, ['A solid hit to the soft belly.', 'Right in the tummy. It folds in half.'], 18, 6, {}, 'oof', ['Oof. I just ate.', 'Below the belt!'])] ] },
+  { q:f => f.broke ? 'A hooded stranger, jingling suspiciously: \u201CI can help\u2026\u201D' : 'A hooded stranger: \u201CI can help you\u2026\u201D', o:[
+    ['Trust him', 'trust', f => f.luck < .58
+      ? R(1, ['He is a healer! Your team feels brand new.', 'He waves a sandwich around and somehow everyone is healed.'], 0, -28, { kind:1 }, 'heal', ['Hey! No healing!', 'Where\u2019s MY healer?'])
+      : R(0, ['He is three goblins in a cloak. They take your lunch.', 'The cloak falls open: goblins. So many goblins.'], 0, 14, { kind:1 }, 'goblins', ['Ha! Even I knew that.', 'Those are my cousins.'])],
+    ['Rob him', 'rob', f => f.luck < .5
+      ? R(1, ['You find a bomb in his pocket. You throw it. Obviously.', 'His bag is full of fireworks. Not for long.'], 20, 0, { mean:1 }, 'bomb', ['WHO CARRIES THAT?!', 'My ears are ringing!'])
+      : R(0, ['He is a wizard. You are a frog for a little while.', '\u201CRude,\u201D he says, and waves his hand. Ribbit.'], 0, 18, { mean:1 }, 'frog', ['Aww, a snack.', 'Green suits you.'])],
+    ['Ignore him', 'ignore', f => f.guard ? R(1, ['No need: the guard you paid shows up with soup and a spear!', 'Here comes your guard, with soup! Best gold you ever spent.'], 14, -12, {}, 'soup', ['GARY?! You TRAITOR.', 'Is that my good soup?'])
+      : f.broke ? R(1, ['It is your runaway guard! He feels bad and gives the gold back, plus a potion.', '\u201CSorry about earlier.\u201D Your old guard hands you a potion.'], 0, -18, { guard:1 }, 'sorry', ['Make up your mind, Gary.', 'Now he has a conscience?'])
+      : R(0, ['He shrugs and leaves. Nothing happens. Awkward.', 'He waits. You wait. He goes home.'], 0, 4, {}, 'shrug', ['\u2026was that important?', 'Awkward.'])] ] },
+  { q:f => f.wing ? 'It tries to take off on that torn wing!' : 'The dragon takes off!', o:[
+    ['Climb on', 'climb', f => f.wing ? R(1, ['With that torn wing it can barely lift you. You bring it crashing down!', 'Too heavy! One good wing is not enough. CRASH.'], 21, 4, {}, 'down', ['Ow, ow, everything.', 'Get OFF!'])
+      : f.luck < .25 ? R(1, ['You hang on for dear life and yank a scale loose!', 'Yee-haw! You ride it straight into a cliff.'], 18, 6, {}, 'down', ['I am not a pony!', 'That was my lucky scale.'])
+      : R(0, ['It does a barrel roll. You do not hang on.', 'Loop the loop. You leave at the top.'], 0, 20, {}, 'roll', ['Keep your arms inside the ride!', 'Wheee!'])],
+    ['Throw something', 'throw', f => f.wpn === 'sword' || f.wpn === 'pan' ? R(1, ['Your weapon spins through the air. DIRECT HIT!', 'A perfect throw. It never saw it coming.'], 18, 0, {}, 'weapon', ['Who throws THAT?', 'Hey! Catch! No, ow.'])
+      : f.wpn === 'chicken' ? R(1, ['The chicken goes out, squeaks, and comes back. A boomerang chicken!', 'Twice the squeak, twice the damage.'], 15, 0, {}, 'boomerang', ['It came BACK?!', 'Make the bird stop.'])
+      : R(1, ['A rock bounces off its nose. It felt that.', 'You throw the only thing left: a rock.'], 8, 4, {}, 'rock', ['A rock? Really?', 'I collect those, thanks.'])],
+    ['Insult it', 'insult', f => f.tickled ? R(0, ['\u201CI thought we were friends,\u201D it sniffs, and burps fire at you.', 'Its lip wobbles. Then comes the fire.'], 0, 12, { mean:1, soot:1 }, 'sniff', ['I thought we had a moment.', 'You\u2019re just like the others.'])
+      : R(1, ['\u201CNICE SCALES, DID YOUR MOM PICK THEM?\u201D It flies into a tower.', '\u201CEVEN THE CHICKEN HAS BETTER BREATH!\u201D It loses it and crashes.'], 16, 0, { mean:1, bump:1 }, 'mad', ['SHE DID AND THEY\u2019RE LOVELY!', 'TAKE THAT BACK!'])] ] },
+  { q:f => 'This is it. The final move.', o:[
     ['Go all in', 'allin', f => null],
     ['Show mercy', 'mercy', f => null] ] }
 ];
@@ -2127,25 +2170,39 @@ const BF_END = {
   pet:['NEW PET!', 'The dragon curls up beside you. You have a dragon now.'],
   flee:['IT GOT AWAY', 'The dragon flaps off, grumbling. It will be back.'],
   lose:['DEFEAT', 'The dragon wins this one. Snacks were lost.'] };
+/* one line about how this particular run went */
+function bfStory(f, end) {
+  const hero = { pan:'the frying pan', chicken:'the rubber chicken', sword:'a very normal sword', staff:'the magic staff' }[f.wpn];
+  const bits = [];
+  if (hero) bits.push((end === 'lose' ? 'Last seen holding ' : 'Hero of the day: ') + hero + '.');
+  if (f.guard) bits.push('Gary the guard gets a raise.'); else if (f.broke) bits.push('The gold was never recovered.');
+  else if (f.tickled) bits.push('The dragon is still giggling.'); else if (f.tail) bits.push('You kept the tail tip.');
+  return bits.join(' ');
+}
 function bfFinal(i, f, boss, team) {
   if (i === 0) {
     const power = 34 + (f.wpn === 'staff' || f.wpn === 'sword' ? 8 : 0) + (f.guard ? 6 : 0) + Math.round(f.luck * 10);
-    return boss <= power ? { end:'win', r:R(1, 'Everyone charges at once. THE FINAL BLOW LANDS!', boss, 0) } : { end:'lose', r:R(0, 'You charge. It still had plenty left in it.', power, team) };
+    return boss <= power
+      ? { end:'win', r:R(1, ['Everyone charges at once. THE FINAL BLOW LANDS!', 'All together now! The hit heard across the kingdom.'], boss, 0, {}, 'win', ['I\u2026 should have\u2026 stayed in bed.', 'Tell my hoard\u2026 I loved it.']) }
+      : { end:'lose', r:R(0, ['You charge. It still had plenty left in it.', 'Brave. Very brave. Not enough.'], power, team, {}, 'short', ['Was that everything you had?', 'My turn.']) };
   }
-  if (f.kind && !f.mean) return { end:'pet', r:R(1, 'You lower your weapons. The dragon sniffs your hand\u2026 and purrs.', 0, 0) };
-  if (team >= boss) return { end:'flee', r:R(1, 'It can tell you are stronger. It takes the offer and leaves.', 0, 0) };
-  return { end:'lose', r:R(0, 'Mercy? It does not remember being asked for any.', 0, team) };
+  if (f.kind && !f.mean) return { end:'pet', r:R(1, ['You lower your weapons. The dragon sniffs your hand\u2026 and purrs.', 'You sit down next to it. Slowly, it puts its head in your lap.'], 0, 0, {}, 'pet', ['\u2026can you scratch behind the horns?', 'Fine. But I get the big pillow.']) };
+  if (team >= boss) return { end:'flee', r:R(1, ['It can tell you are stronger. It takes the offer and leaves.', 'It looks at you, looks at its bruises, and nods.'], 0, 0, {}, 'flee', ['I was leaving anyway.', 'You haven\u2019t seen the last of me.']) };
+  return { end:'lose', r:R(0, ['Mercy? It does not remember being asked for any.', 'You offer peace. It offers fire.'], 0, team, {}, 'lose', ['No.', 'How about\u2026 no.']) };
 }
 /* one round, worked out from a fight s = { i, boss, team, f } and the chosen option */
 function bfStep(s, pick, luck) {
   s.f.luck = luck; const o = BF_ROUNDS[s.i].o[pick]; let end = null, r;
   if (s.i === BF_ROUNDS.length - 1) { const z = bfFinal(pick, s.f, s.boss, s.team); r = z.r; end = z.end; } else r = o[2](s.f);
-  Object.assign(s.f, r.set || {});
-  if (!end) r.hit = Math.round(r.hit * 1.2); s.boss = Math.max(0, s.boss - r.hit); s.team = Math.min(100, Math.max(0, s.team - r.hurt));
+  Object.assign(s.f, r.set);
+  if (!end) r.hit = Math.round(r.hit * 1.15);
+  s.boss = Math.max(0, s.boss - r.hit); s.team = Math.min(100, Math.max(0, s.team - r.hurt));
   if (!end) end = s.boss <= 0 ? 'win' : s.team <= 0 ? 'lose' : null;
-  return { r, end, fx:o[1], label:o[0] };
+  const k = (Math.random() * 2) | 0;
+  return { r, end, fx:o[1], label:o[0], line:r.lines[k], say:r.say[k] };
 }
-const BF_T = { intro:12000, vote:22000, act:16000, end:18000 };
+const bfMarks = f => ['wing', 'tail', 'wet', 'guard', 'soot', 'bump'].filter(k => f[k]).join(' ');
+const BF_T = { intro:12000, vote:23000, act:14000, end:18000 };
 const BF = { run:false, s:null, phase:'', until:0, votes:{}, ws:null, wsCh:'', wsOk:false, wsT:null, t:null, pubT:null, seq:0 };
 function bfCounts() { const n = (BF_ROUNDS[BF.s.i].o).map(() => 0); Object.values(BF.votes).forEach(i => { if (n[i] != null) n[i]++; }); return n; }
 function bfPub(x) {
@@ -2164,18 +2221,18 @@ function bfStart() {
 }
 function bfVote() {
   BF.phase = 'vote'; BF.votes = {}; BF.seq++; const r = BF_ROUNDS[BF.s.i];
-  bfNext(BF_T.vote, bfAct); bfPub({ line:r.q, opts:r.o.map(o => o[0]), votes:r.o.map(() => 0) });
+  bfNext(BF_T.vote, bfAct); bfPub({ line:r.q(BF.s.f), wpn:BF.s.f.wpn || '', marks:bfMarks(BF.s.f), opts:r.o.map(o => o[0]), votes:r.o.map(() => 0) });
 }
 function bfAct() {
   const n = bfCounts(), top = Math.max(...n), best = n.map((v, i) => v === top ? i : -1).filter(i => i >= 0), pick = best[(Math.random() * best.length) | 0];
-  const before = BF.s.i, z = bfStep(BF.s, pick, Math.random());
+  const before = BF.s.i, was = bfMarks(BF.s.f), z = bfStep(BF.s, pick, Math.random());
   BF.phase = 'act'; BF.seq++; BF.end = z.end;
   bfNext(BF_T.act, () => { if (BF.end) return bfEnd(); BF.s.i++; bfVote(); });
-  bfPub({ round:before + 1, line:z.r.line, sub:(top ? 'Chat chose: ' : 'Nobody voted, so fate chose: ') + z.label, fx:z.fx, ok:!!z.r.ok, hit:z.r.hit, hurt:z.r.hurt, wpn:BF.s.f.wpn || '' });
+  bfPub({ round:before + 1, line:z.line, say:z.say, v:z.r.v, was, marks:bfMarks(BF.s.f), sub:(top ? 'Chat chose: ' : 'Nobody voted, so fate chose: ') + z.label, fx:z.fx, ok:!!z.r.ok, hit:z.r.hit, hurt:z.r.hurt, wpn:BF.s.f.wpn || '' });
 }
 function bfEnd() {
   BF.phase = 'end'; BF.seq++; bfNext(BF_T.end, () => bfStop());
-  bfPub({ line:BF_END[BF.end][0], sub:BF_END[BF.end][1], end:BF.end, wpn:BF.s.f.wpn || '' });
+  bfPub({ line:BF_END[BF.end][0], sub:(BF_END[BF.end][1] + ' ' + bfStory(BF.s.f, BF.end)).trim(), end:BF.end, wpn:BF.s.f.wpn || '', marks:bfMarks(BF.s.f) });
 }
 function bfStop(quiet) {
   const here = BF.run; BF.run = false; clearTimeout(BF.t); clearTimeout(BF.pubT); BF.pubT = null; bfClose();
