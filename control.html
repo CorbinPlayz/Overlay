@@ -263,11 +263,11 @@
           <p class="hint" style="margin-top:0">Instantly removes effects, the jail, the ban hammer, raid animations, clips, polls, the word cloud and the word game from the stream. Scoreboard, timer and goal stay.</p>
           <button type="button" class="danger big-btn" onclick="modClear()">CLEAR THE SCREEN</button></div>
         <div class="panel"><h2>Jail on timeout</h2>
-          <p class="hint" style="margin-top:0">When someone is timed out, jail bars slam down with their name and a lock with the time for 5 seconds. 1-second timeouts do not show. Keep this panel open while you stream.</p>
+          <p class="hint" style="margin-top:0">When someone is timed out, a little prisoner is thrown in a 3D cell and the door slams shut, with their name and the time, for 5 seconds. 1-second timeouts do not show. Keep this panel open while you stream.</p>
           <button type="button" class="jailon" data-snd="toggle" onclick="save({jailOn:!state.jailOn})">Jail on</button><button type="button" onclick="modJail('test_viewer',600)">Test the jail</button>
           <div data-move="jail"></div></div>
         <div class="panel"><h2>Ban hammer</h2>
-          <p class="hint" style="margin-top:0">When someone is banned from your chat, a giant hammer smashes down and squishes their name flat. It only plays for permanent bans, not timeouts. Keep this panel open while you stream.</p>
+          <p class="hint" style="margin-top:0">When someone is banned from your chat, a short film plays: the lights go out, a giant 3D hammer swings down, and their name shatters in slow motion. It lasts about 6 seconds. It only plays for permanent bans, not timeouts. Keep this panel open while you stream.</p>
           <button type="button" class="banon" data-snd="toggle" onclick="save({banOn:!state.banOn})">Ban hammer on</button><button type="button" onclick="modBan('test_viewer')">Test the ban hammer</button></div>
         <div class="panel"><h2>Recent timeouts <small id="modSt">not connected</small></h2><div id="modList" class="hint">No timeouts since this panel was opened.</div></div>
       </section>
@@ -849,7 +849,7 @@ const MVK = {
     home() { return { x:.5, y:.5 }; }, label() { return 'Default position (center)'; }, reset:{} },
   sg:{ name:'challenge', kx:'sgMx', ky:'sgMy', m:() => [40, 40, 40], size() { return { w:640, h:+state.sgMins > 0 ? 250 : 170 }; },
     home() { return { x:(40 + 320) / 1920, y:(40 + 125) / 1080 }; }, label() { return 'Default position (top left)'; }, reset:{} },
-  jail:{ name:'jail', kx:'jMx', ky:'jMy', m:() => [40, 40, 40], size() { return { w:360, h:372 }; },
+  jail:{ name:'jail', kx:'jMx', ky:'jMy', m:() => [40, 40, 40], size() { return { w:460, h:414 }; },
     home() { return { x:(1920 - 40 - 180) / 1920, y:(200 + 165) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
   goal:{ name:'follower goal', kx:'gMx', ky:'gMy', m:() => state.gStyle === 'classic' ? [0, 0, 0] : [80, 60, 90], size:gSize,
     home() { const z = MVK.goal.size(), p = state.gPos || 'br', y = (1080 - 90 - z.h / 2) / 1080; return p === 'c' ? { x:.5, y:.5 } : p === 'bl' ? { x:(80 + z.w / 2) / 1920, y } : { x:(1920 - 80 - z.w / 2) / 1920, y }; },

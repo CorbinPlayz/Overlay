@@ -16,6 +16,12 @@ Overlay is clear sheets laid over the game, so every page is built from them. Th
 - `season.js` turns the Christmas look on from December 1 to January 15 on the website. The stream overlay never changes with the season. Add `?xmas=1` or `?xmas=0` to preview.
 - `fonts/` holds Archivo (see `fonts/LICENSE.txt`), so nothing loads from Google Fonts.
 
+## Ban hammer and jail films
+`cinema.js` draws both in real 3D (three.js, a small copy in `vendor/`). The stream overlay loads it a few seconds after it opens. On a computer without a working graphics chip, or if OBS has browser hardware acceleration turned off, the older flat versions play instead.
+
+- Preview: `board.html?id=NAME&cine=1` forces 3D, `&cine=0` forces the flat versions.
+- `fonts/letters3d.json` holds the letter shapes for the stone names, made from Archivo.
+
 ## Control panel menu
 Live, Scoreboard, Alerts, Chat fun, Moderation, Look & sound, Help (and Admin for the admin account).
 
