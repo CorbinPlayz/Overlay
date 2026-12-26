@@ -38,11 +38,13 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(380px, 1
 .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
 .row input[type=text] { flex:1; min-width:110px; }
 .hint { color:var(--mu); font-size:12px; margin:6px 0 0; }
-.lock { position:fixed; inset:0; background:rgba(14,17,22,.96); z-index:50; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; }
+.side { position:relative; min-height:0; display:flex; flex-direction:column; }
+.side .col { flex:1; }
+.lock { position:absolute; inset:0; border-radius:12px; background:rgba(14,17,22,.96); z-index:50; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; }
 .lock.hide { display:none; }
 .lock div { max-width:420px; }
 .lock h2 { margin:0 0 8px; }
-@media (max-width:900px) { main { grid-template-columns:1fr; overflow:auto; } .col { overflow:visible; } .ctlwrap { height:80vh; } }
+@media (max-width:900px) { main { grid-template-columns:1fr; overflow:auto; } .side { min-height:260px; } .col { overflow:visible; } .ctlwrap { height:80vh; } }
 </style>
 </head>
 <body>
@@ -58,6 +60,7 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(380px, 1
 <main>
   <div class="ctlwrap"><iframe id="ctl" src="control.html?portal=1" allow="autoplay; clipboard-write" title="Control panel"></iframe></div>
 
+  <div class="side">
   <div class="col">
     <div class="card">
       <h2>Stream overlay <span class="sp"></span>
@@ -94,13 +97,13 @@ main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(380px, 1
       </div>
     </div>
   </div>
-</main>
-
 <div class="lock" id="lock"><div>
   <h2 id="lockT">Admin account only</h2>
-  <p class="hint" id="lockP" style="font-size:14px">Sign in on the left with the admin account to open the test portal.</p>
+  <p class="hint" id="lockP" style="font-size:14px">Sign in to the control panel (left side, or above on a narrow window) with the admin account to open the test tools.</p>
   <p class="hint">Only the admin account can use this page. Other accounts see the normal control panel.</p>
 </div></div>
+  </div>
+</main>
 
 <script>
 (function () {
