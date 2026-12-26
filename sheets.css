@@ -25,7 +25,7 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;color
 .stk-t::before{content:"";position:absolute;inset:-10px -2px -6px}
 .stk-s.on .stk-t{background:var(--c);color:var(--onink)}
 .stk-t:focus-visible{outline:3px solid #fff;outline-offset:2px}
-@media(hover:hover) and (pointer:fine){.stk-t:hover{filter:brightness(1.14)}.stk-s:has(.stk-t:hover){transform:translateZ(calc(var(--u)*var(--gap)*var(--z))) translateY(-5%)}}
+@media(hover:hover) and (pointer:fine){.stk-t:hover{filter:brightness(1.14)}.stk-s:not(.on):has(.stk-t:hover){transform:translateZ(calc(var(--u)*var(--gap)*var(--z))) translateY(-15.5%)}.stk.flat .stk-s:has(.stk-t:hover){transform:translateZ(calc(var(--z)*.5px))}}
 .stk.flat .stk-w{transform:none}
 .stk.flat .stk-s{transform:translateZ(calc(var(--z)*.5px))}
 .stk.flat .stk-f{background:none;border-color:transparent;box-shadow:none}.stk.flat .stk-f::after{opacity:0}

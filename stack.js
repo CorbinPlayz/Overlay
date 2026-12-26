@@ -3,8 +3,8 @@
 function Stack(el, layers, onPick) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)'), n = layers.length;
   const PIC = `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<g class="pcD"><rect width="320" height="180" fill="#f7b267"/><rect width="320" height="70" fill="#f4845f"/><circle cx="222" cy="78" r="34" fill="#ffe29a"/>
-<path d="M0 104 46 70 84 98 132 58 190 104 236 82 320 112V180H0Z" fill="#c8553d"/><path d="M0 128Q60 104 120 126T240 122T320 130V180H0Z" fill="#3f7d6e"/><path d="M0 150Q80 132 170 150T320 146V180H0Z" fill="#245c55"/>
+<g class="pcD"><rect width="320" height="180" fill="#a9d8dc"/><rect width="320" height="70" fill="#74bccb"/><circle cx="222" cy="78" r="34" fill="#fff0b8"/>
+<path d="M0 104 46 70 84 98 132 58 190 104 236 82 320 112V180H0Z" fill="#4f97a3"/><path d="M0 128Q60 104 120 126T240 122T320 130V180H0Z" fill="#3f7d6e"/><path d="M0 150Q80 132 170 150T320 146V180H0Z" fill="#245c55"/>
 <g fill="#1b4742"><path d="M30 146 40 112 50 146ZM48 150 56 124 64 150ZM270 144 281 106 292 144Z"/></g></g>
 <g class="pcN"><rect width="320" height="180" fill="#1f5063"/><rect width="320" height="62" fill="#173f52"/><circle cx="222" cy="52" r="20" fill="#fdf3cf"/><g fill="#fff" opacity=".8"><circle cx="30" cy="24" r="1"/><circle cx="82" cy="40" r="1.2"/><circle cx="140" cy="18" r="1"/><circle cx="276" cy="26" r="1.2"/><circle cx="180" cy="34" r=".8"/></g>
 <path d="M0 104 46 70 84 98 132 58 190 104 236 82 320 112V180H0Z" fill="#6fa3ad"/><path d="M132 58 151 73 140 76 130 71 118 77 112 75ZM46 70 60 80 50 84 40 80 30 82Z" fill="#fff"/><path d="M0 128Q60 104 120 126T240 122T320 130V180H0Z" fill="#cfe4e4"/><path d="M0 150Q80 132 170 150T320 146V180H0Z" fill="#f3f8f6"/>
