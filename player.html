@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Clip Player</title>
+<link rel="stylesheet" href="sheets.css">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eaf9ff;font:24px 'Segoe UI',Arial,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f6f1e4;font:24px Archivo,'Segoe UI',Arial,sans-serif}
 body{display:flex;align-items:center;justify-content:center}
 iframe{border:0;width:min(var(--w),calc(var(--h) * 16 / 9));height:min(var(--h),calc(var(--w) * 9 / 16))}
 iframe.tall{width:min(var(--w),calc(var(--h) * 9 / 16));height:min(var(--h),calc(var(--w) * 16 / 9))}
-:root{--w:94vw;--h:86vh;--acc:#19e3ff}
+:root{--w:94vw;--h:86vh;--acc:#ffc940}
 /* Instagram: show only the video area of their embed. These numbers are estimates:
    IG_W embed width, IG_TOP header height, IG_H video height. */
 #box{display:flex;flex-direction:column;align-items:center;gap:1vh}
@@ -16,12 +17,12 @@ iframe.tall{width:min(var(--w),calc(var(--h) * 9 / 16));height:min(var(--h),calc
 #box iframe,.crop{box-sizing:border-box}
 .line>iframe,.line>.crop{outline:3px solid var(--acc)}
 .glow>iframe,.glow>.crop{outline:3px solid var(--acc);box-shadow:0 0 28px 6px var(--acc)}
-#tag{padding:.2em 1em;border-bottom:3px solid var(--acc);background:#060a18;font-weight:700}
+#tag{padding:.2em 1em;border-bottom:3px solid var(--acc);background:#0f2c33;font-weight:700}
 .zoom{animation:zoom .6s cubic-bezier(.2,1.4,.4,1) both}.slide{animation:slide .5s ease-out both}
 @keyframes zoom{from{opacity:0;transform:scale(.2)}}@keyframes slide{from{opacity:0;transform:translateY(60vh)}}
 .crop{position:relative;overflow:hidden;flex:none}
 .crop iframe,.crop iframe.tall{position:absolute;left:0;top:0;transform-origin:0 0}
-#note{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:#060a18;font-size:16px;text-align:center;z-index:3}#start{position:fixed;inset:0;z-index:2;border:0;background:#050914;color:inherit;font:inherit;cursor:pointer}
+#note{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:#0f2c33;font-size:16px;text-align:center;z-index:3}#start{position:fixed;inset:0;z-index:2;border:0;background:#0f2c33;color:inherit;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -88,7 +89,7 @@ if (BID) firebase.database().ref('boards/' + BID).on('value', snap => {
   const ok = !first && ready && c && d.clipWhere === 'player' && (c.site === 'YouTube' ? /^[\w-]{11}$/ : c.site === 'TikTok' ? /^\d+$/ : c.site === 'Instagram' ? /^[\w-]{5,40}$/ : /^$/).test(c.id);
   clearTimeout(maxT); box.replaceChildren(); box.className = ''; if (!ok) return;
   const z = Math.min(100, Math.max(50, +d.clipSize || 100)) / 100, root = document.documentElement.style;
-  root.setProperty('--w', 94 * z + 'vw'); root.setProperty('--h', 86 * z + 'vh'); root.setProperty('--acc', d.cAcc || '#19e3ff'); box.dataset.size = z * 100;
+  root.setProperty('--w', 94 * z + 'vw'); root.setProperty('--h', 86 * z + 'vh'); root.setProperty('--acc', d.cAcc || '#ffc940'); box.dataset.size = z * 100;
   void box.offsetWidth; box.className = (d.clipFrame || 'glow') + ' ' + (d.clipAnim || 'zoom'); placeBox(c, d);
   if (+d.clipMax > 0) maxT = setTimeout(finish, +d.clipMax * 1000);
   const f = document.createElement('iframe');
