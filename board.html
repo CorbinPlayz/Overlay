@@ -409,7 +409,7 @@
   @keyframes fxTag { 0%,17% { opacity:0; transform:translateX(-50%) translateY(22px) scale(1.2); } 24% { opacity:1; transform:translateX(-50%); } 84% { opacity:1; transform:translateX(-50%); } 100% { opacity:0; transform:translateX(-50%) translateY(-14px); } }
   #sndCredit { position:absolute; left:14px; bottom:10px; z-index:60; font:500 11px/1.2 Arial,sans-serif; color:rgba(255,255,255,.62); text-shadow:0 1px 2px rgba(0,0,0,.9); opacity:0; transition:opacity .3s; pointer-events:none; }
   #sndCredit.on { opacity:1; }
-  #jailBox { position:absolute; z-index:46; right:40px; top:170px; width:360px; display:none; text-align:center; color:#fff; font-family:Archivo,Arial,sans-serif; pointer-events:none; }
+  #jailBox { position:absolute; z-index:46; right:40px; top:198px; width:360px; display:none; text-align:center; color:#fff; font-family:Archivo,Arial,sans-serif; pointer-events:none; }
   #jailBox.on { display:block; animation:jBox 5s linear both; }
   #jailBox.fp { right:auto; left:var(--mx); top:var(--my); translate:-50% -50%; }
   #jailLights { position:absolute; left:-90px; right:-90px; top:-30px; bottom:-30px; z-index:-1; opacity:0; }
@@ -567,6 +567,22 @@
   #gwBand { background:var(--w1); border:0; border-radius:26px; left:-820px; width:1640px; box-shadow:16px 16px 0 var(--w2); }
   #gwHead, .go #gwHead { font-weight:900; font-stretch:100%; letter-spacing:0; color:#10201c; text-shadow:none; animation:none; }
   #gwSub { top:362px; font-weight:750; letter-spacing:0!important; text-shadow:0 5px 0 rgba(0,0,0,.5); } @keyframes gwSub { from { opacity:0; transform:translateY(24px); } }
+  /* ban hammer film: the 3D picture, film bars, and the title that lands on it */
+  .cb { overflow:hidden; } .cbDark { background:radial-gradient(ellipse at 50% 46%,rgba(8,16,20,.965),rgba(3,7,9,.99) 75%); }
+  .cbBar { position:absolute; left:0; right:0; top:0; height:92px; background:#020405; } .cbBar.lo { top:auto; bottom:0; }
+  #banLayer .cb > .cbCard { inset:auto; left:50%; bottom:122px; visibility:hidden; transform:translate(-50%,0) rotate(-2deg); display:flex; flex-direction:column; align-items:center; }
+  .cbCard span { padding:4px 62px 14px; border-radius:22px; background:#ff4a3d; box-shadow:0 14px 0 #8f1710,0 40px 70px rgba(0,0,0,.6); color:#1d0503; font:900 216px/1 Archivo,Arial,sans-serif; font-stretch:108%; letter-spacing:-.01em; }
+  .cbCard em { margin-top:-4px; padding:12px 34px 14px; border-radius:14px; background:#f6f1e4; color:#1b1512; font:800 52px/1.1 Archivo,Arial,sans-serif; font-style:normal; font-stretch:92%; white-space:nowrap; box-shadow:0 9px 0 #a89f8c; }
+  /* jail film */
+  #jailBox { width:460px; } #jailCell { margin:0 auto; } #jcFilm { display:none; }
+  #jailBox.film > * { display:none; } #jailBox.film #jcFilm { display:block; }
+  #jailBox.film.on { animation:jFilm 5s linear both; }
+  @keyframes jFilm { 0% { opacity:0; transform:translateY(16px) scale(.97); } 4% { opacity:1; transform:none; animation-timing-function:linear; } 93% { opacity:1; transform:none; } 100% { opacity:0; transform:none; } }
+  #jcView { position:relative; width:460px; height:330px; border-radius:16px 16px 0 0; overflow:hidden; background:#0b0f14; box-shadow:0 0 0 5px #20262e,0 18px 34px rgba(0,0,0,.5); }
+  #jcPlate { position:relative; display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 -5px; padding:12px 20px 13px; border-radius:0 0 16px 16px; background:#f6f1e4; color:#1b1f24; text-align:left; box-shadow:0 11px 0 #ff6a4d,0 20px 34px rgba(0,0,0,.45); }
+  #jailBox.film.on #jcPlate { animation:jcPlate .42s cubic-bezier(.23,1,.32,1) 1.08s both; } @keyframes jcPlate { from { opacity:0; transform:translateY(-26px); } }
+  #jcName { flex:1; min-width:0; overflow:hidden; white-space:nowrap; font-size:33px; font-weight:850; font-stretch:90%; line-height:1.15; }
+  #jcPlate span { flex:none; text-align:right; } #jcPlate small { display:block; font-size:17px; font-weight:650; line-height:1; color:#6b5f52; } #jcTime { font-style:normal; font-size:35px; font-weight:900; font-stretch:88%; line-height:1.05; font-variant-numeric:tabular-nums; color:#c22a14; }
   @media (prefers-reduced-motion:reduce) { #soon::before, #soon::after { animation:none; } }
 </style>
 </head>
@@ -599,7 +615,7 @@
 <div id="pwLayer"></div>
 <div id="banLayer"></div>
 <div id="sndCredit"></div>
-<div id="jailBox" class="pg"><div id="jailLights"></div><div id="jailTag">TIMED OUT</div><div id="jailCell"><svg id="jailBack" viewBox="0 0 360 230" aria-hidden="true"><defs>
+<div id="jailBox" class="pg"><div id="jcFilm"><div id="jcView"></div><div id="jcPlate"><b id="jcName"></b><span><small>Timed out</small><i id="jcTime"></i></span></div></div><div id="jailLights"></div><div id="jailTag">TIMED OUT</div><div id="jailCell"><svg id="jailBack" viewBox="0 0 360 230" aria-hidden="true"><defs>
 <pattern id="jBrick" width="48" height="24" patternUnits="userSpaceOnUse"><rect width="48" height="24" fill="#283044"/><path d="M0 1H48M0 13H48M1 0V12M25 12V24" stroke="#151a27" stroke-width="2.2" fill="none"/><path d="M3 3H21M27 15H45" stroke="#37415a" stroke-width="2" opacity=".55"/></pattern>
 <radialGradient id="jVig" cx="50%" cy="42%" r="72%"><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>
 <linearGradient id="jBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd4ff" stop-opacity=".55"/><stop offset="1" stop-color="#bcd4ff" stop-opacity="0"/></linearGradient>
@@ -1255,7 +1271,7 @@ function fxLs() { fxShow('l'); }
 const SND_CREDIT = { jail:'Sound: "Prison Cell Door Slam" by BudgetPixel AI (CC BY 4.0)' };
 let creditT = null;
 function sndCredit(n) { const e = $('sndCredit'); if (!e || !SND_CREDIT[n]) return; e.textContent = SND_CREDIT[n]; e.classList.add('on'); clearTimeout(creditT); creditT = setTimeout(() => e.classList.remove('on'), 3200); }
-function jailHide() { clearTimeout(jailT); clearTimeout(jailS); clearInterval(jailI); $('jailBox').classList.remove('on'); $('jailSp').textContent = ''; }
+function jailHide() { if (jailStop) { const f = jailStop; jailStop = null; f(); } $('jailBox').classList.remove('film'); clearTimeout(jailT); clearTimeout(jailS); clearInterval(jailI); $('jailBox').classList.remove('on'); $('jailSp').textContent = ''; }
 function jailSparks() {
   const box = $('jailSp'); if (!box || !box.animate) return;
   for (let i = 0; i < 7; i++) {
@@ -1265,10 +1281,11 @@ function jailSparks() {
 }
 /* The jail shows for about 5 seconds: bars drop, the door slams, the name stamps in, the lock snaps shut, then it leaves. */
 function jailShow(j) {
-  jailHide(); let left = Math.max(0, Math.floor(+j.secs || 0));
-  const draw = () => { const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = String(left % 60).padStart(2, '0'); $('jailLockT').textContent = left >= 86400 ? Math.floor(left / 86400) + 'd ' + h % 24 + 'h' : h ? h + ':' + String(m).padStart(2, '0') + ':' + s : m + ':' + s; };
-  $('jailName').textContent = String(j.name || '').slice(0, 25); draw(); void $('jailBox').offsetWidth; $('jailBox').classList.add('on');
+  jailHide(); const film = !!CINE; let left = Math.max(0, Math.floor(+j.secs || 0));
+  const draw = () => { const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = String(left % 60).padStart(2, '0'); $('jailLockT').textContent = $('jcTime').textContent = left >= 86400 ? Math.floor(left / 86400) + 'd ' + h % 24 + 'h' : h ? h + ':' + String(m).padStart(2, '0') + ':' + s : m + ':' + s; };
+  $('jailName').textContent = $('jcName').textContent = String(j.name || '').slice(0, 25); $('jailBox').classList.toggle('film', film); draw(); void $('jailBox').offsetWidth; $('jailBox').classList.add('on'); { const n = $('jcName'); n.style.fontSize = ''; const w = n.scrollWidth, m = n.clientWidth; if (w > m) n.style.fontSize = Math.max(19, 32 * m / w) + 'px'; }
   jailI = setInterval(() => { if (left > 0) left--; draw(); }, 1000); jailT = setTimeout(jailHide, 5100);
+  if (film) try { jailStop = CINE.jail($('jcView'), [[CINE.TIMES.slam - .6, () => snd('jailSlam')]]); return; } catch (e) { console.warn(e); $('jailBox').classList.remove('film'); }   // the clank is .6s into its file
   jailS = setTimeout(() => { jailSparks(); snd('jailSlam'); }, 520);
 }
 /* ---- viewer clips on the overlay ---- */
@@ -1342,7 +1359,7 @@ async function verCheck() {
     const r = await fetch(location.pathname, { cache:'no-store' }), v = r.ok && await r.text();
     if (!v) return;
     if (verSeen === null) { verSeen = v; return; }
-    const busy = (d.clipOn && d.clip) || document.querySelector('#jailBox.on, #bfBox.on');   // never cut off a clip or a jail animation
+    const busy = (d.clipOn && d.clip) || document.querySelector('#jailBox.on, #bfBox.on, #banLayer > *');   // never cut off a clip or a jail animation
     if (v !== verSeen && !busy) location.reload();
   } catch (e) {}
 }
@@ -1397,9 +1414,28 @@ const STAMP = `<div class="bnStamp"><svg viewBox="0 0 800 250"><defs><filter id=
 <g filter="url(#bsF)" transform="rotate(-5 400 125)"><rect x="40" y="30" width="720" height="190" rx="26" fill="rgba(22,2,10,.82)" stroke="#ff2d46" stroke-width="12"/><rect x="62" y="52" width="676" height="146" rx="16" fill="none" stroke="#ff2d46" stroke-width="4"/>
 <text x="400" y="168" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="132" letter-spacing="14" fill="#ff2d46" stroke="#ff2d46" stroke-width="2">BANNED</text>
 <g fill="#ff2d46"><polygon points="98,125 105,106 112,125 131,125 116,136 122,155 105,144 88,155 94,136 79,125"/><polygon points="702,125 709,106 716,125 735,125 720,136 726,155 709,144 692,155 698,136 683,125"/></g></g></svg></div>`;
-function banHide() { clearTimeout(banT); const L = $('banLayer'); L.getAnimations && L.getAnimations({ subtree:true }).forEach(x => x.cancel()); L.textContent = ''; }
+/* The film versions live in cinema.js (real 3D). They load a few seconds after the overlay opens; until then, or on a computer that can't, the flat versions below play. */
+let CINE = null, banStop = null, jailStop = null;
+if (!MEASURE) setTimeout(() => import('./cinema.js').then(async m => { if (!m.can() || matchMedia('(prefers-reduced-motion: reduce)').matches) return; await m.warm(true, true); CINE = m; }).catch(e => console.warn('3D scenes are off:', e.message)), /[?&]cine=/.test(location.search) ? 0 : 2500);
+function banFilm(j) {
+  const L = $('banLayer'), Q = CINE.TIMES, name = String(j.name || '').replace(/[^\w]/g, '').slice(0, 25) || 'viewer', root = document.createElement('div'); root.className = 'cb';
+  root.innerHTML = '<div class="cbDark"></div><div class="cbView"></div><b class="cbBar"></b><b class="cbBar lo"></b><div class="cbCard"><span>BANNED</span><em></em></div>'; const q = s => root.querySelector(s);
+  L.appendChild(root); const nm = q('em'); nm.textContent = '@' + name; window.BAN_T = { wait:1250, fall:Q.hit * 1000 - 1250 };
+  const F = { fill:'both' }, OUT = 'cubic-bezier(.23,1,.32,1)';
+  root.querySelectorAll('.cbBar').forEach((b, i) => b.animate([{ transform:'translateY(' + (i ? 100 : -100) + '%)' }, { transform:'none' }], { duration:420, easing:OUT, ...F }));
+  q('.cbDark').animate([{ opacity:0 }, { opacity:1 }], { duration:260, easing:'ease-out', ...F });
+  const card = q('.cbCard');
+  banStop = CINE.ban(name, q('.cbView'), [
+    [0, () => snd('banWind')], [Q.hit, () => snd('banHit')], [Q.stamp - .17, () => snd('banStamp')],   // the thud is .17s into its file
+    [Q.stamp - .13, () => { card.style.visibility = 'visible'; card.animate([{ opacity:0, transform:'translate(-50%,0) scale(2.6) rotate(5deg)', easing:'cubic-bezier(.5,0,.9,.6)' }, { opacity:1, transform:'translate(-50%,0) scale(.96) rotate(-2.6deg)', offset:.5 }, { opacity:1, transform:'translate(-50%,0) scale(1.015) rotate(-1.8deg)', offset:.72 }, { opacity:1, transform:'translate(-50%,0) rotate(-2deg)' }], { duration:260, ...F }); nm.animate([{ opacity:0, transform:'translateY(-40%)' }, { opacity:1, transform:'none' }], { duration:320, delay:240, easing:OUT, ...F }); }],
+    [Q.end - .6, () => root.animate([{ opacity:1 }, { opacity:0 }], { duration:560, easing:'ease-in-out', ...F })]
+  ], banHide);
+  banT = setTimeout(banHide, Q.end * 1000 + 2500);
+}
+function banHide() { clearTimeout(banT); if (banStop) { const f = banStop; banStop = null; f(); } const L = $('banLayer'); L.getAnimations && L.getAnimations({ subtree:true }).forEach(x => x.cancel()); L.textContent = ''; }
 function banShow(j) {
-  banHide(); const L = $('banLayer'), name = '@' + String(j.name || '').replace(/[^\w]/g, '').slice(0, 25), sz = name.length > 18 ? 70 : name.length > 12 ? 96 : 130;
+  banHide(); if (CINE) try { return banFilm(j); } catch (e) { console.warn(e); banHide(); }
+  const L = $('banLayer'), name = '@' + String(j.name || '').replace(/[^\w]/g, '').slice(0, 25), sz = name.length > 18 ? 70 : name.length > 12 ? 96 : 130;
   const root = document.createElement('div'); root.style.cssText = 'position:absolute;inset:0;transform-origin:960px 735px'; L.appendChild(root);
   root.innerHTML = '<div class="bnVig"></div><div class="bnRays"></div><div class="bnSpeed"></div><div class="bnWorld"><div class="bnFloor"></div><div class="bnGround"></div>' + CRACKS + SPLAT + '' + PIN + '<div class="bnName"></div><div class="bnStars">' + '<i></i>'.repeat(5) + '</div>' + HAMMER + BURST + STAMP + '</div><div class="bnFlash"></div><div class="bnWhite"></div>';
   const q = s => root.querySelector(s), world = q('.bnWorld'), ham = q('.bnHam'), nm = q('.bnName'), vig = q('.bnVig'), spd = q('.bnSpeed'), rays = q('.bnRays');
