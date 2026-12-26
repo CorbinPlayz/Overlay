@@ -3,69 +3,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Overlay Remote</title>
-<meta name="theme-color" content="#050914">
+<meta name="theme-color" content="#0f2c33">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sheets.css">
+<script src="season.js"></script>
 <style>
-:root{--bg:#050914;--panel:rgba(12,20,42,.82);--line:rgba(70,110,170,.32);--ink:#e8f6ff;--dim:#8ea4c2;--cyan:#19e3ff;--pink:#ff2e88;--green:#2dff9a;--red:#ff4d5e}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%}
-body{font-family:'Oxanium','Segoe UI',Arial,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 10% -10%,rgba(25,227,255,.12),transparent 60%),radial-gradient(800px 600px at 100% 110%,rgba(255,46,136,.12),transparent 60%),var(--bg);background-attachment:fixed;padding:12px 12px calc(20px + env(safe-area-inset-bottom));user-select:none}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.35 'Archivo','Segoe UI',Arial,sans-serif;padding:calc(12px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
 .wrap{max-width:560px;margin:0 auto}
-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-header h1{font-size:15px;letter-spacing:.22em;margin:0;flex:1}
-header select{background:#060a18;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit;font-size:13px;max-width:150px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--dim)}.dot.ok{background:var(--green);box-shadow:0 0 8px var(--green)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
-.card h2{font-size:11px;letter-spacing:.24em;color:var(--dim);margin:0 0 10px;font-weight:700}
+header{position:relative;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header h1{font-size:21px;font-weight:800;font-stretch:112%;margin:0;flex:1}
+header select{min-height:44px;background:#102e35;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:16px;max-width:150px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--red)}.dot.ok{background:var(--green)}
+.card{margin-bottom:18px}.card h2{font-size:16px;font-weight:700;margin:0 0 8px}
 .row{display:grid;gap:8px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
-button{font:inherit;font-weight:700;color:var(--ink);background:linear-gradient(180deg,#1a2748,#111c38);border:1px solid var(--line);border-radius:12px;padding:16px 8px;font-size:16px;min-height:58px;cursor:pointer;transition:transform .08s,background .2s,border-color .2s}
-button:active{transform:scale(.95)}
-button.on{border-color:var(--cyan);color:var(--cyan);background:linear-gradient(180deg,rgba(25,227,255,.2),rgba(25,227,255,.08))}
-button.big{min-height:74px;font-size:20px}
-button.go{border-color:var(--green);color:var(--green)}
-button.stop{border-color:var(--red);color:var(--red)}
-.team{text-align:center}.team .nm{font-size:13px;letter-spacing:.14em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.team .sc{font-size:56px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.team.a .sc{color:var(--cyan)}.team.b .sc{color:var(--pink)}
-.tm{text-align:center;font-size:46px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums;margin-bottom:8px}
-.gate{text-align:center;padding:40px 10px}.gate p{color:var(--dim)}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:#0d1630;border:1px solid var(--cyan);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
-.sub{font-size:12px;color:var(--dim);text-align:center;margin-top:6px}
+button{font:inherit;font-weight:750;font-size:17px;line-height:1.1;color:var(--ink);background:#2b626e;border:0;border-radius:10px;padding:14px 8px 19px;min-height:62px;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.15);transition:transform .09s var(--ease),background .15s,color .15s}
+button:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.on{background:var(--cyan);color:var(--onink);box-shadow:inset 0 -6px 0 rgba(120,70,0,.3)}
+button.big{min-height:80px;font-size:26px;font-weight:900}
+button.go{background:var(--green);color:#12300b}
+button.stop{background:transparent;color:#ffa79f;box-shadow:inset 0 0 0 1.5px rgba(255,106,94,.65);padding-bottom:14px}
+button.stop.big{background:var(--red);color:#2f0906;font-size:20px;font-weight:800;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2)}
+header button{min-height:44px;padding:8px 12px!important;font-size:14px!important;box-shadow:none;background:var(--film)}
+.sc2{gap:0;border-radius:12px;overflow:hidden}
+.team{text-align:center;color:#0d2c25;padding:12px 6px 8px}.team.a{background:var(--mint)}.team.b{background:var(--coral)}
+.team .nm{font-size:16px;font-weight:800;font-stretch:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .sc{font-size:96px;font-weight:900;font-stretch:78%;line-height:.95;font-variant-numeric:tabular-nums}
+.tm{font-size:64px;font-weight:900;font-stretch:86%;line-height:1;color:var(--cyan);font-variant-numeric:tabular-nums;margin-bottom:10px}
+.gate{text-align:center;padding:60px 10px}.gate p{color:var(--dim);font-size:17px;margin-bottom:20px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,14px);background:var(--ink);color:#17323a;padding:11px 18px;border-radius:8px;font-weight:700;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+.sub{font-size:14px;color:var(--dim);margin-top:8px}
 #inst{display:none;width:100%;margin-top:4px}
-body.mini{padding:8px 8px calc(12px + env(safe-area-inset-bottom))}
-body.mini .card{padding:9px;margin-bottom:8px;border-radius:12px}
-body.mini .card h2{margin-bottom:7px}
-body.mini button{min-height:46px;padding:10px 6px;font-size:14px}
-body.mini button.big{min-height:54px;font-size:17px}
-body.mini .team .sc{font-size:40px}body.mini .tm{font-size:34px;margin-bottom:6px}
+header .lights{top:calc(100% - 2px)!important;left:-14px!important;right:-14px!important}.xmas header{margin-bottom:26px}
+body.mini{padding:8px 12px calc(14px + env(safe-area-inset-bottom))}
+body.mini .card{margin-bottom:13px}body.mini .card h2{font-size:14px;margin-bottom:6px}
+body.mini button{min-height:50px;padding:9px 6px 13px;font-size:15px}body.mini button.big{min-height:60px;font-size:21px}body.mini button.stop.big{font-size:17px}
+body.mini .team .sc{font-size:66px}body.mini .tm{font-size:46px;margin-bottom:7px}
 body.embed header{display:none}
 body.widget{padding-top:0}
-body.widget header{position:sticky;top:0;z-index:5;margin:0 -8px 8px;padding:8px 10px;background:rgba(5,9,20,.95);border-bottom:1px solid var(--line);-webkit-app-region:drag}
+body.widget header{position:sticky;top:0;z-index:5;margin:0 -12px 8px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);-webkit-app-region:drag}body.widget .lights{display:none!important}
 body.widget header button,body.widget header select{-webkit-app-region:no-drag}
 #wbar{display:none;gap:6px}body.widget #wbar{display:flex}body.widget #dockb,body.widget #out{display:none}
-#dockb{display:none;min-height:0!important;padding:6px 10px!important;font-size:12px!important}
-body.win #dockb{display:block}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#dockb{display:none}body.win #dockb{display:block}
+@media(prefers-reduced-motion:reduce){*{transition-property:opacity,background-color,color!important}}
 </style></head><body>
 <div class="wrap">
-<header><span class="dot" id="dot"></span><h1>REMOTE</h1><select id="brd" hidden></select><span id="wbar"><button type="button" id="wpin" style="min-height:0;padding:6px 10px;font-size:12px">Pin</button><button type="button" id="wx" style="min-height:0;padding:6px 10px;font-size:12px">&#10005;</button></span><button id="dockb" type="button">Dock back</button><button id="out" style="min-height:0;padding:6px 10px;font-size:12px" hidden>Sign out</button></header>
+<header><span class="dot" id="dot"></span><h1>Remote</h1><select id="brd" hidden></select><span id="wbar"><button type="button" id="wpin" style="min-height:0;padding:6px 10px;font-size:12px">Pin</button><button type="button" id="wx" style="min-height:0;padding:6px 10px;font-size:12px">&#10005;</button></span><button id="dockb" type="button">Dock back</button><button id="out" style="min-height:0;padding:6px 10px;font-size:12px" hidden>Sign out</button><i class="lights" aria-hidden="true"></i></header>
 <div id="gate" class="card gate"><p id="gmsg">Loading…</p><button class="big on" id="in" hidden style="width:100%">Sign in with Google</button></div>
 <div id="app" hidden>
-  <div class="card"><h2>ON SCREEN</h2>
+  <div class="card"><h2>On screen</h2>
     <div class="row c2"><button data-p="score">Scoreboard</button><button data-p="timer">Timer</button><button data-p="soon">Starting soon</button><button data-p="brb">BRB</button></div>
     <div class="row" style="margin-top:8px"><button data-p="off" class="stop">Hide everything</button></div></div>
-  <div class="card"><h2>SCORE</h2>
-    <div class="row c2"><div class="team a"><div class="nm" id="nA"></div><div class="sc" id="sA">0</div></div><div class="team b"><div class="nm" id="nB"></div><div class="sc" id="sB">0</div></div></div>
+  <div class="card"><h2>Score</h2>
+    <div class="row c2 sc2"><div class="team a"><div class="nm" id="nA"></div><div class="sc" id="sA">0</div></div><div class="team b"><div class="nm" id="nB"></div><div class="sc" id="sB">0</div></div></div>
     <div class="row c4" style="margin-top:8px"><button data-s="A,1" class="big">+1</button><button data-s="A,-1">−1</button><button data-s="B,-1">−1</button><button data-s="B,1" class="big">+1</button></div></div>
-  <div class="card"><h2>TIMER</h2><div class="tm" id="tm">0:00</div>
+  <div class="card"><h2>Timer</h2><div class="tm" id="tm">0:00</div>
     <div class="row c3"><button id="tgo" class="go">Start</button><button id="tpa">Pause</button><button id="trs">Reset</button></div></div>
-  <div class="card"><h2>EXTRAS</h2>
+  <div class="card"><h2>Extras</h2>
     <div class="row c2"><button id="low">Lower third</button><button id="gl">Follower goal</button></div>
     <div class="row c3" style="margin-top:8px"><button data-g="1">Goal +1</button><button data-g="5">+5</button><button data-g="-1">−1</button></div>
     <div class="sub" id="gtxt"></div></div>
-  <div class="card"><h2>STOP</h2><div class="row"><button id="stopfx" class="stop big">Stop animations</button></div><div class="sub">Clears effects, jail, raids, clips, polls, word cloud and word game. Scoreboard, timer and goal stay.</div></div>
+  <div class="card"><h2>Stop</h2><div class="row"><button id="stopfx" class="stop big">Stop animations</button></div><div class="sub">Clears effects, jail, raids, clips, polls, word cloud and word game. Scoreboard, timer and goal stay.</div></div>
   <button id="inst" class="on">Install this as an app</button>
 </div></div>
 <div class="toast" id="toast"></div>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Overlay: scores, goals and chat games on top of your stream</title>
+<meta name="description" content="Overlay puts scores, timers, follower goals, raids and chat games on top of your game. Change all of it live from one page.">
+<meta name="theme-color" content="#0f2c33">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="sheets.css">
+<script src="season.js"></script><script src="stack.js" defer></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:450 18px/1.5 'Archivo','Segoe UI',Arial,sans-serif}
+a{color:inherit}a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.in{max-width:1400px;margin:0 auto;padding:0 40px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header .in{display:flex;align-items:center;gap:26px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:12px}
+.logo{display:flex;align-items:center;gap:11px;margin-right:auto;font-weight:800;font-size:22px;font-stretch:112%;text-decoration:none}.logo svg{width:36px;height:32px}
+header a.t{font-weight:600;font-size:16px;text-decoration:none;color:#cfe0dc;padding:10px 0}
+.key{display:inline-block;border:0;border-radius:10px;font:750 18px/1.1 'Archivo',sans-serif;text-decoration:none;text-align:center;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:16px 24px 21px;background:#2b626e;color:var(--ink);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.15);transition:transform .1s var(--ease),background .15s}
+.key.go{background:var(--cyan);color:var(--onink);box-shadow:inset 0 -5px 0 rgba(120,70,0,.32)}
+.key:active{transform:translateY(3px)}
+header .key{padding:11px 16px 15px;font-size:16px}header .n{display:none}
+html{scroll-padding-top:70px}
+@media(hover:hover) and (pointer:fine){.key:hover{background:#357583}.key.go:hover{background:#ffd468}header a.t:hover{color:var(--ink)}}
+.show{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
+.rk{position:sticky;top:76px;height:calc(100svh - 76px);display:flex;flex-direction:column;justify-content:center;margin-right:-60px}
+.try{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 60px 0 0}.try .key{padding:11px 15px 15px;font-size:15px}
+.st{min-height:calc(100svh - 76px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:40px 0}
+.st+.st{min-height:86svh}
+h1{font-size:clamp(42px,5.5vw,88px);font-weight:900;font-stretch:110%;line-height:.96;letter-spacing:-.025em;margin:0 0 24px;text-wrap:balance}
+h2{font-size:clamp(34px,4vw,62px);font-weight:900;font-stretch:106%;line-height:1;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+p{margin:0 0 16px;max-width:46ch;color:#d5e4e0;text-wrap:pretty}
+.lead{font-size:21px;margin-bottom:28px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.st ul{list-style:none;margin:10px 0 0;padding:0;max-width:46ch;width:100%}.st li{padding:11px 0;border-top:1px solid var(--line)}.st li b{font-weight:750}
+.setup{background:var(--mint);color:#0d2c25;padding:84px 0 92px}.setup p{color:inherit}
+.setup ol{list-style:none;counter-reset:s;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.setup li{counter-increment:s}.setup li::before{content:counter(s);display:block;font-size:104px;font-weight:900;font-stretch:80%;line-height:.9;margin-bottom:12px}
+.setup h3,.where h3{font-size:24px;font-weight:800;line-height:1.15;margin:0 0 8px}
+.where{padding:90px 0}.where .g{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:36px;align-items:start}.where h2{margin:0}
+.end{background:var(--coral);color:#2b0f0a;padding:80px 0 calc(80px + env(safe-area-inset-bottom))}.end .in{display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap}.end h2{margin:0;max-width:14ch}
+.end .key.go{background:#0f2c33;color:var(--ink);font-size:21px;padding:21px 30px 27px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.4)}
+@media(max-width:900px){
+  .in{padding:0 18px}header a.t,header .w{display:none}header .n{display:inline}header .key{padding:10px 13px 14px;font-size:15px}
+  .show{display:block}
+  .rk{top:calc(62px + env(safe-area-inset-top));height:auto;margin:0 -18px;padding:0 0 12px;background:var(--bg);z-index:5;box-shadow:0 14px 18px -8px var(--bg)}
+  .rk .stk{max-width:560px;margin:0 auto;aspect-ratio:16/11.6}.rk .stk-w{left:11%;width:74%;top:28%}
+  .try{margin:0;padding:0 10px;flex-wrap:nowrap}.try .key{font-size:14px;padding:10px 11px 14px;flex:1}
+  .st,.st+.st{min-height:0;padding:28px 0 64px}.st+.st{min-height:52svh;justify-content:flex-start}
+  h1{margin-bottom:16px}.lead{font-size:18px;margin-bottom:22px}.acts .key{flex:1 1 100%}
+  .setup,.end{padding:56px 0}.where{padding:56px 0}.setup ol,.where .g{grid-template-columns:1fr;gap:30px}.setup li::before{font-size:76px;margin-bottom:6px}
+}
+@media(prefers-reduced-motion:reduce){.stk-w{transition:none!important}.stk-s{transition:opacity .15s!important}.key{transition:background .15s}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="logo" href="./"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M3 3H21L23 17H5Z" fill="#7ce3c6"/><path d="M7 8H25L27 22H9Z" fill="#ff7d66" opacity=".88"/><path d="M11 13H29L31 27H13Z" fill="#ffc940" opacity=".92"/></svg>Overlay</a>
+  <a class="t" href="#setup">Set it up</a><a class="t" href="#where">Windows app and phone</a>
+  <a class="key go" href="control.html"><span class="w">Open the control panel</span><span class="n">Control panel</span></a></div><i class="lights" aria-hidden="true"></i>
+</header>
+<main>
+<div class="in show">
+  <div class="rk" style="grid-column:2;grid-row:1"><div id="rack"></div>
+    <div class="try" id="try"><button class="key" type="button" data-a="A">+1 Riptide</button><button class="key" type="button" data-a="B">+1 Night Owls</button><button class="key" type="button" data-a="F">New follower</button></div></div>
+  <div style="grid-column:1;grid-row:1">
+    <section class="st" data-on="score,name,goal"><h1>Everything that sits on top of your game</h1>
+      <p class="lead">Think of clear sheets laid over your stream. One holds the score, one holds your goal, one holds the raid. Push a sheet down and viewers see it.</p>
+      <div class="acts"><a class="key go" href="control.html">Open the control panel</a><a class="key" href="#setup">Set it up</a></div></section>
+    <section class="st" data-on="score"><h2>Keep score with one tap</h2><p>Tap +1 and the number changes on stream right away. Swap sides, rename teams or run a timer without leaving the game for long.</p>
+      <ul><li><b>Timer:</b> count down or up, on its own or inside the scoreboard</li><li><b>Starting and BRB screens:</b> one tap each</li><li><b>Lower third:</b> your name and what you do</li></ul></section>
+    <section class="st" data-on="goal"><h2>Watch the goal fill up</h2><p>Overlay checks your Twitch followers every 20 seconds and moves the bar for you. When you hit the number, the whole screen celebrates.</p>
+      <ul><li><b>Challenges:</b> “Win 3 games”, with or without a time limit</li><li><b>Goal counter:</b> a big count at the top of the stream</li></ul></section>
+    <section class="st" data-on="raid"><h2>Greet every raid by name</h2><p>When another streamer raids you, the animation plays by itself with their name and how many viewers they brought.</p></section>
+    <section class="st" data-on="poll"><h2>Let chat play too</h2><p>Viewers join by typing in Twitch chat. They don’t install anything.</p>
+      <ul><li><b>Boss fight:</b> chat votes on every move against a dragon</li><li><b>Word game:</b> guess the word, climb the leaderboard</li><li><b>Polls and word cloud:</b> see what chat thinks</li><li><b>Clips:</b> approve a link, then play it on stream</li></ul></section>
+    <section class="st" data-on="score,goal"><h2>Clear the screen in one press</h2><p>If something shouldn’t be up there, one button pulls the extras off. Your scoreboard, timer and goal stay.</p>
+      <ul><li><b>Timeouts:</b> jail bars slam down over the name</li><li><b>Bans:</b> a giant hammer does the rest</li></ul></section>
+  </div>
+</div>
+<section class="setup" id="setup"><div class="in"><h2>Get it on your stream</h2><ol>
+  <li><h3>Sign in with Google</h3><p>New accounts are approved by hand, so your first visit may include a short wait.</p></li>
+  <li><h3>Paste one link into OBS</h3><p>Copy your overlay link, add a Browser source, and set it to 1920 by 1080.</p></li>
+  <li><h3>Push a sheet down</h3><p>Open the Live page and tap Scoreboard. It appears on your stream.</p></li></ol></div></section>
+<section class="where" id="where"><div class="in g"><h2>Keep it where you can reach it</h2>
+  <div><h3>On your computer</h3><p>The Windows app has its own window, a small Remote that stays on top of your game, and hotkeys.</p><a class="key" href="https://github.com/CorbinPlayz/Overlay/releases/download/windows-app/Overlay-Control-Setup-1.0.0.exe">Download for Windows</a></div>
+  <div><h3>On your phone</h3><p>Add the Remote to your home screen for big buttons while you play.</p><a class="key" href="remote.html">Open the Remote</a></div></div></section>
+<section class="end"><div class="in"><h2>Ready to go live?</h2><a class="key go" href="control.html">Open the control panel</a></div></section>
+</main>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const $ = id => document.getElementById(id), D = { A:12, B:9, F:72 }, on = {}, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const H = {
+    score:() => '<div class="g-sc"><span>RIPTIDE</span><b>' + D.A + '</b><i>ROUND 3</i><b>' + D.B + '</b><span>NIGHT OWLS</span></div>',
+    name:() => '<div class="g-lo">Your name<small>Live every Friday</small></div>',
+    goal:() => '<div class="g-go"><div>Follower goal<b>' + D.F + ' / 100</b></div><p><i style="width:' + D.F + '%"></i></p></div>',
+    poll:() => '<div class="g-po">What should we play next?<p style="--k:#ffc94088;--p:58%"><span>Kart racing</span><span>58%</span></p><p style="--k:#ffc94088;--p:27%"><span>Horror night</span><span>27%</span></p><p style="--k:#ffc94088;--p:15%"><span>Build battle</span><span>15%</span></p></div>',
+    raid:() => '<div class="g-ra">Incoming raid<b>PIXELPIA</b>+42 viewers</div>'
+  };
+  const R = Stack($('rack'), [['score', 'Scoreboard', '#7ce3c6'], ['name', 'Lower third', '#8cc8ff'], ['goal', 'Goal', '#ffc940'], ['poll', 'Chat poll', '#c9a2ff'], ['raid', 'Raid', '#ff7d66']].map(([id, name, color]) => ({ id, name, color, html:H[id]() })), id => set(id, !on[id]));
+  function set(id, v) { on[id] = v; R.set(id, v); }
+  function scene(list) { Object.keys(H).forEach((k, i) => setTimeout(() => set(k, list.includes(k)), still ? 0 : i * 70)); }
+  $('try').onclick = e => { const a = e.target.dataset.a; if (!a) return; D[a]++; if (D.F > 100) D.F = 60; const k = a === 'F' ? 'goal' : 'score'; R.html(k, H[k]()); set(k, true); };
+  /* each section pushes its own sheet down when it reaches the middle of the page */
+  let cur = null; const S = [...document.querySelectorAll('.st')];
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.target !== cur) { cur = e.target; scene(cur.dataset.on.split(',')); } }), { rootMargin:'-54% 0px -44% 0px' }); S.forEach(s => io.observe(s));
+});
+</script>
+</body>
+</html>
