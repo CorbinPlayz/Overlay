@@ -58,19 +58,21 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 .navbtn{flex:0 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:10px 16px 11px;min-height:44px;border:0;border-radius:10px 10px 0 0;background:#143840;color:var(--dim);box-shadow:none;font-weight:650;transition:background .16s,color .16s,padding .2s var(--ease)}
 .navbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .navbtn:active{transform:none;box-shadow:none}
-.navbtn.on,.navbtn.on:hover{background:var(--film);color:var(--ink);box-shadow:none;padding-top:13px;margin-top:-3px}
+.navbtn.on,.navbtn.on:hover{background:transparent;color:var(--ink);box-shadow:none;padding-top:13px;margin-top:-3px}
 .navbtn.on svg{color:var(--cyan)}
 @media(hover:hover) and (pointer:fine){.navbtn:not(.on):hover{background:#1a444e;color:var(--ink)}}
 .navbtn.adm{margin-left:auto}
 #content{background:var(--film);border-radius:14px;padding:22px;min-height:50vh;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 #subnav{display:flex;gap:4px;margin-bottom:18px!important}
 #subnav button,#admSeg button{background:transparent;box-shadow:none;color:var(--dim);border:1px solid var(--line)}
-#subnav button.on,#admSeg button.on{background:var(--ink);color:#17323a;border-color:var(--ink)}
+#subnav button.on,#admSeg button.on{background:transparent;color:#17323a;border-color:transparent}
 
 /* ---- panels: areas printed on the sheet ---- */
 .pane{display:none}.pane.show{display:block;animation:paneIn .22s ease-out}
 /* each tab opens in its own way (tabs.js); the plain fade is only for the first page */
-.pane.own{animation:none}#content{position:relative}#tabFx{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;border-radius:12px}#tabFx>b{position:absolute;display:block}
+.pane.own{animation:none}#content{position:relative}#content>.pane,.sub{position:relative;z-index:1}#tabFx{position:absolute;left:0;right:0;top:calc(100% - 20px);z-index:0;pointer-events:none;border-radius:0 0 14px 14px;background:var(--film)}
+/* the highlight that glides from tab to tab (tabs.js) */
+#subnav,#admSeg{isolation:isolate}.navbtn,#subnav button,#admSeg button{position:relative;overflow:visible}.navbtn>:not(.pill),#subnav span,#admSeg span{position:relative;z-index:2}.pill{position:absolute;inset:0;z-index:1;border-radius:inherit;background:var(--film);pointer-events:none}#subnav .pill,#admSeg .pill{inset:0;background:var(--ink)}
 @keyframes paneIn{from{opacity:0}}
 .sub{display:none}.sub.show{display:block}
 .panel{position:relative;background:#1d4d58;border-radius:10px;padding:18px 20px 20px;margin-bottom:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
@@ -250,7 +252,7 @@ body.red{--cyan:#ff6a5e;--bg:#2e1416}
   .nav{position:fixed;left:0;right:0;bottom:0;z-index:70;gap:0;padding:0 6px env(safe-area-inset-bottom);background:#0b2329;overflow-x:auto;scrollbar-width:none;box-shadow:0 -1px 0 var(--line)}
   .nav::-webkit-scrollbar{display:none}
   .navbtn{flex:1 0 74px;flex-direction:column;gap:4px;padding:9px 4px 10px;font-size:12px;line-height:1.1;background:transparent;border-radius:0;white-space:nowrap}
-  .navbtn svg{width:22px;height:22px}
+  .navbtn svg{width:22px;height:22px}.navbtn .pill{display:none}
   .navbtn.on,.navbtn.on:hover{padding:9px 4px 10px;margin:0;background:transparent;box-shadow:inset 0 3px 0 var(--cyan)}.navbtn.adm{margin:0}
   #subnav{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 12px!important;padding:0 12px;scrollbar-width:none}#subnav button{flex:none}
   .panel{padding:15px 14px 16px;margin-bottom:10px}

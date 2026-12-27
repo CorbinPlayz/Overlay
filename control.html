@@ -702,18 +702,18 @@ function buildNav() {
 function tab(t) {
   if (t === 'admin' && role !== 'admin') return showRestricted();
   const p = document.querySelector('.pane[data-pane="' + t + '"]'); if (!p) return;
-  const was = document.querySelector('.pane.show'), moved = was && was !== p && was.offsetParent; Tabs.stop(); $$('.pane').forEach(e => e.classList.remove('show')); p.classList.add('show');
+  const was = document.querySelector('.pane.show'), moved = was && was !== p && was.offsetParent, order = [...cusOrder().flatMap(id => GROUPS.find(g => g[0] === id)[2])]; Tabs.before(moved && was); $$('.pane').forEach(e => e.classList.remove('show')); p.classList.add('show');
   [...p.children].forEach((c, i) => c.style.setProperty('--i', i));
   navMark(t); cusCards(); if (t === 'style') cusDraw(); try { nudgeTrack(t); } catch (e) {}
   $('noBoard').style.display = (!BID && p.classList.contains('needs')) ? 'block' : 'none';
-  if (moved) { const sb = t === 'admin' && p.querySelector('.sub.show'); Tabs.play(sb ? sb.dataset.sub : t, sb || p, GROUPS[groupOf(t)][0] !== (GROUPS[groupOf(was.dataset.pane)] || [])[0] ? GROUPS[groupOf(t)][0] : ''); }
+  if (moved) { const sb = t === 'admin' && p.querySelector('.sub.show'); Tabs.play(sb ? sb.dataset.sub : t, sb || p, GROUPS[groupOf(t)][0] !== (GROUPS[groupOf(was.dataset.pane)] || [])[0] ? GROUPS[groupOf(t)][0] : '', order.indexOf(t) < order.indexOf(was.dataset.pane) ? -1 : 1); } else Tabs.pills();
   store.set('tab', t);
 }
 function navMark(t) {
   const gi = groupOf(t), pages = gi < 0 ? [] : GROUPS[gi][2].filter(p => !cusHidden(p) || p === t);
   $$('.navbtn').forEach(b => { const on = +b.dataset.grp === gi; b.classList.toggle('on', on); if (on) { b.dataset.go = t; const n = $('nav'); if (n.scrollWidth > n.clientWidth) n.scrollLeft = b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2; } });
   const sn = $('subnav'); sn.innerHTML = ''; sn.style.display = pages.length > 1 ? '' : 'none';
-  if (pages.length > 1) pages.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.go = p; b.textContent = navName(p); if (p === t) b.className = 'on'; sn.appendChild(b); });
+  if (pages.length > 1) pages.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.go = p; b.innerHTML = '<span></span>'; b.firstChild.textContent = navName(p); if (p === t) b.className = 'on'; sn.appendChild(b); });
 }
 function clearSubs() { subs.forEach(f => f()); subs = []; }
 function leaveApp() { if (window.modReset) modReset(); if (window.plReset) plReset(); if (window.cwReset) cwReset(); if (window.gmStop) gmStop(); if (window.bfStop) bfStop(); if (window.clipReset) clipReset(); clearSubs(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; $$('[data-pane="admin"]').forEach(e => e.remove()); $('boardSel').style.display = 'none'; }
@@ -1207,7 +1207,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 function buildAdmin() {
   if ($$('[data-pane="admin"]').length) return;
   const p = document.createElement('section'); p.className = 'pane'; p.dataset.pane = 'admin';
-  p.innerHTML = '<div class="seg" id="admSeg" style="margin-bottom:14px">' + [['ov', 'Overview'], ['ac', 'Access'], ['bd', 'Boards'], ['bt', 'Boot &amp; voice'], ['bc', 'Broadcast']].map(([k, l], i) => '<button data-sub="' + k + '"' + (i ? '' : ' class="on"') + '>' + l + '</button>').join('') + '</div>'
+  p.innerHTML = '<div class="seg" id="admSeg" style="margin-bottom:14px">' + [['ov', 'Overview'], ['ac', 'Access'], ['bd', 'Boards'], ['bt', 'Boot &amp; voice'], ['bc', 'Broadcast']].map(([k, l], i) => '<button data-sub="' + k + '"' + (i ? '' : ' class="on"') + '><span>' + l + '</span></button>').join('') + '</div>'
     + '<div class="sub show" data-sub="ov">' + cdPanelHtml() + '<div class="panel"><h2>Test portal</h2><p class="hint" style="margin:0 0 10px">One page with this panel, the stream overlay and the clip player side by side, plus pretend chat for trying things out. Admin account only.</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="button" id="ptOpen">Open the test portal</button><button type="button" id="ptCopy">Copy link</button></div></div>' + '<div class="panel"><h2>At a glance</h2><div class="stats" id="stats"></div></div>'
     + '<div class="panel"><h2>Maintenance mode <small id="mnSt"></small></h2><p class="hint" style="margin:0 0 10px">While on, everyone except you sees a maintenance screen and cannot change anything.</p><div class="fld"><span>Message (optional)</span><input type="text" id="mnMsg" maxlength="120" placeholder="Back in a few minutes"></div><button class="mnt" data-snd="toggle" data-act="mnt">Maintenance mode</button></div></div>'
     + '<div class="sub" data-sub="ac"><div class="panel"><h2>Approval PIN <small id="pinSt"></small></h2><div id="pinBox"></div></div><div class="panel"><h2>Access requests <small id="usN"></small></h2><div id="admUsers"></div></div></div>'
@@ -1235,7 +1235,7 @@ function buildAdmin() {
   }, 'Boards');
   fillBootEditor(); renderMaint(); renderStats(); buildNav();
 }
-function subShow(k) { $$('#admSeg [data-sub]').forEach(b => b.classList.toggle('on', b.dataset.sub === k)); $$('.pane[data-pane=admin] > .sub').forEach(s => { s.classList.toggle('show', s.dataset.sub === k); if (s.dataset.sub === k) { s.classList.remove('show'); void s.offsetWidth; s.classList.add('show'); } }); Tabs.play(k, document.querySelector('.pane[data-pane=admin] > .sub.show')); }
+function subShow(k) { const all = $$('.pane[data-pane=admin] > .sub'), n = x => [...all].findIndex(s => x(s)), a = n(s => s.classList.contains('show')), b = n(s => s.dataset.sub === k); if (a === b) return; Tabs.before(all[a]); $$('#admSeg [data-sub]').forEach(b => b.classList.toggle('on', b.dataset.sub === k)); $$('.pane[data-pane=admin] > .sub').forEach(s => { s.classList.toggle('show', s.dataset.sub === k); if (s.dataset.sub === k) { s.classList.remove('show'); void s.offsetWidth; s.classList.add('show'); } }); Tabs.play(k, document.querySelector('.pane[data-pane=admin] > .sub.show'), '', b < a ? -1 : 1); }
 function renderPin() {
   const b = $('pinBox'); if (!b) return; $('pinSt').textContent = pinHash === undefined ? 'loading' : pinHash ? 'set' : 'not set yet';
   b.innerHTML = (pinHash ? '<div class="fld"><span>Current PIN</span><input type="password" id="pinOld" inputmode="numeric" autocomplete="off"></div>' : '')
