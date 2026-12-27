@@ -16,8 +16,17 @@ Overlay is clear sheets laid over the game, so every page is built from them. Th
 - `season.js` turns the Christmas look on from December 1 to January 15 on the website. The stream overlay never changes with the season. Add `?xmas=1` or `?xmas=0` to preview.
 - `fonts/` holds Archivo (see `fonts/LICENSE.txt`), so nothing loads from Google Fonts.
 
+## The big moments
+`show.js` draws goal reached, raid, poll winner, W and L, and the hop when a follower comes in. They are plain page elements in 3D, built when they play and removed after, with the confetti always behind the words. Goal reached, raids and polls wait for each other instead of overlapping.
+
+## Opening a tab
+`tabs.js` gives every tab and sub tab of the control panel its own entrance (curtains for Screens, cell bars for Moderation, and so on). They take about half a second and never block a click.
+
+## The mouse pointer
+`cursor.js` gives the control panel its animated pointer. It swaps the picture of the real system cursor. Switch: Look & sound, Make this panel yours, Colors and look.
+
 ## Ban hammer and jail films
-`cinema.js` draws both in real 3D (three.js, a small copy in `vendor/`). The stream overlay loads it a few seconds after it opens. On a computer without a working graphics chip, or if OBS has browser hardware acceleration turned off, the older flat versions play instead.
+`cinema.js` draws both in real 3D (three.js, a small copy in `vendor/`). The stream overlay loads only the ones that are switched on, a few seconds after it opens, and lets them go when they are switched off. **Light mode** (Moderation) always uses the flat versions. On a computer without a working graphics chip, or if OBS has browser hardware acceleration turned off, the older flat versions play instead.
 
 - Preview: `board.html?id=NAME&cine=1` forces 3D, `&cine=0` forces the flat versions.
 - `fonts/letters3d.json` holds the letter shapes for the stone names, made from Archivo.
@@ -34,7 +43,9 @@ Setup steps are in the panel under **Setup guide**.
 - To catch up on missed chat, the panel asks recent-messages.robotty.de (a third-party service).
 
 ## Sounds
-`sounds/` holds the control panel sounds (see `sounds/LICENSE.txt`). Stream sounds are generated in code.
+`sounds/` holds the control panel sounds (see `sounds/LICENSE.txt`). 
+
+`sfx.js` holds every stream sound, for the overlay and for the panel's previews. The volumes in `TRIM` even them out. The recorded choices use these files, and until a file is there a sound made in code plays instead: `goal-rise`, `goal-hit`, `goal-fanfare`, `goal-crowd`, `confetti` (goal reached), `raid-horn`, `raid-hit` (raid), `follow` (new follower), `timer-bell` (timer ends), all `.mp3` in `sounds/`. Trim the silence from the start so they land on time. The overlay picks up replaced sound files within 5 minutes.
 
 ## Windows app
 
