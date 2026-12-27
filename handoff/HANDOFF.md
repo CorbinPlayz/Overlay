@@ -2,6 +2,9 @@
 
 Delete this whole `handoff/` folder before merging. Everything else for this round is done and tested.
 
+## Status 2026-12-26 (evening)
+The ElevenLabs sounds are in (`mk.py` made the files, `tune.py` set the volume, `vid3.py` made the preview). All tests pass. Waiting for the user to hear the preview and say yes before merging. Swapping a version: change its source in `mk.py`, run it, then `tune.py`. Steps 2 to 8 below are done.
+
 ## Why a new chat
 Allowed websites only apply to chats started after the setting changed. `elevenlabsusercontent.com` was added on 2026-12-26.
 
