@@ -257,5 +257,7 @@ function get(k) { if (!S[k]) { const s = S[k] = k === 'ban' ? new Ban(+want || 1
 export async function warm(ban, jail) { const F = await loadFont(); if (jail) { const j = get('jail'); j.frame(1.3); } if (ban) { const b = get('ban'); b.name(F, 'READY'); b.reset(); b.frame(HIT + .4); b.reset(); } S.font = F; }
 export const TIMES = { hit:HIT, stamp:STAMP, end:END, slam:SLAM, lock:LOCK, jail:JEND };
 export const ready = () => !!S.font;
+/* give the graphics memory back when both effects are switched off */
+export function free() { ['ban', 'jail'].forEach(k => { const s = S[k]; if (!s) return; S[k] = null; const r = s.film.r; r.dispose(); r.forceContextLoss(); r.domElement.remove(); }); }
 export function ban(name, host, cues, done) { const b = get('ban'); b.name(S.font, name || 'VIEWER'); return play(b, host, END, cues, done); }
 export function jail(host, cues, done) { return play(get('jail'), host, JEND, cues, done); }

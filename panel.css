@@ -69,6 +69,8 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 
 /* ---- panels: areas printed on the sheet ---- */
 .pane{display:none}.pane.show{display:block;animation:paneIn .22s ease-out}
+/* each tab opens in its own way (tabs.js); the plain fade is only for the first page */
+.pane.own{animation:none}#content{position:relative}#tabFx{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;border-radius:12px}#tabFx>b{position:absolute;display:block}
 @keyframes paneIn{from{opacity:0}}
 .sub{display:none}.sub.show{display:block}
 .panel{position:relative;background:#1d4d58;border-radius:10px;padding:18px 20px 20px;margin-bottom:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
