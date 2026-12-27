@@ -247,7 +247,7 @@
 
       <section class="pane needs" data-pane="fun">
         <div class="panel"><h2>Viewer fun <small id="fxSt">off</small></h2>
-          <p class="hint" style="margin-top:0">When enough different people type <b>W</b> at about the same time, a big glowing W slams onto the screen with confetti from both sides. When enough type <b>L</b>, a heavy red L drops in and L's rain down. Pick how many people, how fast, and the wait below. Very quiet sound (change it in the Sounds tab). Keep this panel open while you stream.</p>
+          <p class="hint" style="margin-top:0">When enough different people type <b>W</b> at about the same time, a W badge lands on the stream with a little confetti. When enough type <b>L</b>, a heavy red L drops in. It stays small, and you can move it or change its size below. Pick how many people, how fast, and the wait below. Change the sound in the Sound tab. Keep this panel open while you stream.</p>
           <button type="button" class="fxon" data-snd="toggle" onclick="save({fxOn:!state.fxOn})">Viewer fun on</button>
           <div class="fxgrid"><div class="fld"><span>People needed</span><select id="fxNeed"></select></div>
           <div class="fld"><span>Within</span><select id="fxWinS"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></div>
@@ -255,7 +255,7 @@
           <div><button type="button" id="fxRepB" data-snd="toggle" onclick="save({fxRep:!state.fxRep})">One person can count more than once</button></div>
           <p class="hint">Turn the last one on to test by yourself: every W or L you type counts as a new person.</p></div>
         <div class="panel"><h2>Try it</h2><p class="hint" style="margin-top:0">Plays on the overlay right away.</p>
-          <button type="button" onclick="save({fxW:Date.now()})">Test the W</button><button type="button" onclick="save({fxL:Date.now()})">Test the L</button></div>
+          <button type="button" onclick="save({fxW:Date.now()})">Test the W</button><button type="button" onclick="save({fxL:Date.now()})">Test the L</button><div data-move="fx"></div></div>
       </section>
 
       <section class="pane needs" data-pane="mod">
@@ -350,7 +350,7 @@ db.ref('.info/connected').on('value', s => { $('led').classList.toggle('ok', !!s
 /* ---------- control panel sounds (clicks, hovers, tabs) ---------- */
 const UIS = (() => {
   // Recorded sounds from the sounds/ folder (see sounds/LICENSE.txt)
-  const VOL = { click:.5, hover:.15, tab:.5, on:.45, off:.45, ok:.5, err:.5, open:.45, thunk:.45, siren:.4, power:.5, granted:.55 };
+  const VOL = { click:.8, hover:.26, tab:.8, on:.75, off:.75, ok:.85, err:.8, open:.75, thunk:.8, siren:.6, power:.75, granted:.85 };
   let c, on = store.get('uisnd') !== '0';
   const buf = {}, data = {};
   Object.keys(VOL).forEach(n => data[n] = fetch('sounds/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
@@ -609,8 +609,7 @@ const HELP_IDX = [
   { t:'Chat poll', tab:'poll', sel:'card:poll|Chat poll', say:'Start a poll and viewers vote by typing one, two, three, or four in chat. One vote each, and they can change their mind.' },
   { t:'Twitch polls', sel:'card:poll|Twitch polls', say:'Connect Twitch once, and polls your mods start on Twitch show up on stream by themselves, with live bars and the result.' },
   { t:'Word cloud', tab:'cloud', sel:'card:cloud|Chat word cloud', say:'A word cloud of what chat is saying. The most said words grow bigger. It counts words only, never who said them. You can skip little words, and choose how a repeat from the same person counts.' },
-  { t:'Viewer fun', tab:'fun', sel:'card:fun|Viewer fun', say:'When enough people type W at the same time, a big glowing W slams onto the screen with confetti. When they type L, a heavy red L drops in and L\'s rain down. Choose how many people it takes, how fast they must be, and how long to wait before it can play again.' },
-  { t:'Try it', sel:'card:fun|Try it', say:'Use these buttons to see both effects right away.', demo:{ text:'Test the W', label:'Show the W on stream' }, warn:true } ] },
+  { t:'Viewer fun', tab:'fun', sel:'card:fun|Viewer fun', say:'When enough people type W or L at the same time, a small badge pops up on stream. You choose how many people and how fast, and you can move the badge or change its size here.', sel:'card:fun|Try it', say:'Use these buttons to see both effects right away.', demo:{ text:'Test the W', label:'Show the W on stream' }, warn:true } ] },
  { n:'Moderation', tab:'mod', steps:[
   { t:'Clear the screen', sel:'card:mod|Clear the screen', say:'The panic button. One press removes effects, the jail, raids, clips, polls, the word cloud and the word game from the stream. Your scoreboard, timer and goal stay.' },
   { t:'The jail', sel:'card:mod|Jail on timeout', say:'When someone is timed out, a jail cell slams down on stream with their name and a lock showing how long. Permanent bans and one second timeouts do not show. Keep this page open for it to work.', demo:{ text:'Test the jail', label:'Show the jail on stream' }, warn:true },
@@ -703,18 +702,18 @@ function buildNav() {
 function tab(t) {
   if (t === 'admin' && role !== 'admin') return showRestricted();
   const p = document.querySelector('.pane[data-pane="' + t + '"]'); if (!p) return;
-  const was = document.querySelector('.pane.show'), moved = was && was !== p && was.offsetParent; Tabs.stop(); $$('.pane').forEach(e => e.classList.remove('show')); p.classList.add('show');
+  const was = document.querySelector('.pane.show'), moved = was && was !== p && was.offsetParent, order = [...cusOrder().flatMap(id => GROUPS.find(g => g[0] === id)[2])]; Tabs.before(moved && was); $$('.pane').forEach(e => e.classList.remove('show')); p.classList.add('show');
   [...p.children].forEach((c, i) => c.style.setProperty('--i', i));
   navMark(t); cusCards(); if (t === 'style') cusDraw(); try { nudgeTrack(t); } catch (e) {}
   $('noBoard').style.display = (!BID && p.classList.contains('needs')) ? 'block' : 'none';
-  if (moved) { const sb = t === 'admin' && p.querySelector('.sub.show'); Tabs.play(sb ? sb.dataset.sub : t, sb || p, GROUPS[groupOf(t)][0] !== (GROUPS[groupOf(was.dataset.pane)] || [])[0] ? GROUPS[groupOf(t)][0] : ''); }
+  if (moved) { const sb = t === 'admin' && p.querySelector('.sub.show'); Tabs.play(sb ? sb.dataset.sub : t, sb || p, GROUPS[groupOf(t)][0] !== (GROUPS[groupOf(was.dataset.pane)] || [])[0] ? GROUPS[groupOf(t)][0] : '', order.indexOf(t) < order.indexOf(was.dataset.pane) ? -1 : 1); } else Tabs.pills();
   store.set('tab', t);
 }
 function navMark(t) {
   const gi = groupOf(t), pages = gi < 0 ? [] : GROUPS[gi][2].filter(p => !cusHidden(p) || p === t);
   $$('.navbtn').forEach(b => { const on = +b.dataset.grp === gi; b.classList.toggle('on', on); if (on) { b.dataset.go = t; const n = $('nav'); if (n.scrollWidth > n.clientWidth) n.scrollLeft = b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2; } });
   const sn = $('subnav'); sn.innerHTML = ''; sn.style.display = pages.length > 1 ? '' : 'none';
-  if (pages.length > 1) pages.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.go = p; b.textContent = navName(p); if (p === t) b.className = 'on'; sn.appendChild(b); });
+  if (pages.length > 1) pages.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.go = p; b.innerHTML = '<span></span>'; b.firstChild.textContent = navName(p); if (p === t) b.className = 'on'; sn.appendChild(b); });
 }
 function clearSubs() { subs.forEach(f => f()); subs = []; }
 function leaveApp() { if (window.modReset) modReset(); if (window.plReset) plReset(); if (window.cwReset) cwReset(); if (window.gmStop) gmStop(); if (window.bfStop) bfStop(); if (window.clipReset) clipReset(); clearSubs(); if (offBoard) { offBoard(); offBoard = null; } ref = null; BID = null; $$('[data-pane="admin"]').forEach(e => e.remove()); $('boardSel').style.display = 'none'; }
@@ -854,6 +853,8 @@ const MVK = {
     home() { return { x:.5, y:.5 }; }, label() { return 'Default position (center)'; }, reset:{} },
   sg:{ name:'challenge', kx:'sgMx', ky:'sgMy', m:() => [40, 40, 40], size() { return { w:640, h:+state.sgMins > 0 ? 250 : 170 }; },
     home() { return { x:(40 + 320) / 1920, y:(40 + 125) / 1080 }; }, label() { return 'Default position (top left)'; }, reset:{} },
+  fx:{ name:'W and L', kx:'fxMx', ky:'fxMy', m:() => [40, 40, 40], size() { return { w:380, h:370 }; },
+    home() { return { x:.5, y:.78 }; }, label() { return 'Default position (bottom middle)'; }, reset:{} },
   jail:{ name:'jail', kx:'jMx', ky:'jMy', m:() => [40, 40, 40], size() { return { w:460, h:414 }; },
     home() { return { x:(1920 - 40 - 180) / 1920, y:(200 + 165) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
   goal:{ name:'follower goal', kx:'gMx', ky:'gMy', m:() => state.gStyle === 'classic' ? [0, 0, 0] : [80, 60, 90], size:gSize,
@@ -1206,7 +1207,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 function buildAdmin() {
   if ($$('[data-pane="admin"]').length) return;
   const p = document.createElement('section'); p.className = 'pane'; p.dataset.pane = 'admin';
-  p.innerHTML = '<div class="seg" id="admSeg" style="margin-bottom:14px">' + [['ov', 'Overview'], ['ac', 'Access'], ['bd', 'Boards'], ['bt', 'Boot &amp; voice'], ['bc', 'Broadcast']].map(([k, l], i) => '<button data-sub="' + k + '"' + (i ? '' : ' class="on"') + '>' + l + '</button>').join('') + '</div>'
+  p.innerHTML = '<div class="seg" id="admSeg" style="margin-bottom:14px">' + [['ov', 'Overview'], ['ac', 'Access'], ['bd', 'Boards'], ['bt', 'Boot &amp; voice'], ['bc', 'Broadcast']].map(([k, l], i) => '<button data-sub="' + k + '"' + (i ? '' : ' class="on"') + '><span>' + l + '</span></button>').join('') + '</div>'
     + '<div class="sub show" data-sub="ov">' + cdPanelHtml() + '<div class="panel"><h2>Test portal</h2><p class="hint" style="margin:0 0 10px">One page with this panel, the stream overlay and the clip player side by side, plus pretend chat for trying things out. Admin account only.</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="button" id="ptOpen">Open the test portal</button><button type="button" id="ptCopy">Copy link</button></div></div>' + '<div class="panel"><h2>At a glance</h2><div class="stats" id="stats"></div></div>'
     + '<div class="panel"><h2>Maintenance mode <small id="mnSt"></small></h2><p class="hint" style="margin:0 0 10px">While on, everyone except you sees a maintenance screen and cannot change anything.</p><div class="fld"><span>Message (optional)</span><input type="text" id="mnMsg" maxlength="120" placeholder="Back in a few minutes"></div><button class="mnt" data-snd="toggle" data-act="mnt">Maintenance mode</button></div></div>'
     + '<div class="sub" data-sub="ac"><div class="panel"><h2>Approval PIN <small id="pinSt"></small></h2><div id="pinBox"></div></div><div class="panel"><h2>Access requests <small id="usN"></small></h2><div id="admUsers"></div></div></div>'
@@ -1234,7 +1235,7 @@ function buildAdmin() {
   }, 'Boards');
   fillBootEditor(); renderMaint(); renderStats(); buildNav();
 }
-function subShow(k) { $$('#admSeg [data-sub]').forEach(b => b.classList.toggle('on', b.dataset.sub === k)); $$('.pane[data-pane=admin] > .sub').forEach(s => { s.classList.toggle('show', s.dataset.sub === k); if (s.dataset.sub === k) { s.classList.remove('show'); void s.offsetWidth; s.classList.add('show'); } }); Tabs.play(k, document.querySelector('.pane[data-pane=admin] > .sub.show')); }
+function subShow(k) { const all = $$('.pane[data-pane=admin] > .sub'), n = x => [...all].findIndex(s => x(s)), a = n(s => s.classList.contains('show')), b = n(s => s.dataset.sub === k); if (a === b) return; Tabs.before(all[a]); $$('#admSeg [data-sub]').forEach(b => b.classList.toggle('on', b.dataset.sub === k)); $$('.pane[data-pane=admin] > .sub').forEach(s => { s.classList.toggle('show', s.dataset.sub === k); if (s.dataset.sub === k) { s.classList.remove('show'); void s.offsetWidth; s.classList.add('show'); } }); Tabs.play(k, document.querySelector('.pane[data-pane=admin] > .sub.show'), '', b < a ? -1 : 1); }
 function renderPin() {
   const b = $('pinBox'); if (!b) return; $('pinSt').textContent = pinHash === undefined ? 'loading' : pinHash ? 'set' : 'not set yet';
   b.innerHTML = (pinHash ? '<div class="fld"><span>Current PIN</span><input type="password" id="pinOld" inputmode="numeric" autocomplete="off"></div>' : '')

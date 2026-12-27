@@ -4,7 +4,7 @@ const SFX = (() => {
   let c, out, syn, bus, muted = false, pv = 1, live = false, sleepT;
   const N = n => 440 * Math.pow(2, (n - 69) / 12);
   const wire = () => {
-    out = c.createGain(); const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.knee.value = 10; k.ratio.value = 5; k.attack.value = .003; k.release.value = .18; out.connect(k); k.connect(c.destination);
+    out = c.createGain(); const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.knee.value = 10; k.ratio.value = 5; k.attack.value = .003; k.release.value = .18; out.connect(k); const up = c.createGain(), lim = c.createDynamicsCompressor(); up.gain.value = 1.7; lim.threshold.value = -2.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08; k.connect(up); up.connect(lim); lim.connect(c.destination);   // louder, with a hard stop so it can never crackle
     const sr = c.sampleRate, n = Math.floor(sr * .8), ir = c.createBuffer(2, n, sr);
     for (let ch = 0; ch < 2; ch++) { const x = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { lp += ((Math.random() * 2 - 1) - lp) * .45; x[i] = lp * Math.pow(1 - i / n, 3.2) * (i < sr * .012 ? i / (sr * .012) : 1); } }
     const room = c.createConvolver(), wet = c.createGain(); room.buffer = ir; wet.gain.value = .3; syn = c.createGain(); syn.connect(out); syn.connect(room); room.connect(wet); wet.connect(out); bus = syn;
@@ -47,13 +47,13 @@ const SFX = (() => {
   const get = n => { if (!(n in bufs)) bufs[n] = fetch('sounds/' + n + '.mp3').then(r => { tags[n] = r.ok ? r.headers.get('etag') || r.headers.get('last-modified') : null; return r.ok ? r.arrayBuffer() : null; }).then(a => a ? c.decodeAudioData(a) : null).then(b => { if (b) b.__n = n; return b; }).catch(() => null); return bufs[n]; };
   const spin = (b, t, vol, r, to) => { if (!b || !c) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = r || 1; g.gain.value = vol || 1; s.connect(g); g.connect(to); s.start(Math.max(t, c.currentTime)); if (window.sndCredit) sndCredit(b.__n); };
   const rec = (name, vol, rate, fb) => Object.assign((t, a) => {
-    const to = out, p = pv, own = bus;
-    get(name).then(b => { if (b) return spin(b, t, vol, (rate || 1) * p, to); if (typeof fb === 'function') { const was = bus; bus = own; fb(Math.max(t, c.currentTime), a); bus = was; } else if (fb) get(fb[0]).then(b2 => spin(b2, t, vol, fb[1], to)); });
+    const to = out, p = pv, own = bus, lv = bus.gain.value;   // lv = this sound's evened-out volume
+    get(name).then(b => { if (b) return spin(b, t, vol * lv, (rate || 1) * p, to); if (typeof fb === 'function') { const was = bus; bus = own; fb(Math.max(t, c.currentTime), a); bus = was; } else if (fb) get(fb[0]).then(b2 => spin(b2, t, vol, fb[1], to)); });
   }, { files:[name] });
   /* several recordings played as one, each at its own moment: [[file, seconds, volume], ...]. The first one must be there, or the stand-in plays instead. */
   const mix = (parts, fb) => Object.assign((t, a) => {
-    const to = out, own = bus;
-    Promise.all(parts.map(p => get(p[0]))).then(B => { if (B[0]) return B.forEach((b, i) => spin(b, t + parts[i][1], parts[i][2], 1, to)); const was = bus; bus = own; fb(Math.max(t, c.currentTime), a); bus = was; });
+    const to = out, own = bus, lv = bus.gain.value;
+    Promise.all(parts.map(p => get(p[0]))).then(B => { if (B[0]) return B.forEach((b, i) => spin(b, t + parts[i][1], parts[i][2] * lv, 1, to)); const was = bus; bus = own; fb(Math.max(t, c.currentTime), a); bus = was; });
   }, { files:parts.map(p => p[0]) });
   /* Rushing wind for the ban hammer: it swells and speeds up through the fall, peaks the instant the hammer lands, and is cut as the bang hits. */
   const windRec = vol => (t) => {
@@ -237,20 +237,22 @@ const SFX = (() => {
       ['Recorded door clank', rec('jail', .28)]]],
     fxWin: ['Viewer fun: W', 'Viewer fun', [
       ['Bright chime', brightChime(.1)],
-      ['Recorded chime (needs sounds/chime.mp3)', rec('chime', .1, 1.5)]]],
+      ['Brass hit (recorded)', rec('win', .8, 1, brightChime(.1))]]],
     fxLose: ['Viewer fun: L', 'Viewer fun', [
       ['Sad bell', sadBell(.1)],
-      ['Recorded low tone (needs sounds/lose.mp3)', rec('lose', .1, 1, ['chime', .65])]]]
+      ['Sad trombone (recorded)', rec('lose', .8, 1, sadBell(.1))]]]
   });
+  /* ElevenLabs recordings for the everyday sounds. Until a file is there, the first sound of the list plays. */
+  [['scoreUp', 'Bell (recorded)', 'score-up'], ['scoreDown', 'Marimba drop (recorded)', 'score-down'], ['pageChange', 'Whoosh (recorded)', 'whoosh'], ['lowerIn', 'Whoosh (recorded)', 'whoosh'], ['gameWin', 'Winner jingle (recorded)', 'game-win']].forEach(([id, name, file]) => { const first = D[id][2][0][1]; D[id][2].push([name, rec(file, .8, 1, (t, a) => first(t, a))]); });
   /* Evens out the volume, so changing a sound never makes it suddenly loud or quiet. Measured from the sounds themselves. */
-  const TRIM = {scoreUp:[1.45,0.86,0.48,0.97,1.14,1.11],scoreDown:[1.33,2.82,1.23,1.51,1.88,1.15],timerEnd:[1.72,2.45,2.45,1.66,0.87,0.91,0.81],timerTick:[2.04,2.72,1.51,2.29,0.34,1.57],pageChange:[3,1.43,0.79,0.51,3,2.88],lowerIn:[2.6,0.8,2.82,0.91,2.09,0.86],followFill:[0.62,0.84,0.45,0.43,1.17,1.1],goalWin:[0.79,1.02,0.72,1.11,0.82,1.08,1.1],raidIn:[1.4,1.08,1.55,1.62,1.14,1.82,0.99],goalUp:[2.51,3,1.86,2.75,3,2.66,3,3,1.0,2.04,3,3,1.91,3,1.45,0.5],gameStart:[0.62,2.29,0.78],gameLetter:[3,2.19,2.0],gameWin:[0.98,2.02,1.1]};
+  const TRIM = {scoreUp:[1.98,1.15,0.64,1.23,1.99,1.8,0.5],scoreDown:[1.88,4.41,1.93,1.99,2.79,1.55,0.42],timerEnd:[1.7,2.82,2.37,2.07,0.78,0.95,0.35],timerTick:[5,5,3.01,5,0.5,4.28],pageChange:[5,2.04,1.06,0.59,5,5,1.54],lowerIn:[4.13,1.12,4.37,1.24,3.84,1.54,1.54],followFill:[0.82,1.0,0.63,0.59,1.55,1.52],goalWin:[0.47,0.8,0.43,0.89,0.58,0.92,0.76],raidIn:[1.36,0.94,1.41,1.94,1.18,3.01,0.44],goalUp:[5,5,4.84,5,5,5,5,5,1.4,4.57,5,5,3.95,5,3.0,0.69],gameStart:[0.86,3.47,1.14],gameLetter:[5,3.76,3.6],gameWin:[0.95,2.85,1.14,0.5],fxWin:[2.13,1.29],fxLose:[2.22,0.36]};
   const VARY = { scoreUp:1, scoreDown:1, goalUp:1, pageChange:1, lowerIn:1, gameLetter:1 };   // sounds heard often shift a hair each time, so they never drone
   const fire = (id, v, a, t) => { const e = D[id][2][v - 1], g = c.createGain(); g.gain.value = (TRIM[id] || [])[v - 1] || 1; g.connect(D[id][1] === 'Moderation' ? out : syn); bus = g; pv = VARY[id] ? 1 + (Math.random() - .5) * .05 : 1; e[1](t, a || 0); bus = syn; pv = 1; };
   const play = (id, v, a, vol, at) => {   // at = seconds from now
     const e = D[id]; if (!e || !v || !e[2][v - 1] || !vol || !ctx()) return;
     out.gain.value = muted ? 0 : vol; fire(id, v, a, c.currentTime + .03 + (at || 0));
   };
-  const DEF = { timerTick:0, followFill:0, goalUp:16, goalWin:7, raidIn:7, timerEnd:7 }, dv = id => id in DEF ? DEF[id] : 1;
+  const DEF = { timerTick:0, followFill:0, goalUp:16, goalWin:7, raidIn:7, timerEnd:7, scoreUp:7, scoreDown:7, pageChange:7, lowerIn:7, gameWin:4, fxWin:2, fxLose:2 }, dv = id => id in DEF ? DEF[id] : 1;
   /* which sound a board uses for something. Boards that only ever set the old "New follower pop-up" sound keep that choice. */
   const pick = (s, id) => { const v = s['s_' + id]; if (v != null) return +v; const o = s.s_followPop; if (id === 'goalUp' && o != null) return +o === 0 ? 0 : +o > 6 ? +o - 6 : dv(id); return dv(id); };
   const files = s => Object.keys(D).filter(id => id.startsWith('ban') ? s.banOn : id.startsWith('jail') ? s.jailOn : true).flatMap(id => { const o = D[id][2][pick(s, id) - 1]; return o && o[1].files || []; });
@@ -261,6 +263,6 @@ const SFX = (() => {
     /* pick up a sound file that was replaced on the website, without reloading the page */
     async fresh() { for (const n of Object.keys(bufs)) try { const r = await fetch('sounds/' + n + '.mp3', { method:'HEAD', cache:'no-store' }), tag = r.ok ? r.headers.get('etag') || r.headers.get('last-modified') : null; if (r.status !== 404 && !r.ok) continue; if (tag !== tags[n]) { delete bufs[n]; await fetch('sounds/' + n + '.mp3', { cache:'reload' }).catch(() => 0); if (ctx()) get(n); } } catch (e) {} },
     /* for testing: draw one sound into memory */
-    async sample(id, v, a, sec) { const was = [c, out, syn, bus, live]; c = new OfflineAudioContext(2, 48000 * sec, 48000); live = false; wire(); const k = c; fire(id, v, a, .02); await new Promise(r => setTimeout(r, 400)); const b = await k.startRendering(); [c, out, syn, bus, live] = was; return b; },
+    async sample(id, v, a, sec, vol) { const was = [c, out, syn, bus, live]; c = new OfflineAudioContext(2, 48000 * sec, 48000); live = false; wire(); out.gain.value = vol || 1; const k = c; fire(id, v, a, .02); await new Promise(r => setTimeout(r, 400)); const b = await k.startRendering(); [c, out, syn, bus, live] = was; return b; },
     TRIM };
 })();

@@ -179,36 +179,7 @@
   #cdText { position:relative; z-index:1; display:block; white-space:nowrap; padding:4px 18px 8px; color:#fff; font:700 56px/1.15 Arial,Helvetica,sans-serif; text-shadow:0 2px 2px #000; }
   #cdBox.done #cdText { color:#ffeab0; text-shadow:0 2px 2px #000,0 0 24px var(--cd); }
   #cdLab::after { content:": "; } #cdSl { margin:0 .04em; }
-  #cdNum { display:inline-flex; } .cdd { display:inline-block; } .cdd b { display:block; font-weight:inherit; }
-  #cdText::after { content:""; position:absolute; left:18px; right:18px; bottom:2px; height:5px; border-radius:3px; background:linear-gradient(90deg,transparent,var(--cd),#fff,var(--cd),transparent); box-shadow:0 0 18px var(--cd); opacity:0; transform:scaleX(0); }
-  #cdGlow { position:absolute; left:-120px; right:-120px; top:-40px; bottom:-40px; border-radius:50%; background:radial-gradient(closest-side,var(--cd),transparent 72%); opacity:0; filter:blur(14px); }
-  #cdDelta { position:absolute; left:100%; top:50%; margin:-40px 0 0 8px; font:800 72px/1 Arial,Helvetica,sans-serif; color:var(--cd); text-shadow:0 2px 2px #000,0 0 24px var(--cd); opacity:0; }
-  #cdBack, #cdFront { position:absolute; left:50%; top:50%; width:0; height:0; pointer-events:none; } #cdBack { z-index:0; } #cdFront { z-index:3; }
-  #cdRays { position:absolute; left:-800px; top:-800px; width:1600px; height:1600px; opacity:0; background:repeating-conic-gradient(var(--cd) 0 5deg,transparent 5deg 15deg); -webkit-mask:radial-gradient(circle,#000 0,transparent 62%); mask:radial-gradient(circle,#000 0,transparent 62%); }
-  .cdwave { position:absolute; left:-350px; top:-80px; width:700px; height:160px; border:5px solid var(--cd); border-radius:50%; box-shadow:0 0 26px var(--cd); opacity:0; }
-  #cdSp i { position:absolute; left:-6px; top:-6px; width:12px; height:12px; opacity:0; box-shadow:0 0 12px 2px var(--cd); }
-  #cdBox.up #cdText { animation:cdTUp 1.15s cubic-bezier(.2,.9,.2,1); } #cdBox.dn #cdText { animation:cdTDn 1.15s cubic-bezier(.2,.9,.2,1); }
-  .cdd.up b { animation:cdDUp .95s cubic-bezier(.2,.9,.2,1); } .cdd.dn b { animation:cdDDn .95s cubic-bezier(.2,.9,.2,1); }
-  #cdBox.fx #cdText::after { animation:cdLine 1.1s ease-out; } #cdBox.fx #cdGlow { animation:cdGlowA 1.1s ease-out; }
-  #cdDelta.go { animation:cdChipU 1.5s cubic-bezier(.2,.8,.2,1) both; } #cdBox.dn #cdDelta.go { animation-name:cdChipD; }
-  #cdBox.fx.up .cdwave { animation:cdWave 1.3s ease-out both; } #cdBox.fx.dn .cdwave { animation:cdWaveIn 1.2s ease-in both; }
-  #cdBox.fx.up .cdwave:nth-child(2), #cdBox.fx.dn .cdwave:nth-child(2) { animation-delay:.15s; } #cdBox.fx.up .cdwave:nth-child(3), #cdBox.fx.dn .cdwave:nth-child(3) { animation-delay:.3s; }
-  #cdBox.fx #cdSp i { animation:cdFly 1.4s ease-out var(--del) forwards; }
-  #cdBox.boom #cdRays { animation:cdRays 3.4s linear both; } #cdBox.boom .cdwave { animation:cdWave 1.7s ease-out both; }
-  #cdBox.boom .cdwave:nth-child(2) { animation-delay:.2s; } #cdBox.boom .cdwave:nth-child(3) { animation-delay:.4s; }
-  #cdBox.boom #cdSp i { animation:cdFly 1.6s ease-out var(--del) forwards; }
-  @keyframes cdTUp { 0% { transform:scale(1); } 12% { transform:scale(calc(1.2 + .35*var(--k))); color:#eafff4; text-shadow:0 2px 2px #000,0 0 30px var(--cd),0 0 70px var(--cd); } 40% { transform:scale(calc(1.05 + .1*var(--k))); } 100% { transform:scale(1); } }
-  @keyframes cdTDn { 0% { transform:translateX(0); } 8% { transform:translateX(-16px) rotate(-1.6deg) scale(calc(1.1 + .22*var(--k))); color:#ffe1e4; text-shadow:0 2px 2px #000,0 0 30px var(--cd),0 0 70px var(--cd); } 20% { transform:translateX(14px) rotate(1.3deg); } 32% { transform:translateX(-9px); } 46% { transform:translateX(5px); } 62% { transform:translateX(-2px); } 100% { transform:none; } }
-  @keyframes cdDUp { 0% { transform:translateY(85%) scale(1.9); opacity:0; filter:blur(7px); } 45% { opacity:1; filter:none; } 72% { transform:translateY(-8%) scale(1.15); } 100% { transform:none; } }
-  @keyframes cdDDn { 0% { transform:translateY(-85%) scale(1.9); opacity:0; filter:blur(7px); } 45% { opacity:1; filter:none; } 72% { transform:translateY(8%) scale(1.15); } 100% { transform:none; } }
-  @keyframes cdLine { 0% { opacity:1; transform:scaleX(0); } 40% { opacity:1; transform:scaleX(1); } 100% { opacity:0; transform:scaleX(1.15); } }
-  @keyframes cdGlowA { 0% { opacity:0; transform:scale(.6); } 18% { opacity:calc(.45 + .35*var(--k)); } 100% { opacity:0; transform:scale(1.25); } }
-  @keyframes cdChipU { 0% { opacity:0; transform:translate(-24px,24px) scale(.3); } 16% { opacity:1; transform:translate(0,0) scale(calc(1.5 + .8*var(--k))); } 34% { transform:scale(1.1); } 75% { opacity:1; transform:translate(14px,-26px) scale(1); } 100% { opacity:0; transform:translate(26px,-54px) scale(.9); } }
-  @keyframes cdChipD { 0% { opacity:0; transform:translate(-24px,-24px) scale(.3); } 16% { opacity:1; transform:translate(0,0) scale(calc(1.5 + .8*var(--k))); } 34% { transform:scale(1.1); } 75% { opacity:1; transform:translate(14px,26px) scale(1); } 100% { opacity:0; transform:translate(26px,54px) scale(.9); } }
-  @keyframes cdWave { 0% { opacity:.95; transform:scale(.2); } 100% { opacity:0; transform:scale(3.6); } }
-  @keyframes cdWaveIn { 0% { opacity:0; transform:scale(3.6); } 25% { opacity:.9; } 100% { opacity:0; transform:scale(.25); } }
-  @keyframes cdRays { 0% { opacity:0; transform:rotate(0) scale(.3); } 14% { opacity:.55; } 60% { opacity:.4; } 100% { opacity:0; transform:rotate(70deg) scale(1.1); } }
-  @keyframes cdFly { 0% { opacity:1; transform:translate(0,0) scale(1); } 100% { opacity:0; transform:translate(var(--x),var(--y)) scale(.3); } }
+  #cdNum { display:inline-block; }
   /* +1 under the goal when the goal sits too near the top of the screen */
   /* viewer clips play right on the overlay (the old separate clip player window is optional) */
   #clipLayer { position:absolute; inset:0; z-index:44; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; pointer-events:none; --cw:1805px; --ch:929px; }
@@ -400,6 +371,16 @@
   .shL { position:absolute; width:0; height:0; } .shL .shW { position:absolute; left:0; top:0; translate:-50% -50%; font-stretch:100%; line-height:.8; }
   .shRain { position:absolute; top:0; font-weight:900; line-height:1; color:#ff5a66; text-shadow:0 7px 0 #7d0f1d; }
   .gw-on #goal, .gw-on #cdBox { visibility:hidden; }
+  .shRoot.small { inset:auto; left:0; top:0; width:1920px; height:1080px; overflow:visible; transform-origin:0 0; z-index:45; } .small .shS { box-shadow:0 26px 50px rgba(0,0,0,.35); }
+  /* classic look: words only */
+  .shCell { display:inline-block; position:relative; } .shCell b { display:inline-block; font-weight:inherit; } .shCell .was { position:absolute; left:0; top:0; }
+  .shPlus { position:absolute; left:0; top:0; width:0; height:0; transform-style:preserve-3d; } .shPlus .shW { position:absolute; translate:-50% -50%; font-family:Arial,Helvetica,sans-serif; font-weight:800; font-stretch:normal; } .shPlus .shW b:first-child { text-shadow:0 5px 5px rgba(0,0,0,.8); }
+  .shLine { position:absolute; height:6px; border-radius:9px; background:linear-gradient(90deg,transparent,#ffcf4a 14%,#fff6d8 50%,#ffcf4a 86%,transparent); } .shLine.big { height:9px; }
+  .old, .old .shSub { font-family:Arial,Helvetica,sans-serif; } .old .shW { font-stretch:normal; font-weight:800; }
+  .shT { position:absolute; inset:0; display:grid; place-items:center; transform-style:preserve-3d; } .shT .shW b { backface-visibility:hidden; -webkit-backface-visibility:hidden; } .shT.bk { transform:rotateY(180deg); } .shT:not(.bk) b:first-child { text-shadow:0 5px 5px #000; } .shT.bk .shW b:first-child { text-shadow:0 12px 34px rgba(0,0,0,.6); }
+  .shWords { position:absolute; display:flex; transform-style:preserve-3d; white-space:nowrap; transform-origin:50% 0; } .shWords .shW b:first-child { text-shadow:0 10px 16px rgba(0,0,0,.6); } .shGap { width:46px; }
+  .shGlow { position:absolute; width:1600px; height:900px; background:radial-gradient(closest-side,rgba(255,196,64,.4),rgba(255,170,40,.13) 55%,transparent); } .old .shSub { background:none; color:#fff; font-size:58px; text-shadow:0 4px 6px #000; }
+  #cdHop, #gHop { position:absolute; width:0; height:0; z-index:2; perspective:900px; }
   /* a new follower: the coin lives behind the bar */
   #gFx { z-index:0; } #gCard { will-change:auto; } .shCoin { position:absolute; left:0; top:0; padding:10px 34px 14px; border-radius:22px; background:var(--gf); color:#10201c; font-weight:900; font-stretch:88%; line-height:1; white-space:nowrap; box-shadow:0 9px 0 rgba(0,0,0,.38); } .shBit { position:absolute; left:-9px; top:-6px; width:18px; height:12px; border-radius:3px; }
   #goal .gn { display:inline-block; }
@@ -432,16 +413,16 @@
 <div id="soon" class="pg"><div class="h" id="soonH"></div><div class="s" id="soonS"></div><div class="t" id="soonT"></div></div>
 <div id="lower" class="pg"><div class="n" id="lowN"></div><div class="r" id="lowR"></div></div>
 <div id="goal" class="pg">
-<div id="gFx"></div>
+<div id="gFx"></div><div id="gHop"></div>
 <div id="gCard"><div class="gh"><span id="gLabel"></span><span class="gn" id="gNum"></span></div><div class="gw"><div class="gbar"><i id="gFill"></i></div></div><div class="gd">GOAL REACHED!</div></div></div>
 
 <div id="gmBox" class="gm"><div class="gm-top"><span id="gmCat"></span><span id="gmRnd"></span></div><div class="gm-hint" id="gmHint"></div><div class="gm-word" id="gmWord"></div><div class="gm-bar"><b id="gmBarF"></b></div><div class="gm-foot" id="gmFoot"></div></div>
 <div id="cloudBox" class="pg"><div id="cwTag"></div><div id="cwWords"></div><div id="cwCount"></div></div>
 <div id="pollBox" class="pg"><div id="plQ"></div><div id="plRows"></div><div id="plFoot"></div><div id="plBar"><b id="plBarF"></b></div></div>
 <div id="sgBox" class="pg"><div class="sgTop"><span id="sgTitle"></span><span class="sgNum" id="sgNum"><b id="sgCur">0</b><i>/</i><em id="sgMax">100</em></span></div><div id="sgClock"></div><div class="sgTrack"><div id="sgFill"><u></u></div></div><div class="sgFoot"><span id="sgPct">0%</span><span id="sgLeft"></span></div></div>
-<div id="cdBox" class="pg"><div id="cdBack"><div id="cdRays"></div></div><div id="cdGlow"></div>
-<div id="cdText"><span id="cdLab"></span><span id="cdNum"></span><span id="cdSl">/</span><span id="cdTot"></span><b id="cdDelta"></b></div>
-<div id="cdFront"><b class="cdwave"></b><b class="cdwave"></b><b class="cdwave"></b><div id="cdSp"></div></div></div>
+<div id="cdBox" class="pg">
+<div id="cdText"><span id="cdLab"></span><span id="cdNum"></span><span id="cdSl">/</span><span id="cdTot"></span></div><div id="cdHop"></div>
+</div>
 <div id="bfBox" class="pg"><div id="bfBars"><div class="bfBar"><span>YOUR TEAM</span><div><i id="bfTeamFill"></i></div></div><span id="bfRound"></span><div class="bfBar foe"><span>THE DRAGON</span><div><i id="bfBossFill"></i></div></div></div>
 <svg id="bfStage" viewBox="0 0 1280 500"></svg><div id="bfSay"><div id="bfLine"></div><div id="bfSub"></div></div><div id="bfTime"><i id="bfTimeFill"></i></div><div id="bfOpts"></div><span id="bfBoxHit" hidden></span></div>
 <div id="clipLayer"></div>
@@ -548,9 +529,10 @@ function showFor(ms) {
 let swapped = false, hopNow = null;
 function numTxt(c, t) { return d.gStyle === 'classic' ? c + '/' + t : c + ' / ' + t; }
 /* the coin lands: this is the moment the number and the bar change */
-function swapNum() { swapped = true; const c = curNow(), t = totNow(); $('gNum').textContent = numTxt(c, t); $('gFill').style.width = Math.min(100, c / t * 100) + '%'; const f = $('gFill'); f.classList.remove('surge'); void f.offsetWidth; f.classList.add('surge'); }
+function swapNum() { swapped = true; const c = curNow(), t = totNow(); if (d.gStyle === 'classic') Show.roll($('gNum'), numTxt(c, t), true, '#ffcf4a'); else $('gNum').textContent = numTxt(c, t); $('gFill').style.width = Math.min(100, c / t * 100) + '%'; const f = $('gFill'); f.classList.remove('surge'); void f.offsetWidth; f.classList.add('surge'); }
 function intro(delta, enter) {
   const k = (Math.min(10, Math.max(1, delta)) - 1) / 9, r = $('gCard').getBoundingClientRect(); swapped = false; if (hopNow) hopNow.stop();
+  if (d.gStyle === 'classic') { hopNow = Show.hopText({ text:$('gCard'), host:$('gHop'), num:$('gNum'), n:delta, k, enter, below:r.top < 150 && 1080 - r.bottom > r.top, land:swapNum }); snd('goalUp', k, Show.LAND); return; }
   hopNow = Show.hop({ card:$('gCard'), host:$('gFx'), num:$('gNum'), n:delta, k, enter, below:r.top < 210 && 1080 - r.bottom > r.top, cols:[d.cGF || '#ffc940', '#fffaf0', d.cB || '#ff7d66', d.cA || '#7ce3c6'], land:swapNum });
   $('gFx').style.top = r.top < 210 && 1080 - r.bottom > r.top ? '100%' : '0'; snd('goalUp', k, Show.LAND); snd('followFill', 0, Show.LAND);
 }
@@ -559,7 +541,7 @@ function render(cur, tot) {
 }
 function pop(delta) {
   const always = d.gMode === 'always', hold = Math.min(120, Math.max(7, d.gHold || 12)) * 1000, enter = !always && !popOn;
-  if (pendT) { pendD += delta; if (swapped) swapNum(); else if (hopNow) hopNow.coin.textContent = '+' + pendD; } else { pendD = delta; pendT = setTimeout(() => { pendT = null; pendD = 0; render(curNow(), totNow()); }, 1300); intro(delta, enter); }
+  if (pendT) { pendD += delta; if (swapped) swapNum(); else if (hopNow) hopNow.more(pendD); } else { pendD = delta; pendT = setTimeout(() => { pendT = null; pendD = 0; render(curNow(), totNow()); }, 1300); intro(delta, enter); }
   if (!always) showFor(hold);
 }
 function goal() {
@@ -599,9 +581,9 @@ function winSoon(ms, tot) { clearTimeout(winSoonT); winSoonT = setTimeout(() => 
 const onCol = h => { const n = parseInt(String(h).slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 92 ? '#10201c' : '#ffffff'; };   // readable text on any color
 /* the bar (or the counter at the top) leaves its place, becomes the celebration, and goes back */
 function win(total) {
-  const tot = total || totNow(), len = Math.min(20, Math.max(6, +d.wLen || 6)), c1 = d.cW1 || '#ffc940', seen = d.cdOn || cdDemo ? $('cdText') : $('gCard'), r = seen.getBoundingClientRect(), on = seen.closest('.pg').classList.contains('on') && r.width > 40;
-  Show.goal({ tot, len, k:(Math.min(10, Math.max(1, +d.wInt || 10)) - 1) / 9, c1, onc1:onCol(c1), c2:d.cW2 || '#ff7d66', c3:d.cA || '#7ce3c6', ink:d.cGK || '#f6f1e4', bg:d.cGB || '#0f2c33', label:d.gLabel || 'FOLLOWER GOAL', head:d.wHead || 'GOAL REACHED', sub:(d.wSub == null ? '{N} FOLLOWERS UNLOCKED' : d.wSub).replace(/\{N\}/g, tot),
-    from:on ? { x:r.left + r.width / 2, y:r.top + r.height / 2, w:r.width, h:r.height } : { x:960, y:1150, w:590, h:150 }, go:() => snd('goalWin', len) });
+  const old = d.cdOn || !!cdDemo || d.gStyle === 'classic', tot = total || totNow(), len = Math.min(20, Math.max(6, +d.wLen || 6)), c1 = d.cW1 || '#ffc940', seen = d.cdOn || cdDemo ? $('cdText') : $('gCard'), r = seen.getBoundingClientRect(), on = seen.closest('.pg').classList.contains('on') && r.width > 40;
+  (old ? Show.goalText : Show.goal)({ line:$(d.cdOn || cdDemo ? 'cdLab' : 'gLabel').textContent + ': ' + tot + '/' + tot, tot, len, k:(Math.min(10, Math.max(1, +d.wInt || 10)) - 1) / 9, c1, onc1:onCol(c1), c2:d.cW2 || '#ff7d66', c3:d.cA || '#7ce3c6', ink:d.cGK || '#f6f1e4', bg:d.cGB || '#0f2c33', label:d.gLabel || 'FOLLOWER GOAL', head:d.wHead || 'GOAL REACHED', sub:(d.wSub == null ? '{N} FOLLOWERS UNLOCKED' : d.wSub).replace(/\{N\}/g, tot),
+    from:on ? { x:r.left + r.width / 2, y:r.top + r.height / 2, w:r.width, h:r.height } : old ? { x:960, y:1130, w:520, h:56 } : { x:960, y:1150, w:590, h:150 }, go:() => snd('goalWin', len) });
 }
 function trigCheck() {
   if (wFirst) { wFirst = false; wLast = d.gWinTrig; } else if (d.gWinTrig && d.gWinTrig !== wLast) { wLast = d.gWinTrig; win(); } if (tFirst) { tFirst = false; tLast = d.gTrig; return; }
@@ -721,7 +703,8 @@ function chatRaid(id, name, n, force) {
 }
 /* ---- viewer fun and jail. Only changes made while the overlay is open play, so a refresh never repeats old ones. ---- */
 let fxSeen = null, jailT = null, jailI = null, jailS = null;
-function fxShow(kind) { Show.letter(kind, () => snd(kind === 'w' ? 'fxWin' : 'fxLose', 0, .42)); }
+/* W and L are a small badge at the bottom, or wherever it was put in the panel */
+function fxShow(kind) { const f = (v, z) => typeof v === 'number' ? Math.min(1, Math.max(0, v)) : z; Show.letter(kind, () => snd(kind === 'w' ? 'fxWin' : 'fxLose', 0, .42), { x:f(d.fxMx, .5), y:f(d.fxMy, .78), k:Math.min(3, Math.max(.4, +d.zx_fx || 1)) }); }
 function fxConfetti() { fxShow('w'); }
 function fxLs() { fxShow('l'); }
 const SND_CREDIT = { jail:'Sound: "Prison Cell Door Slam" by BudgetPixel AI (CC BY 4.0)' };
@@ -975,38 +958,21 @@ function fxCheck() { if (MEASURE) return;
         Only changes seen while open play effects, so a refresh stays quiet. ---- */
 let cdPrev = null, cdPrevT = null, cdDemo = null, cdDemoT = null, cdTestSeen = null, cdLate = false, cdFxT = null;
 setTimeout(() => { cdLate = true; try { cdUpdate(); } catch (e) {} }, 10000);
-function cdNum(str, dir) {
-  const R = $('cdNum'), ch = [...R.children];
-  const put = (el, c) => { el.firstChild.textContent = c; if (dir) { el.classList.remove('up', 'dn'); void el.offsetWidth; el.classList.add(dir); } };
-  if (ch.length !== str.length) { R.innerHTML = ''; [...str].forEach(c => { const e = document.createElement('span'); e.className = 'cdd'; e.innerHTML = '<b></b>'; R.appendChild(e); put(e, c); }); return; }
-  [...str].forEach((c, i) => { if (ch[i].firstChild.textContent !== c) put(ch[i], c); });
+let cdHop = null, cdN = 0;
+/* the counter in the classic look: the "+1" jumps out of the number and drops back in, and only then the number turns over */
+function cdUp(n) {
+  const T = $('cdText'), k = Math.min(1, (Math.abs(n) - 1) / 9), r = T.getBoundingClientRect();
+  if (cdHop) { cdN += n; cdHop.more(cdN); return; } cdN = n;
+  cdHop = Show.hopText({ text:T, host:$('cdHop'), num:$('cdNum'), n, k, below:r.top < 150 && 1080 - r.bottom > r.top, land:() => { cdHop = null; if (cdPrev !== null) Show.roll($('cdNum'), String(cdPrev), true, '#ffcf4a'); } }); snd('goalUp', k, Show.LAND);
 }
-function cdSparks(n, spread, rise, k) {
-  const P = $('cdSp'); P.innerHTML = '';
-  for (let i = 0; i < n; i++) {
-    const e = document.createElement('i'), a = Math.random() * 6.283 * spread + rise, m = (140 + Math.random() * 360) * (1 + .9 * k);
-    e.style.cssText = `--x:${Math.cos(a) * m * 1.5}px;--y:${Math.sin(a) * m + (rise > 0 ? 140 : 0)}px;--del:${Math.random() * .2}s;background:var(${i % 3 ? '--cd' : '--gk'})`; P.appendChild(e);
-  }
-}
-function cdFx(dir, n) {
-  const B = $('cdBox'), k = Math.min(1, (Math.abs(n) - 1) / 9), up = dir === 'up';
-  if (up) cdSparks(24 + Math.round(90 * k), .5, -2.35, k); else cdSparks(18 + Math.round(50 * k), .5, .8, k);
-  B.style.setProperty('--k', k); B.classList.remove('up', 'dn', 'fx', 'boom'); void B.offsetWidth; B.classList.add(up ? 'up' : 'dn', 'fx');
-  const c = $('cdDelta'); c.textContent = (up ? '+' : '-') + Math.abs(n); c.classList.remove('go'); void c.offsetWidth; c.classList.add('go');
-  clearTimeout(cdFxT); cdFxT = setTimeout(() => B.classList.remove('up', 'dn', 'fx'), 2400);
-  snd(up ? 'goalUp' : 'scoreDown', k);
-}
-function cdCelebrate() {
-  const B = $('cdBox'); if (d.gWinOff !== true) return winSoon(500, Math.max(1, cdDemo ? cdDemo.t : Math.floor(+d.cdTarget || 1000))); cdSparks(120, 1, 0, 1); B.classList.remove('fx', 'boom'); void B.offsetWidth; B.classList.add('boom');
-}
+function cdDown(n) { if (cdHop) { cdHop.stop(); cdHop = null; } Show.dropText({ text:$('cdText'), host:$('cdHop'), num:$('cdNum'), n }); Show.roll($('cdNum'), String(cdPrev), false, '#ff6b74'); snd('scoreDown'); }
 function cdDraw(cur, t) {
   const B = $('cdBox'), prev = cdPrev, same = cdPrevT === t, done = cur >= t, dir = prev !== null && same && cur !== prev ? (cur > prev ? 'up' : 'dn') : '';
   cdPrev = cur; cdPrevT = t;
-  if (!dir && !done) B.classList.remove('boom');
   B.classList.toggle('done', done);
   $('cdLab').textContent = String(d.cdLabel || 'FOLLOWERS').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
-  $('cdTot').textContent = t; cdNum(String(cur), dir);
-  if (dir) { cdFx(dir, cur - prev); if (dir === 'up' && cur >= t && prev < t) cdCelebrate(); }
+  $('cdTot').textContent = t; if (!dir && !cdHop && $('cdNum').textContent !== String(cur) && !(prev === cur && same)) $('cdNum').textContent = cur;
+  if (dir === 'up') { cdUp(cur - prev); if (cur >= t && prev < t && d.gWinOff !== true) winSoon(1900, Math.max(1, t)); } else if (dir) cdDown(prev - cur);
 }
 function cdUpdate() {
   const B = $('cdBox'); if (!B) return;
@@ -1014,7 +980,7 @@ function cdUpdate() {
   if (cdDemo) { on = true; cur = cdDemo.cur; t = cdDemo.t; }
   else { on = on && (!(d.gAuto && autoN === null) || cdLate); cur = curNow(); }
   on = on && t > 0; B.classList.toggle('on', on); updOn();
-  if (!on) { cdPrev = null; B.classList.remove('boom', 'up', 'dn', 'fx'); return; }
+  if (!on) { cdPrev = null; if (cdHop) { cdHop.stop(); cdHop = null; } return; }
   cdDraw(cur, t);
 }
 function cdTestCheck() {
