@@ -4,7 +4,7 @@ const SFX = (() => {
   let c, out, syn, bus, muted = false, pv = 1, live = false, sleepT;
   const N = n => 440 * Math.pow(2, (n - 69) / 12);
   const wire = () => {
-    out = c.createGain(); const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.knee.value = 10; k.ratio.value = 5; k.attack.value = .003; k.release.value = .18; out.connect(k); k.connect(c.destination);
+    out = c.createGain(); const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.knee.value = 10; k.ratio.value = 5; k.attack.value = .003; k.release.value = .18; out.connect(k); const up = c.createGain(), lim = c.createDynamicsCompressor(); up.gain.value = 1.7; lim.threshold.value = -2.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08; k.connect(up); up.connect(lim); lim.connect(c.destination);   // louder, with a hard stop so it can never crackle
     const sr = c.sampleRate, n = Math.floor(sr * .8), ir = c.createBuffer(2, n, sr);
     for (let ch = 0; ch < 2; ch++) { const x = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { lp += ((Math.random() * 2 - 1) - lp) * .45; x[i] = lp * Math.pow(1 - i / n, 3.2) * (i < sr * .012 ? i / (sr * .012) : 1); } }
     const room = c.createConvolver(), wet = c.createGain(); room.buffer = ir; wet.gain.value = .3; syn = c.createGain(); syn.connect(out); syn.connect(room); room.connect(wet); wet.connect(out); bus = syn;
@@ -243,7 +243,7 @@ const SFX = (() => {
       ['Recorded low tone (needs sounds/lose.mp3)', rec('lose', .1, 1, ['chime', .65])]]]
   });
   /* Evens out the volume, so changing a sound never makes it suddenly loud or quiet. Measured from the sounds themselves. */
-  const TRIM = {scoreUp:[1.45,0.86,0.48,0.97,1.14,1.11],scoreDown:[1.33,2.82,1.23,1.51,1.88,1.15],timerEnd:[1.72,2.45,2.45,1.66,0.87,0.91,0.81],timerTick:[2.04,2.72,1.51,2.29,0.34,1.57],pageChange:[3,1.43,0.79,0.51,3,2.88],lowerIn:[2.6,0.8,2.82,0.91,2.09,0.86],followFill:[0.62,0.84,0.45,0.43,1.17,1.1],goalWin:[0.79,1.02,0.72,1.11,0.82,1.08,1.1],raidIn:[1.4,1.08,1.55,1.62,1.14,1.82,0.99],goalUp:[2.51,3,1.86,2.75,3,2.66,3,3,1.0,2.04,3,3,1.91,3,1.45,0.5],gameStart:[0.62,2.29,0.78],gameLetter:[3,2.19,2.0],gameWin:[0.98,2.02,1.1]};
+  const TRIM = {scoreUp:[1.98,1.15,0.64,1.23,1.99,1.8],scoreDown:[1.88,4.41,1.93,1.99,2.79,1.55],timerEnd:[1.7,2.82,2.37,2.07,0.78,0.95,0.74],timerTick:[5,5,3.01,5,0.5,4.28],pageChange:[5,2.04,1.06,0.59,5,5],lowerIn:[4.13,1.12,4.37,1.24,3.84,1.54],followFill:[0.82,1.0,0.63,0.59,1.55,1.52],goalWin:[0.47,0.8,0.43,0.89,0.58,0.92,0.8],raidIn:[1.36,0.94,1.41,1.94,1.18,3.01,0.82],goalUp:[5,5,4.84,5,5,5,5,5,1.4,4.57,5,5,3.95,5,3.0,0.64],gameStart:[0.86,3.47,1.14],gameLetter:[5,3.76,3.6],gameWin:[0.95,2.85,1.14],fxWin:[2.13,1],fxLose:[2.22,1]};
   const VARY = { scoreUp:1, scoreDown:1, goalUp:1, pageChange:1, lowerIn:1, gameLetter:1 };   // sounds heard often shift a hair each time, so they never drone
   const fire = (id, v, a, t) => { const e = D[id][2][v - 1], g = c.createGain(); g.gain.value = (TRIM[id] || [])[v - 1] || 1; g.connect(D[id][1] === 'Moderation' ? out : syn); bus = g; pv = VARY[id] ? 1 + (Math.random() - .5) * .05 : 1; e[1](t, a || 0); bus = syn; pv = 1; };
   const play = (id, v, a, vol, at) => {   // at = seconds from now

@@ -17,7 +17,7 @@ Overlay is clear sheets laid over the game, so every page is built from them. Th
 - `fonts/` holds Archivo (see `fonts/LICENSE.txt`), so nothing loads from Google Fonts.
 
 ## The big moments
-`show.js` draws goal reached, raid, poll winner, W and L, and the hop when a follower comes in. They are plain page elements in 3D, built when they play and removed after, with the confetti always behind the words. Goal reached, raids and polls wait for each other instead of overlapping.
+`show.js` draws goal reached, raid, poll winner, W and L, and the hop when a follower comes in. They are plain page elements in 3D, built when they play and removed after, with the confetti always behind the words. Goal reached, raids and polls wait for each other instead of overlapping. The classic goal look and the counter at the top have their own versions made of plain words. W and L are a small badge that can be moved in the Viewer fun page.
 
 ## Opening a tab
 `tabs.js` gives every tab and sub tab of the control panel its own entrance (curtains for Screens, cell bars for Moderation, and so on). They take about half a second and never block a click.
