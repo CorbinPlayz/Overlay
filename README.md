@@ -54,3 +54,9 @@ Setup steps are in the panel under **Setup guide**.
 The GitHub Action **Build Windows app** builds it on GitHub's servers and publishes the installer under **Releases, windows-app**. Run it from the Actions tab (**Run workflow**), or it runs by itself when `desktop/` changes.
 
 `portal.html` is the admin test portal: the control panel, the stream overlay and the clip player on one page, with pretend chat (messages, timeouts, raids) for trying things without real viewers. It only opens up for the admin account. Link: Admin > Overview > Test portal.
+
+## Overnight
+`night.js` holds the bit sound list and runs bit sounds, the countdown to a clock time, and the blackout. The stream overlay, control panel and Remote share it. `night-panel.js` is the page in the panel (Chat fun, Overnight).
+
+- **Bit sounds:** files are `sounds/bits/NAME.mp3`, with the names in `NIGHT_TIERS`. Missing files are skipped. Every file is brought to its level's loudness when it plays, with a hard limit on top, so no editing is needed.
+- **Blackout:** covers the picture by itself. To also cut the camera and mic it switches OBS to a scene called `Blackout`, which needs the overlay's Page permissions set to Full access and the mic added inside the normal scenes. It stays black until someone ends it.
