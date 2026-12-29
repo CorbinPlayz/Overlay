@@ -1,28 +1,30 @@
 /* The overnight stream: bit sounds, a countdown to a clock time, and the blackout.
    The stream overlay and the control panel both load this file, so the sound list is written once.
+   Each sound is [file name, name shown, how loud the file is to the ear]. Leave the number out for a new sound: it is then measured when it plays.
    Sound files go in sounds/bits/NAME.mp3. A missing file is skipped, and its tier uses what it has left. */
 const NIGHT_TIERS = [
-  [1, 'Barely there', [['knock-quiet', 'Knock quiet'], ['window-left', 'Window knock, left side']]],
-  [5, 'Someone is outside', [['door-knock-2', 'Door knock 2'], ['pingu-knock', 'Pingu knock']]],
-  [10, 'Someone is here', [['window-knock', 'Window knock'], ['knock-3d', 'Knock 3D']]],
-  [15, 'Bug in the room', [['mosquito-at-night', 'Mosquito at night'], ['mosquito-buzzing', 'Mosquito buzzing']]],
-  [20, 'Dumb', [['fart', 'Fart'], ['slip-fart', 'Slip fart']]],
-  [25, 'Meme hits', [['vine-boom', 'Vine boom'], ['metal-pipe', 'Metal pipe clang']]],
-  [30, 'Goofy screams', [['goofy-scream', 'Goofy scream'], ['chicken-scream', 'Chicken scream'], ['wilhelm', 'Wilhelm scream']]],
-  [40, 'Farm morning', [['rooster-screaming', 'Rooster screaming'], ['laughing-rooster', 'Laughing rooster']]],
-  [50, 'School flashbacks', [['iphone-alarm', 'iPhone alarm'], ['alarm-clock', 'Alarm clock']]],
-  [60, 'Warning', [['danger-siren', 'Danger siren'], ['dog-siren', 'Dog siren']]],
-  [70, 'Air horns', [['high-air-horn', 'High pitch air horn'], ['lethal-air-horn', 'Lethal Company air horn']]],
-  [85, 'Jumpscares', [['fnaf-scream', 'FNAF scream'], ['train-jumpscare', 'Train horn jumpscare'], ['rooster-jumpscare', 'Rooster jumpscare']]],
-  [100, 'Bass boosted', [['man-screaming', 'Man screaming'], ['samsung-boosted', 'Samsung alarm, boosted']]],
-  [1000, 'Loudest thing ever', [['alarm-loudest', 'ALARM [LOUDEST]'], ['warning-loud', 'Warning alarm, very loud']]]
+  [1, 'Barely there', [['knock-quiet', 'Knock quiet', -30.2], ['window-left', 'Window knock, left side', -27.4]]],
+  [5, 'Someone is outside', [['door-knock-2', 'Door knock 2', -7.2], ['pingu-knock', 'Pingu knock', -15.9]]],
+  [10, 'Someone is here', [['window-knock', 'Window knock', -19.4], ['knock-3d', 'Knock 3D', -18.2]]],
+  [15, 'Bug in the room', [['mosquito-at-night', 'Mosquito at night', -1.6], ['mosquito-buzzing', 'Mosquito buzzing', -20.5]]],
+  [20, 'Dumb', [['fart', 'Fart', -13.1], ['slip-fart', 'Slip fart', -6.8]]],
+  [25, 'Meme hits', [['vine-boom', 'Vine boom', -7.6], ['metal-pipe', 'Metal pipe clang', -0.4]]],
+  [30, 'Goofy screams', [['goofy-scream', 'Goofy scream', -9.8], ['chicken-scream', 'Chicken scream', -11.3], ['wilhelm', 'Wilhelm scream', -4.0]]],
+  [40, 'Farm morning', [['rooster-screaming', 'Rooster screaming', -7.6], ['laughing-rooster', 'Laughing rooster', -6.4]]],
+  [50, 'School flashbacks', [['iphone-alarm', 'iPhone alarm', -12.4], ['alarm-clock', 'Alarm clock', -15.3]]],
+  [60, 'Warning', [['danger-siren', 'Danger siren', -6.6], ['dog-siren', 'Dog siren', -11.8]]],
+  [70, 'Air horns', [['high-air-horn', 'High pitch air horn', -10.3], ['lethal-air-horn', 'Lethal Company air horn', -12.5]]],
+  [85, 'Jumpscares', [['fnaf-scream', 'FNAF scream', -2.4], ['train-jumpscare', 'Train horn jumpscare', -5.5], ['rooster-jumpscare', 'Rooster jumpscare', 2.4]]],
+  [100, 'Bass boosted', [['man-screaming', 'Man screaming', 4.1], ['samsung-boosted', 'Samsung alarm, boosted', 4.5]]],
+  [1000, 'Loudest thing ever', [['alarm-loudest', 'ALARM [LOUDEST]', 4.2], ['warning-loud', 'Warning alarm, very loud', 2.9]]]
 ].map((t, i) => ({ n:i + 1, from:t[0], name:t[1], files:t[2] }));
 
 const Night = (() => {
   const TOP = NIGHT_TIERS.length, HOUR = 36e5;
   const tierOf = bits => { let n = 0; NIGHT_TIERS.forEach(t => { if (bits >= t.from) n = t.n; }); return n; };
   /* every file is brought to its tier's loudness, because downloads are all recorded at different volumes. Tier 1 is quiet, 13 is loud, 14 is well above. */
-  const target = n => n === TOP ? -7 : -31 + (n - 1) * 1.4;
+  const target = n => n === TOP ? -3 : -28 + (n - 1) * 1.45;
+  const KNOWN = {}; NIGHT_TIERS.forEach(t => t.files.forEach(f => { if (f[2] != null) KNOWN[f[0]] = f[2]; }));
 
   /* ---- playing ---- */
   let ac = null, out = null, now = null, raw = {}, last = {}, q = [], timer = null, conf = {};
@@ -45,7 +47,7 @@ const Night = (() => {
     const a = await file(f); if (!a) return 0; wire(); if (ac.state === 'suspended') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 400))]);
     let b; try { b = await ac.decodeAudioData(a.slice(0)); } catch (e) { return 0; }
     const l = look(b), len = Math.min(b.duration - l.from, n === TOP ? 12 : 8), s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + .02;
-    const v = Math.min(12, Math.pow(10, (target(n) - l.db) / 20)) * Math.max(0, Math.min(1, vol));
+    const v = Math.min(12, Math.pow(10, (target(n) - (KNOWN[f] == null ? l.db + 3 : KNOWN[f])) / 20)) * Math.max(0, Math.min(1, vol)) / .8;
     s.buffer = b; g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + Math.max(0, len - .25)); g.gain.linearRampToValueAtTime(0, t + len); s.connect(g); g.connect(out); s.start(t, l.from, len);
     now = { s, g, f, n, v }; return len;
   }
