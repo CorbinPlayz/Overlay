@@ -273,7 +273,7 @@
           <div class="inl"><label class="fld"><span>Time</span><input type="time" id="ctTime" value="08:00"></label><label class="fld"><span>Words</span><input type="text" id="ctLabel" maxlength="30" placeholder="Stream ends in" onchange="night.label()"></label><button type="button" class="pri" onclick="night.set()">Set</button></div>
           <p class="hint" id="ctNow"></p>
           <button type="button" id="ctShow" class="ctNeed" data-snd="toggle" onclick="save({ctOn:!state.ctOn});nightSync()">Show on stream</button><button type="button" class="ctNeed" onclick="night.more('ctAt',15)">Add 15 min</button><button type="button" class="ctNeed" onclick="night.more('ctAt',-15)">Take off 15 min</button><button type="button" class="danger ctNeed" onclick="night.cancel()">Cancel</button>
-          <div data-move="ct"></div></div>
+          <div data-move="ct"></div><button type="button" onclick="arOpen('ct')">Move everything on one page</button></div>
         <div class="panel"><h2>Blackout <small id="boSt">off</small></h2>
           <p class="hint" style="margin-top:0">Turns the whole stream black at the time you pick and keeps it black until you end it.</p>
           <div class="inl"><label class="fld"><span>Time</span><input type="time" id="boTime" value="08:00"></label><button type="button" class="pri" onclick="night.arm()">Set</button></div>
@@ -287,6 +287,15 @@
             <li>In OBS Settings, Audio, set <b>Desktop Audio</b> and <b>Mic</b> to <b>Disabled</b>. Then add them inside your normal scenes with the plus button (Audio Input Capture and Audio Output Capture). Now they turn off with the scene.</li>
             <li>Keep the overlay at the top of the source list in every scene.</li>
             <li>Press <b>Test it for 5 seconds</b> and talk. OBS should jump to Blackout and the sound bars should stop moving.</li></ol></div></details></div>
+      </section>
+
+      <section class="pane needs" data-pane="move">
+        <div class="panel" id="arPanel"><h2>Move things</h2>
+          <p class="hint" style="margin-top:0">This is your stream. Drag a piece to move it, or drag a corner to resize it. It moves on the real stream at the same time.</p>
+          <div class="mv" id="arStage"><i class="arG v" id="arV" hidden></i><i class="arG h" id="arH" hidden></i><p id="arNone" hidden>Nothing is on stream right now. Pick a piece below to place it.</p></div>
+          <div class="arBar"><p class="hint mvinfo" role="status"></p><button type="button" id="arUndo" disabled>Undo</button><button type="button" id="arReset" disabled>Put it back</button></div>
+          <div class="fld"><span>Show in the picture (a dot means it is on stream now)</span><div id="arChips"></div></div>
+          <p class="hint">Pieces stick to the middle, the edges and each other. Hold Shift to move freely. Arrow keys work too. Raid, goal reached and the ban hammer always play in the middle.</p></div>
       </section>
 
       <section class="pane needs" data-pane="mod">
@@ -427,6 +436,7 @@ const ICON = {
   style:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="11" r="1"/></svg>',
   sound:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
   guide:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg>',
+  move:'<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>',
   night:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>',
   cloud:'<svg viewBox="0 0 24 24"><path d="M6 17a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.4A4.5 4.5 0 0 1 18 17z"/></svg>',
   fight:'<svg viewBox="0 0 24 24"><path d="M4 4l12 12M20 4L8 16M5 15l4 4M19 15l-4 4M3 21l4-4M21 21l-4-4"/></svg>',
@@ -435,9 +445,9 @@ const ICON = {
   req:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>',
   admin:'<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>'
 };
-const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['fight','Boss fight'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['cloud','Word cloud'], ['fun','Viewer fun'], ['night','Overnight'], ['mod','Moderation'], ['style','Style'], ['sound','Sound'], ['guide','Setup guide'], ['req','Requests']];
+const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['fight','Boss fight'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['cloud','Word cloud'], ['fun','Viewer fun'], ['night','Overnight'], ['mod','Moderation'], ['style','Style'], ['sound','Sound'], ['move','Move things'], ['guide','Setup guide'], ['req','Requests']];
 /* The menu: [icon, name, pages inside]. A group with more than one page gets a row of buttons above it. */
-const GROUPS = [['live','Live',['live']], ['score','Scoreboard',['score','screens']], ['goal','Alerts',['goal','raid']], ['game','Chat fun',['fight','clips','game','poll','cloud','fun','night']], ['mod','Moderation',['mod']], ['style','Look & sound',['style','sound']], ['guide','Help',['guide','req']], ['admin','Admin',['admin']]];
+const GROUPS = [['live','Live',['live']], ['score','Scoreboard',['score','screens']], ['goal','Alerts',['goal','raid']], ['game','Chat fun',['fight','clips','game','poll','cloud','fun','night']], ['mod','Moderation',['mod']], ['style','Look & sound',['style','sound','move']], ['guide','Help',['guide','req']], ['admin','Admin',['admin']]];
 const groupOf = t => GROUPS.findIndex(g => g[2].includes(t));
 
 /* ---------- boot sequence, access scenes and the voice ---------- */
@@ -641,6 +651,7 @@ const HELP_IDX = [
   { t:'Word lists', sel:'card:game|Rules', say:'Pick the word lists, like animals, gaming, food, or space, or add your own custom words.' },
   { t:'Chat poll', tab:'poll', sel:'card:poll|Chat poll', say:'Start a poll and viewers vote by typing one, two, three, or four in chat. One vote each, and they can change their mind.' },
   { t:'Twitch polls', sel:'card:poll|Twitch polls', say:'Connect Twitch once, and polls your mods start on Twitch show up on stream by themselves, with live bars and the result.' },
+  { t:'Move things', tab:'move', sel:'card:move|Move things', say:'One picture of your stream with every piece on it. Drag to move, drag a corner to resize, and press Undo if you do not like it.' },
   { t:'Bit sounds', tab:'night', sel:'card:night|Bit sounds', say:'Plays a sound when someone sends bits on Twitch. More bits, worse sound. You can set the volume, turn single sounds off, and stop it at any time.' },
   { t:'Countdown to a time', tab:'night', sel:'card:night|Countdown to a time', say:'Counts down to a clock time you pick, like 8:00 AM, in plain words at the top of the stream.' },
   { t:'Blackout', tab:'night', sel:'card:night|Blackout', say:'Turns the stream black at the time you pick, or right now. Follow the OBS steps once so the camera and mic turn off too.' },
@@ -882,7 +893,7 @@ function gSize() {   // the goal's size in overlay pixels (an estimate for Class
 }
 const MVK = {
   ct:{ name:'countdown', kx:'ctMx', ky:'ctMy', m:() => [40, 18, 40], size() { return { w:(String(state.ctLabel || 'Stream ends in').length + 9) * 29, h:76 }; },
-    home() { return { x:.5, y:(18 + 38) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
+    home() { return { x:.5, y:(Night.spot(state) + 38) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
   cd:{ name:'goal counter', kx:'dMx', ky:'dMy', m:() => [40, 18, 40], size() { return { w:620, h:84 }; },
     home() { return { x:.5, y:(18 + 42) / 1080 }; }, label() { return 'Default position (top center)'; }, reset:{} },
   clipS:{ name:'short form clip (purple)', kx:'clipSMx', ky:'clipSMy', m:() => [40, 40, 40], size() { const z = clampSc((+state.clipSize || 100) / 100, .5, 1), tag = state.clipTag === 'off' ? 0 : 65; return { w:Math.min(1805 * z, 929 * z * 9 / 16), h:929 * z + tag }; },
@@ -991,6 +1002,7 @@ function hkInit(D) {
 const mvFree = k => typeof state[MVK[k].kx] === 'number' && typeof state[MVK[k].ky] === 'number';
 const mvCenter = k => mvLive[k] || (mvFree(k) ? { x:state[MVK[k].kx], y:state[MVK[k].ky] } : MVK[k].home());
 function mvDraw(k) {
+  if (window.arDraw) arDraw(k);
   const h = document.querySelector('[data-move="' + k + '"]'), a = h && h.querySelector('.mv'); if (!a || !a.clientWidth) return;
   const b = a.querySelector('.mvbox'), K = a.clientWidth / 1920, z = MVK[k].size(), c = mvCenter(k);
   b.style.width = z.w * K + 'px'; b.style.height = z.h * K + 'px'; b.style.left = c.x * a.clientWidth - z.w * K / 2 + 'px'; b.style.top = c.y * a.clientHeight - z.h * K / 2 + 'px';
@@ -1007,7 +1019,7 @@ function mvBuild(root) {
   (root || document).querySelectorAll('[data-move]').forEach(h => {
     if (h.dataset.built) return; h.dataset.built = '1';
     const k = h.dataset.move, C = MVK[k];
-    h.innerHTML = '<details class="adv"><summary>Move the ' + C.name + '</summary><div class="advin"><div class="mv"><i class="mvc v"></i><i class="mvc h"></i><div class="mvbox"></div></div><p class="hint mvinfo" style="margin:0 0 10px"></p><div class="mvgrid">'
+    h.innerHTML = '<details class="adv"' + (k === 'ct' ? ' open' : '') + '><summary>Move the ' + C.name + '</summary><div class="advin"><div class="mv"><i class="mvc v"></i><i class="mvc h"></i><div class="mvbox"></div></div><p class="hint mvinfo" style="margin:0 0 10px"></p><div class="mvgrid">'
       + rows.map(r => cols.map(q => '<button data-cx="' + q[0] + '" data-cy="' + r[0] + '">' + (r[0] === 'm' && q[0] === 'c' ? 'Center' : r[1] + ' ' + q[1]) + '</button>').join('')).join('')
       + '</div><button class="danger mvreset">Reset position and size</button><p class="hint">The big box is the whole overlay screen, shrunk. Drag the small box to place the ' + C.name + '. It snaps to the middle lines; hold Shift to turn that off. Drag a corner to resize it: ' + (MVXY[k] ? 'sideways for width, up or down for height, diagonally to keep its shape.' : 'it always keeps its shape.') + '</p></div></details>';
     h.querySelectorAll('.mvgrid button').forEach(bt => bt.onclick = () => mvTo(k, bt.dataset.cx, bt.dataset.cy));
@@ -2252,5 +2264,6 @@ stkSync();
 })();
 </script>
 <script src="night-panel.js"></script>
+<script src="arrange.js"></script>
 </body>
 </html>

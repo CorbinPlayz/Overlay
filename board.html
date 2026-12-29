@@ -182,7 +182,7 @@
   #cdNum { display:inline-block; }
   /* ---- countdown to a clock time (night.js): the same plain words ---- */
   #ctBox { left:50%; top:18px; width:max-content; translate:-50% 0; z-index:44; transform:translateY(-30px) scale(.9); transition:opacity .5s, transform .6s cubic-bezier(.2,.9,.3,1.1); }
-  #ctBox.on { transform:none; } #ctBox.low:not(.fp) { top:98px; }
+  #ctBox.on { transform:none; }
   #ctBox.fp { left:var(--mx); top:var(--my); translate:-50% -50%; }
   #ctText { display:block; white-space:pre; padding:4px 18px 8px; color:#fff; font:700 56px/1.15 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums; text-shadow:0 2px 2px #000; }
   #ctBox.done #ctText { color:#ffeab0; text-shadow:0 2px 2px #000,0 0 24px #ffd166; }
@@ -1225,7 +1225,7 @@ const BFX = (() => {
 })();
 const DEFAULT_WORKER = 'https://follower-goal.clayton-fifer.workers.dev';
 const BID = (new URLSearchParams(location.search).get('id') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
-if (!MEASURE) NB = Night.board({ id:BID, off:() => off, away:() => away, mute:sfxMute, snd });
+NB = Night.board({ id:BID, quiet:MEASURE, off:() => off, away:() => away, mute:sfxMute, snd });
 firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
   d = snap.val() || {};
   const r = document.documentElement.style;
