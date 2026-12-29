@@ -31,6 +31,7 @@ const Tabs = (() => {
     poll(ps) { ps.forEach((p, i) => come(p, 0, 22 + Math.min(i, 3) * 10, '', beat(i))); },                                           // bars rise, each a little further
     cloud(ps) { ps.forEach((p, i) => come(p, side(p) * -16, 0, ' scale(.965)', beat(i))); },                                         // drifts out from the middle
     fun(ps) { ps.forEach((p, i) => come(p, 0, 12, ' scale(.96)', beat(i), SOFT, 320)); },                                            // one small bounce
+    night(ps) { ps.forEach((p, i) => come(p, 0, -14, ' scale(1.02)', beat(i))); },                                                   // settles down for the night
     mod(ps) { ps.forEach((p, i) => come(p, 0, -24, '', beat(i) / 2, OUT, 250)); },                                                   // drops shut like a gate
     style(ps, d) { ps.forEach((p, i) => come(p, d * 30, 10, '', beat(i))); },                                                        // a brush stroke, on a slant
     sound(ps) { ps.forEach((p, i) => come(p, 0, i % 2 ? -16 : 18, '', beat(i))); },                                                  // up and down, like sliders

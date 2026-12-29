@@ -30,6 +30,7 @@
   </header>
 
   <div id="bcast"><span id="bcastT"></span><button class="sm" onclick="dismissBcast()" style="margin:0">Dismiss</button></div>
+  <div id="boBar" role="status" hidden><b id="boBarT"></b><button type="button" id="boBarMore" onclick="night.more('boAt',15)">Add 15 min</button><button type="button" id="boBarEnd" onclick="night.bar()">Cancel it</button></div>
   <div class="onair">
     <span class="lbl"><span class="led ok"></span>ON AIR</span>
     <div class="seg">
@@ -258,6 +259,36 @@
           <button type="button" onclick="save({fxW:Date.now()})">Test the W</button><button type="button" onclick="save({fxL:Date.now()})">Test the L</button><div data-move="fx"></div></div>
       </section>
 
+      <section class="pane needs" data-pane="night">
+        <div class="panel"><h2>Bit sounds <small id="bsSt">off</small></h2>
+          <p class="hint" style="margin-top:0">When someone sends bits on Twitch, a sound plays through the stream overlay. More bits, worse sound. Sounds wait their turn.</p>
+          <button type="button" class="bson big-btn" data-snd="toggle" onclick="save({bsOn:!state.bsOn});nightSync()">Turn bit sounds on</button><button type="button" class="danger" onclick="save({bsStop:Date.now()})">Stop the sound now</button>
+          <p class="hint warn" id="bsWarn" role="status"></p>
+          <div class="inl"><label class="fld"><span>Volume <b id="bsVolV">80%</b></span><input type="range" id="bsVol" min="0" max="100" oninput="$('bsVolV').textContent=this.value+'%'" onchange="save({bsVol:+this.value})"></label>
+            <label class="fld"><span>Wait between sounds</span><select id="bsGap" onchange="save({bsGap:+this.value})"><option value="0">None</option><option value="3">3 seconds</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></label></div>
+          <button type="button" id="bsTopB" data-snd="toggle" onclick="save({bsNoTop:state.bsNoTop?null:true});nightSync()">Allow the loudest one (1,000 bits)</button>
+          <div class="inl"><label class="fld"><span>Try it on stream</span><input type="number" id="bsTryN" min="1" value="25" data-enter="#bsTryB"></label><button type="button" id="bsTryB" onclick="night.tryBits()">Send pretend bits</button></div></div>
+        <div class="panel"><h2>Sounds for each level</h2><p class="hint" style="margin-top:0">Press a name to hear it here only. Turn off any you do not want.</p><p class="hint warn" id="bsMiss" role="status"></p><div id="bsList"></div></div>
+        <div class="panel"><h2>Countdown to a time <small id="ctSt">not set</small></h2>
+          <div class="inl"><label class="fld"><span>Time</span><input type="time" id="ctTime" value="08:00"></label><label class="fld"><span>Words</span><input type="text" id="ctLabel" maxlength="30" placeholder="Stream ends in" onchange="night.label()"></label><button type="button" class="pri" onclick="night.set()">Set</button></div>
+          <p class="hint" id="ctNow"></p>
+          <button type="button" id="ctShow" class="ctNeed" data-snd="toggle" onclick="save({ctOn:!state.ctOn});nightSync()">Show on stream</button><button type="button" class="ctNeed" onclick="night.more('ctAt',15)">Add 15 min</button><button type="button" class="ctNeed" onclick="night.more('ctAt',-15)">Take off 15 min</button><button type="button" class="danger ctNeed" onclick="night.cancel()">Cancel</button>
+          <div data-move="ct"></div></div>
+        <div class="panel"><h2>Blackout <small id="boSt">off</small></h2>
+          <p class="hint" style="margin-top:0">Turns the whole stream black at the time you pick and keeps it black until you end it.</p>
+          <div class="inl"><label class="fld"><span>Time</span><input type="time" id="boTime" value="08:00"></label><button type="button" class="pri" onclick="night.arm()">Set</button></div>
+          <p class="hint" id="boNowT"></p>
+          <button type="button" class="boGo big-btn danger" onclick="night.go()">Blackout now</button><button type="button" class="boNeed" onclick="night.more('boAt',15)">Add 15 min</button><button type="button" class="boNeed" onclick="night.show()">Show a countdown to it</button><button type="button" class="boNeed" onclick="night.disarm()">Cancel</button>
+          <label class="fld" style="margin-top:12px"><span>Then end the stream</span><select id="boStop" onchange="save({boStop:+this.value||null})"><option value="0">No, stay black</option><option value="1">After 1 minute</option><option value="10">After 10 minutes</option><option value="30">After 30 minutes</option></select></label>
+          <button type="button" onclick="night.test()">Test it for 5 seconds</button>
+          <details class="adv" open><summary>Set this up in OBS first</summary><div class="advin"><p class="hint warn">Without these steps the picture goes black, but people can still hear the room.</p><ol class="steps">
+            <li>Make a new scene called <b>Blackout</b> and leave it empty.</li>
+            <li>Double-click the overlay source. Set <b>Page permissions</b> to <b>Full access to OBS</b>. Leave "Shutdown source when not visible" unticked.</li>
+            <li>In OBS Settings, Audio, set <b>Desktop Audio</b> and <b>Mic</b> to <b>Disabled</b>. Then add them inside your normal scenes with the plus button (Audio Input Capture and Audio Output Capture). Now they turn off with the scene.</li>
+            <li>Keep the overlay at the top of the source list in every scene.</li>
+            <li>Press <b>Test it for 5 seconds</b> and talk. OBS should jump to Blackout and the sound bars should stop moving.</li></ol></div></details></div>
+      </section>
+
       <section class="pane needs" data-pane="mod">
         <div class="panel"><h2>Clear the screen</h2>
           <p class="hint" style="margin-top:0">Instantly removes effects, the jail, the ban hammer, raid animations, clips, polls, the word cloud and the word game from the stream. Scoreboard, timer and goal stay.</p>
@@ -327,6 +358,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="sfx.js"></script>
+<script src="night.js"></script>
 <script>
 firebase.initializeApp({
   apiKey: "AIzaSyBKUIKlJFekXZBqGFDJPSbB26uyUc2erB4",
@@ -395,6 +427,7 @@ const ICON = {
   style:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="11" r="1"/></svg>',
   sound:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
   guide:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg>',
+  night:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>',
   cloud:'<svg viewBox="0 0 24 24"><path d="M6 17a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.4A4.5 4.5 0 0 1 18 17z"/></svg>',
   fight:'<svg viewBox="0 0 24 24"><path d="M4 4l12 12M20 4L8 16M5 15l4 4M19 15l-4 4M3 21l4-4M21 21l-4-4"/></svg>',
   poll:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
@@ -402,9 +435,9 @@ const ICON = {
   req:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>',
   admin:'<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>'
 };
-const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['fight','Boss fight'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['cloud','Word cloud'], ['fun','Viewer fun'], ['mod','Moderation'], ['style','Style'], ['sound','Sound'], ['guide','Setup guide'], ['req','Requests']];
+const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['fight','Boss fight'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['cloud','Word cloud'], ['fun','Viewer fun'], ['night','Overnight'], ['mod','Moderation'], ['style','Style'], ['sound','Sound'], ['guide','Setup guide'], ['req','Requests']];
 /* The menu: [icon, name, pages inside]. A group with more than one page gets a row of buttons above it. */
-const GROUPS = [['live','Live',['live']], ['score','Scoreboard',['score','screens']], ['goal','Alerts',['goal','raid']], ['game','Chat fun',['fight','clips','game','poll','cloud','fun']], ['mod','Moderation',['mod']], ['style','Look & sound',['style','sound']], ['guide','Help',['guide','req']], ['admin','Admin',['admin']]];
+const GROUPS = [['live','Live',['live']], ['score','Scoreboard',['score','screens']], ['goal','Alerts',['goal','raid']], ['game','Chat fun',['fight','clips','game','poll','cloud','fun','night']], ['mod','Moderation',['mod']], ['style','Look & sound',['style','sound']], ['guide','Help',['guide','req']], ['admin','Admin',['admin']]];
 const groupOf = t => GROUPS.findIndex(g => g[2].includes(t));
 
 /* ---------- boot sequence, access scenes and the voice ---------- */
@@ -608,6 +641,9 @@ const HELP_IDX = [
   { t:'Word lists', sel:'card:game|Rules', say:'Pick the word lists, like animals, gaming, food, or space, or add your own custom words.' },
   { t:'Chat poll', tab:'poll', sel:'card:poll|Chat poll', say:'Start a poll and viewers vote by typing one, two, three, or four in chat. One vote each, and they can change their mind.' },
   { t:'Twitch polls', sel:'card:poll|Twitch polls', say:'Connect Twitch once, and polls your mods start on Twitch show up on stream by themselves, with live bars and the result.' },
+  { t:'Bit sounds', tab:'night', sel:'card:night|Bit sounds', say:'Plays a sound when someone sends bits on Twitch. More bits, worse sound. You can set the volume, turn single sounds off, and stop it at any time.' },
+  { t:'Countdown to a time', tab:'night', sel:'card:night|Countdown to a time', say:'Counts down to a clock time you pick, like 8:00 AM, in plain words at the top of the stream.' },
+  { t:'Blackout', tab:'night', sel:'card:night|Blackout', say:'Turns the stream black at the time you pick, or right now. Follow the OBS steps once so the camera and mic turn off too.' },
   { t:'Word cloud', tab:'cloud', sel:'card:cloud|Chat word cloud', say:'A word cloud of what chat is saying. The most said words grow bigger. It counts words only, never who said them. You can skip little words, and choose how a repeat from the same person counts.' },
   { t:'Viewer fun', tab:'fun', sel:'card:fun|Viewer fun', say:'When enough people type W or L at the same time, a small badge pops up on stream. You choose how many people and how fast, and you can move the badge or change its size here.', sel:'card:fun|Try it', say:'Use these buttons to see both effects right away.', demo:{ text:'Test the W', label:'Show the W on stream' }, warn:true } ] },
  { n:'Moderation', tab:'mod', steps:[
@@ -772,7 +808,7 @@ function render() {
   if ($('cwWin')) { if (document.activeElement !== $('cwBlock')) $('cwBlock').value = s.cwBlock || ''; $('cwWin').value = String(s.cwWin == null ? 60 : s.cwWin); $('cwMax').value = String(s.cwMax || 14); $('cwRep').value = String(s.cwRep == null ? 8 : s.cwRep); $('cwCommonB').classList.toggle('on', s.cwKeepCommon !== true); $$('[data-cwstyle]').forEach(b => b.classList.toggle('on', b.dataset.cwstyle === (s.cwStyle === 'top' ? 'top' : 'cloud'))); }
   Object.keys(FILL).forEach(k => { const v = s[k] != null ? s[k] : FILL[k]; if (k in seenFill && seenFill[k] !== v && document.activeElement !== $(k)) $(k).value = v; seenFill[k] = v; });
   runSync();
-  if (window.modSync) modSync(); cdSync();
+  if (window.modSync) modSync(); if (window.nightSync) nightSync(); cdSync();
   if (window.plUI && !PL.on) plUI(); if (window.gsRender) gsRender();
   ['A', 'B'].forEach(t => { setScore('[data-s="' + t + '"]', s['score' + t] || 0); const n = s['name' + t] || 'TEAM ' + t; $$('[data-name="' + t + '"]').forEach(e => e.textContent = n); $('name' + t).placeholder = n; });
   colorIds.forEach(id => $(id).value = s[id] || COLORDEF[id]);
@@ -845,6 +881,8 @@ function gSize() {   // the goal's size in overlay pixels (an estimate for Class
   return { w:708 * sc, h:(state.gNoBar ? 112 : 152) * sc };
 }
 const MVK = {
+  ct:{ name:'countdown', kx:'ctMx', ky:'ctMy', m:() => [40, 18, 40], size() { return { w:(String(state.ctLabel || 'Stream ends in').length + 9) * 29, h:76 }; },
+    home() { return { x:.5, y:(18 + 38) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
   cd:{ name:'goal counter', kx:'dMx', ky:'dMy', m:() => [40, 18, 40], size() { return { w:620, h:84 }; },
     home() { return { x:.5, y:(18 + 42) / 1080 }; }, label() { return 'Default position (top center)'; }, reset:{} },
   clipS:{ name:'short form clip (purple)', kx:'clipSMx', ky:'clipSMy', m:() => [40, 40, 40], size() { const z = clampSc((+state.clipSize || 100) / 100, .5, 1), tag = state.clipTag === 'off' ? 0 : 65; return { w:Math.min(1805 * z, 929 * z * 9 / 16), h:929 * z + tag }; },
@@ -881,7 +919,7 @@ const MVK = {
 };
 /* Sizes come from a hidden copy of the real overlay (so they match exactly); the estimates above are the fallback. */
 let mvFrame = null, mvFrameId = null;
-const MVID = { sg:'sgBox', cd:'cdBox', goal:'goal', score:'score', timer:'timer', lower:'lower', poll:'pollBox', cloud:'cloudBox' };
+const MVID = { sg:'sgBox', cd:'cdBox', ct:'ctBox', goal:'goal', score:'score', timer:'timer', lower:'lower', poll:'pollBox', cloud:'cloudBox' };
 function mvEnsureFrame() {
   if (!BID || (mvFrame && mvFrameId === BID)) return;
   if (mvFrame) mvFrame.remove();
@@ -1125,7 +1163,7 @@ $('rqList').addEventListener('click', e => {
 async function sha(pin) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ADMIN_UID + ':' + pin)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 let pinTries = 0, pinLock = 0, NOTES = {}, bootDirty = false;
 const STATES = [['boot', 'Startup boot'], ['out', 'Sign-in screen'], ['granted', 'Access granted and start menu'], ['pending', 'Waiting for approval'], ['paused', 'Access paused'], ['maint', 'Maintenance'], ['denied', 'Access denied (red)'], ['restricted', 'Admin area restricted (red)']];
-const TPL_SKIP = ['cdOn', 'cdTest', 'scoreA', 'scoreB', 'tRun', 'tStart', 'tBase', 'tInit', 'gTrig', 'gTrigN', 'gWinTrig', 'rTrig', 'rSimTrig', 'rSimName', 'rSimCount', 'gCur', 'gChan', 'gAuto', 'rAuto', 'rName', 'rCount', 'gOn', 'lowOn', 'page', 'clip', 'clipOn', 'clipAll', 'clipBlock'];
+const TPL_SKIP = ['ctOn', 'ctAt', 'boAt', 'boNow', 'boTest', 'boStop', 'bsOn', 'bsTry', 'bsStop', 'cdOn', 'cdTest', 'scoreA', 'scoreB', 'tRun', 'tStart', 'tBase', 'tInit', 'gTrig', 'gTrigN', 'gWinTrig', 'rTrig', 'rSimTrig', 'rSimName', 'rSimCount', 'gCur', 'gChan', 'gAuto', 'rAuto', 'rName', 'rCount', 'gOn', 'lowOn', 'page', 'clip', 'clipOn', 'clipAll', 'clipBlock'];
 const newBoardData = () => Object.assign({}, TPL || {}, { page:'score', scoreA:0, scoreB:0 });
 function askPin(msg) {
   return new Promise(res => {
@@ -2213,5 +2251,6 @@ stkSync();
   });
 })();
 </script>
+<script src="night-panel.js"></script>
 </body>
 </html>

@@ -91,7 +91,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
   #cusPanel{column-span:all;margin-top:14px}
   .pane[data-pane=sound] #soundHost{display:contents}
 }
-input[type=text],input[type=number],input[type=password],select,textarea{width:100%;min-height:44px;padding:9px 12px;border-radius:7px;border:1px solid rgba(246,241,228,.24);background:#102e35;color:var(--ink);font:inherit;font-size:16px;transition:border-color .15s}
+input[type=text],input[type=number],input[type=time],input[type=password],select,textarea{width:100%;min-height:44px;padding:9px 12px;border-radius:7px;border:1px solid rgba(246,241,228,.24);background:#102e35;color:var(--ink);font:inherit;font-size:16px;transition:border-color .15s}
 input::placeholder,textarea::placeholder{color:#7fa0a1}
 textarea{min-height:88px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);outline-offset:0;border-color:var(--cyan)}
@@ -274,3 +274,11 @@ body.calm *,body.calm *::before,body.calm *::after,.nofx *,.nofx *::before,.nofx
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-property:opacity,background-color,color,border-color!important;transition-duration:.15s!important}
 }
+
+/* ---- Overnight page (night-panel.js) ---- */
+.warn:empty{display:none}.hint.warn{color:var(--acc,#ffc940);font-weight:600}
+.bsT{padding:10px 0;border-top:1px solid var(--line)}.bsT:first-child{border-top:0;padding-top:0}.bsH{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.bsH span{opacity:.8}
+.bsS{display:flex;flex-wrap:wrap;gap:8px}.bsF{display:flex}.bsF .bsPlay{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}.bsF .bsUse{border-top-left-radius:0;border-bottom-left-radius:0;min-width:48px}.bsF.miss .bsPlay{text-decoration:line-through;opacity:.7}.bsF.no .bsPlay{opacity:.6}
+.steps{margin:0;padding-left:22px}.steps li{margin:0 0 8px;line-height:1.45}
+#boBar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px 16px;margin:0 0 10px;border-radius:12px;background:#ffc940;color:#17323a}#boBar[hidden]{display:none}#boBar.dark{background:#000;color:#fff}#boBar b{font-size:17px;font-variant-numeric:tabular-nums}#boBar button{margin:0}
+input[type=time]{color-scheme:dark;font-family:inherit}.pane[data-pane=night] .big-btn{margin-bottom:12px}.pane[data-pane=night] .hint.warn{margin:10px 0}#bsTopB{margin:10px 0 14px}.xmas #boBar{margin-top:18px}

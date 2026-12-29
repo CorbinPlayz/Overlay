@@ -67,6 +67,7 @@ body.widget header button,body.widget header select{-webkit-app-region:no-drag}
     <div class="row c2"><button id="low">Lower third</button><button id="gl">Follower goal</button></div>
     <div class="row c3" style="margin-top:8px"><button data-g="1">Goal +1</button><button data-g="5">+5</button><button data-g="-1">−1</button></div>
     <div class="sub" id="gtxt"></div></div>
+  <div class="card"><h2>Blackout</h2><div class="row"><button id="bo" class="stop big">Blackout now</button></div><div class="row" style="margin-top:8px"><button id="bo15">Add 15 min</button></div><div class="sub" id="boT"></div></div>
   <div class="card"><h2>Stop</h2><div class="row"><button id="stopfx" class="stop big">Stop animations</button></div><div class="sub">Clears effects, jail, raids, clips, polls, word cloud and word game. Scoreboard, timer and goal stay.</div></div>
   <button id="inst" class="on">Install this as an app</button>
 </div></div>
@@ -74,6 +75,7 @@ body.widget header button,body.widget header select{-webkit-app-region:no-drag}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="night.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBKUIKlJFekXZBqGFDJPSbB26uyUc2erB4",authDomain:"scoreboard-64131.firebaseapp.com",databaseURL:"https://scoreboard-64131-default-rtdb.firebaseio.com",projectId:"scoreboard-64131",storageBucket:"scoreboard-64131.firebasestorage.app",messagingSenderId:"898885184342",appId:"1:898885184342:web:1434e53e5af35b18d4c4f7"});
 const db = firebase.database(), auth = firebase.auth(), $ = id => document.getElementById(id), ADMIN = 'f79YRm3DYdXp65GscuKB0MHJQvH2', TS = firebase.database.ServerValue.TIMESTAMP;
@@ -91,9 +93,14 @@ function draw() {
   document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === 'brb' ? st.page === 'soon' && /right back/i.test(st.soonH || '') : b.dataset.p === 'soon' ? st.page === 'soon' && !/right back/i.test(st.soonH || '') : st.page === b.dataset.p));
   $('low').classList.toggle('on', !!st.lowOn); $('gl').classList.toggle('on', !!st.gOn);
   $('gtxt').textContent = 'Followers ' + (st.gCur || 0) + ' / ' + (st.gGoal || 100);
+  boDraw();
   $('tgo').textContent = st.tRun ? 'Running' : 'Start'; $('tm').textContent = fmt(cur());
 }
+let boOn = false;
+function boDraw() { const t = Date.now() + srv; boOn = Night.black(st, t, boOn); const w = !boOn && st.boAt > t; $('bo').textContent = boOn ? 'End the blackout' : 'Blackout now'; $('bo15').hidden = !w; $('boT').textContent = boOn ? 'The stream is black.' : w ? 'Goes black at ' + Night.clock(st.boAt) + ', in ' + Night.left(st.boAt - t) : 'No blackout time is set.'; }
 function bind() {
+  $('bo').onclick = () => { if (!boOn) save({ boNow:Date.now() + srv }); else if (confirm('End the blackout? The camera and mic go live again.')) { boOn = false; save({ boNow:null, boAt:null }); } };
+  $('bo15').onclick = () => { if (st.boAt) save({ boAt:st.boAt + 9e5 }); };
   document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const p = b.dataset.p; if (p === 'brb') save({ soonH:'BE RIGHT BACK', page:'soon' }); else if (p === 'soon') save({ soonH:/right back/i.test(st.soonH || '') || !st.soonH ? 'STARTING SOON' : st.soonH, page:'soon' }); else save({ page:p }); });
   document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const [t, n] = b.dataset.s.split(','), k = 'score' + t; save({ [k]:Math.max(0, (st[k] || 0) + +n) }); });
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => save({ gCur:Math.max(0, (st.gCur || 0) + +b.dataset.g) }));
@@ -104,10 +111,10 @@ function bind() {
   $('low').onclick = () => save({ lowOn:!st.lowOn }); $('gl').onclick = () => save({ gOn:!st.gOn });
 }
 function open_(id) {
-  if (offRef) { offRef(); offRef = null; } BID = id; st = {}; ref = db.ref('boards/' + id);
+  if (offRef) { offRef(); offRef = null; } BID = id; st = {}; boOn = false; ref = db.ref('boards/' + id);
   const f = s => { st = s.val() || {}; draw(); }; ref.on('value', f); offRef = () => ref.off('value', f);
   $('gate').hidden = true; $('app').hidden = false; $('dot').classList.add('ok');
-  clearInterval(tmr); tmr = setInterval(() => { if (!document.hidden) $('tm').textContent = fmt(cur()); }, 250);
+  clearInterval(tmr); tmr = setInterval(() => { if (!document.hidden) { $('tm').textContent = fmt(cur()); boDraw(); } }, 250);
 }
 auth.onAuthStateChanged(async u => {
   $('dot').classList.remove('ok'); $('out').hidden = !u; $('brd').hidden = true; clearInterval(tmr);
