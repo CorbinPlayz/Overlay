@@ -79,10 +79,13 @@ const Night = (() => {
   const blackKey = (s, t) => s.boNow && s.boNow <= t + 5000 ? s.boNow : s.boAt && s.boAt <= t ? s.boAt : 0;
   const black = (s, t, held) => { const k = blackKey(s, t); return !!k && (held || t - k < 6 * HOUR); };
 
+  /* the countdown's normal spot: top middle, below whatever is already there */
+  const spot = s => { const free = (a, b) => typeof s[a] === 'number' && typeof s[b] === 'number', p = s.page || (s.visible === false ? 'off' : 'score'); return p === 'score' && !free('sMx', 'sMy') ? 186 : p === 'timer' && !free('tMx', 'tMy') ? 232 : s.cdOn && !free('dMx', 'dMy') ? 98 : 18; };
+
   /* ---- the stream overlay ---- */
   function board(io) {
     const $ = id => document.getElementById(id), KEY = 'ovl_bo_' + io.id, T0 = Date.now(); let s = {}, ready = false, dark = false, prev = '', moved = false, test = 0, testSeen, stopSeen, trySeen, ctWas = null, ended = {};
-    try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}   // known before the internet answers: a restart at 8:01 is black at once
+    if (!io.quiet) try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}   // known before the internet answers: a restart at 8:01 is black at once
     const obs = () => window.obsstudio && typeof window.obsstudio.setCurrentScene === 'function' ? window.obsstudio : null, scene = () => s.boScene || 'Blackout';
     function setDark(v) {
       dark = v; $('boBox').classList.toggle('on', v); io.mute(); const o = obs(); if (v) hush();
@@ -91,16 +94,17 @@ const Night = (() => {
         else if (!v && o && moved) { moved = false; if (prev) o.setCurrentScene(prev); }
       } catch (e) {}
     }
+    /* quiet = the silent copy the control panel uses: only the countdown, never the blackout */
     function tick() {
-      const t = Date.now() + io.off(), w = black(s, t, dark && !test) || Date.now() < test; if (test && Date.now() >= test) test = 0; if (w !== dark) setDark(w);
+      const t = Date.now() + io.off(), w = !io.quiet && (black(s, t, dark && !test) || Date.now() < test); if (test && Date.now() >= test) test = 0; if (w !== dark) setDark(w);
       const k = blackKey(s, t), end = k && +s.boStop > 0 ? k + s.boStop * 6e4 : 0;   // end the stream: only when the moment comes while this page is open
       if (dark && !test && end && t >= end && end >= T0 + io.off() && !ended[k]) { ended[k] = 1; try { if (window.obsstudio && window.obsstudio.stopStreaming) window.obsstudio.stopStreaming(); } catch (e) {} }
-      if (!ready) return; const B = $('ctBox'), m = s.ctAt ? s.ctAt - t : NaN, on = !!s.ctOn && m > -60000; B.classList.toggle('on', on); B.classList.toggle('low', $('cdBox').classList.contains('on')); B.classList.toggle('done', on && m <= 0);
-      if (on) { const txt = m > 0 ? left(m) : "Time's up"; $('ctLab').textContent = m > 0 ? (s.ctLabel || 'Stream ends in') + ': ' : ''; if ($('ctNum').textContent !== txt) $('ctNum').textContent = txt; }
+      if (!ready) return; const B = $('ctBox'), m = s.ctAt ? s.ctAt - t : NaN, on = !!s.ctOn && m > -60000; B.classList.toggle('on', on); if (!B.classList.contains('fp')) B.style.top = spot(s) + 'px'; else B.style.top = ''; B.classList.toggle('done', on && m <= 0);
+      if (on || io.quiet) { const txt = m > 0 ? left(m) : on ? "Time's up" : '0:00:00'; $('ctLab').textContent = m > 0 || !on ? (s.ctLabel || 'Stream ends in') + ': ' : ''; if ($('ctNum').textContent !== txt) $('ctNum').textContent = txt; }
       if (m > 0) ctWas = s.ctAt; else if (m <= 0) { if (ctWas === s.ctAt && s.ctOn && !dark) io.snd('timerEnd'); ctWas = null; }
     }
     function sync(d) {
-      s = d; settings(d); const first = !ready; ready = true;
+      s = d; if (io.quiet) { ready = true; return tick(); } settings(d); const first = !ready; ready = true;
       try { if (d.boAt || d.boNow) localStorage.setItem(KEY, JSON.stringify({ boAt:d.boAt || null, boNow:d.boNow || null, boScene:d.boScene || null })); else localStorage.removeItem(KEY); } catch (e) {}
       const t = d.boTest || 0, st = (d.bsStop || 0) + '|' + (d.clearAt || 0), tr = d.bsTry && d.bsTry.at || 0;
       if (!first && t && t !== testSeen) test = Date.now() + 5000; testSeen = t;
@@ -118,5 +122,5 @@ const Night = (() => {
         const bits = +t.bits || 0; if (bits < 1 || (t['source-room-id'] && t['source-room-id'] !== t['room-id'])) return; let n = tierOf(bits); if (n === TOP && s.bsNoTop) n = TOP - 1; add({ n });
       } };
   }
-  return { board, tierOf, target, black, blackKey, nextAt, left, words, clock, settings, hush, file, hear:(f, n) => { hush(); return start(f, n, conf.vol == null ? .8 : conf.vol); }, state:() => ({ now:now && { f:now.f, n:now.n, v:now.v }, q:q.length, timer:!!timer }) };
+  return { board, spot, tierOf, target, black, blackKey, nextAt, left, words, clock, settings, hush, file, hear:(f, n) => { hush(); return start(f, n, conf.vol == null ? .8 : conf.vol); }, state:() => ({ now:now && { f:now.f, n:now.n, v:now.v }, q:q.length, timer:!!timer }) };
 })();

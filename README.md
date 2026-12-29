@@ -60,3 +60,6 @@ The GitHub Action **Build Windows app** builds it on GitHub's servers and publis
 
 - **Bit sounds:** files are `sounds/bits/NAME.mp3`, with the names in `NIGHT_TIERS`. Missing files are skipped. Every file is brought to its level's loudness when it plays, with a hard limit on top, so no editing is needed.
 - **Blackout:** covers the picture by itself. To also cut the camera and mic it switches OBS to a scene called `Blackout`, which needs the overlay's Page permissions set to Full access and the mic added inside the normal scenes. It stays black until someone ends it.
+
+## Move things
+`arrange.js` is the page where every piece is placed in one picture (Look & sound, Move things). It uses the same `MVK` list, saving and corner handles as the small "Move the ..." boxes. To make a new piece movable, add it to `MVK`, to the position list in `board.html`, and to `KEYS` and `LIVE` in `arrange.js`.
