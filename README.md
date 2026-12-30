@@ -63,3 +63,9 @@ The GitHub Action **Build Windows app** builds it on GitHub's servers and publis
 
 ## Move things
 `arrange.js` is the page where every piece is placed in one picture (Look & sound, Move things). It uses the same `MVK` list, saving and corner handles as the small "Move the ..." boxes. To make a new piece movable, add it to `MVK`, to the position list in `board.html`, and to `KEYS` and `LIVE` in `arrange.js`.
+
+## Colors and looks
+`looks.js` lists every piece on stream with the colors it has in the normal look and in the classic look (plain bold words, black shadow, no cards). The overlay and the panel share it. `looks-panel.js` is the box on the Style page, with a preview made from the real overlay (`?measure=1` and `lookShow`).
+
+- Saved on the board as `kc_PIECE_COLOR` (a hex color), `lk_PIECE` (`classic` or `normal`) and `lkAll` (`classic`). The goal keeps using `gStyle`. The goal, goal reached and raid keep the color names they always had. Nothing saved means the piece follows the shared colors.
+- To add a piece: add it to `items` and `demo` in `looks.js`, and give it `.cls` styles in `board.html`.

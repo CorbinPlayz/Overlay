@@ -102,17 +102,17 @@
   #goal.pf { right:auto; bottom:auto; left:var(--mx,50%); top:var(--my,50%); --gx:0px; --gy:0px; translate:-50% -50%; transform-origin:center; }
   /* Classic look: plain bold text */
   #goal.classic { width:max-content; white-space:nowrap; }
-  #goal.classic #gCard { padding:4px 12px 6px; background:none; border-bottom:0; clip-path:none; color:#fff; font:700 44px/1.15 Arial,Helvetica,sans-serif; text-shadow:0 2px 2px #000; }
+  #goal.classic #gCard { padding:4px 12px 6px; background:none; border-bottom:0; clip-path:none; color:var(--w,#fff); font:700 44px/1.15 Arial,Helvetica,sans-serif; text-shadow:var(--sh,0 2px 2px #000); }
   #goal.classic .gh { display:block; font:inherit; letter-spacing:0; }
   #goal.classic #gLabel::after { content:": "; }
-  #goal.classic .gn { font:inherit; color:inherit; text-shadow:inherit; }
+  #goal.classic .gn { font:inherit; color:var(--n,inherit); text-shadow:inherit; }
   #goal.classic .gw { display:none; }
   #goal.classic .gn { display:inline-block; transform-origin:left center; }
   #goal.classic .gn.bump { animation:croll .8s cubic-bezier(.2,.9,.2,1); }
   @keyframes croll { 0%{transform:translateY(60%) scale(1.15);opacity:0;color:var(--gf);filter:blur(4px)}
     40%{transform:translateY(-10%) scale(1.3);opacity:1;color:var(--gf);filter:none;text-shadow:0 2px 2px #000,0 0 22px var(--gf),0 0 48px var(--gf)}
     100%{transform:none;color:#fff;text-shadow:0 2px 2px #000} }
-  #goal.classic .gd { font-size:30px; margin-top:0; }
+  #goal.classic .gd { font-size:30px; margin-top:0; color:var(--n,var(--gf)); }
   #goal .gh { display:flex; justify-content:space-between; align-items:baseline; font-size:30px; font-weight:700; letter-spacing:.08em; }
   #goal .gn { font-size:52px; font-weight:800; color:var(--gf); text-shadow:0 0 20px currentColor; font-variant-numeric:tabular-nums; }
   #goal .gn.bump { animation:bump .5s ease-out; }
@@ -176,16 +176,16 @@
   #clipLayer[data-fp="1"] { translate:calc(var(--mx) - 50%) calc(var(--my) - 50%); }
   #cdBox.fp { left:var(--mx); top:var(--my); translate:-50% -50%; }
   #cdBox.up { --cd:#2dff9a; } #cdBox.dn { --cd:#ff4d5e; } #cdBox.done { --cd:#ffd166; }
-  #cdText { position:relative; z-index:1; display:block; white-space:nowrap; padding:4px 18px 8px; color:#fff; font:700 56px/1.15 Arial,Helvetica,sans-serif; text-shadow:0 2px 2px #000; }
-  #cdBox.done #cdText { color:#ffeab0; text-shadow:0 2px 2px #000,0 0 24px var(--cd); }
+  #cdText { position:relative; z-index:1; display:block; white-space:nowrap; padding:4px 18px 8px; color:var(--w,#fff); font:700 56px/1.15 Arial,Helvetica,sans-serif; text-shadow:var(--sh,0 2px 2px #000); }
+  #cdBox.done #cdText { color:var(--w,#ffeab0); text-shadow:0 2px 2px #000,0 0 24px var(--cd); }
   #cdLab::after { content:": "; } #cdSl { margin:0 .04em; }
-  #cdNum { display:inline-block; }
+  #cdNum { display:inline-block; color:var(--n,inherit); }
   /* ---- countdown to a clock time (night.js): the same plain words ---- */
   #ctBox { left:50%; top:18px; width:max-content; translate:-50% 0; z-index:44; transform:translateY(-30px) scale(.9); transition:opacity .5s, transform .6s cubic-bezier(.2,.9,.3,1.1); }
   #ctBox.on { transform:none; }
   #ctBox.fp { left:var(--mx); top:var(--my); translate:-50% -50%; }
-  #ctText { display:block; white-space:pre; padding:4px 18px 8px; color:#fff; font:700 56px/1.15 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums; text-shadow:0 2px 2px #000; }
-  #ctBox.done #ctText { color:#ffeab0; text-shadow:0 2px 2px #000,0 0 24px #ffd166; }
+  #ctText { display:block; white-space:pre; padding:4px 18px 8px; color:var(--w,#fff); font:700 56px/1.15 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums; text-shadow:var(--sh,0 2px 2px #000); }
+  #ctBox.done #ctText { color:var(--w,#ffeab0); text-shadow:0 2px 2px #000,0 0 24px #ffd166; }
   /* ---- blackout: above everything, at once ---- */
   #boBox { position:fixed; inset:0; z-index:2147483647; background:#000; display:none; } #boBox.on { display:block; visibility:visible; }
   /* +1 under the goal when the goal sits too near the top of the screen */
@@ -233,7 +233,7 @@
   #jailBox.on #jailLights { animation:jLights 5s linear both; }
   #jailBox.on #jailLights::before { animation:jFlash 1s ease-in-out .12s 4 both; }
   #jailBox.on #jailLights::after { animation:jFlash 1s ease-in-out .62s 4 both; }
-  #jailTag { font-size:22px; font-weight:800; letter-spacing:.32em; text-indent:.32em; color:#ff4d5e; text-shadow:0 0 16px rgba(255,77,94,.9),0 3px 0 rgba(0,0,0,.6); margin-bottom:8px; opacity:0; }
+  #jailTag { font-size:22px; font-weight:800; letter-spacing:.32em; text-indent:.32em; color:var(--je,#ff4d5e); text-shadow:0 0 16px rgba(255,77,94,.9),0 3px 0 rgba(0,0,0,.6); margin-bottom:8px; opacity:0; }
   #jailBox.on #jailTag { animation:jTag .35s cubic-bezier(.2,1.5,.4,1) .2s both; }
   #jailCell { position:relative; z-index:3; width:360px; height:230px; border-radius:12px; filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)); }
   #jailBox.on #jailCell { animation:jCell .3s ease-out both, jShake .34s linear .5s both; }
@@ -256,7 +256,7 @@
   #jailPlate { position:absolute; z-index:3; left:-12px; right:-12px; top:148px; height:62px; padding-top:6px; border-radius:6px; background:linear-gradient(#323a4e,#161a26 55%,#0c0e16); border:3px solid #7b869c; box-shadow:0 0 0 2px #0a0c12,0 6px 12px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.18); opacity:0; }
   #jailPlate::before, #jailPlate::after { content:""; position:absolute; top:8px; width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#8e99ae 55%,#2e3547); }
   #jailPlate::before { left:8px; } #jailPlate::after { right:8px; }
-  #jailPlate small { display:block; font-size:13px; font-weight:800; letter-spacing:.5em; text-indent:.5em; color:#ff4d5e; text-shadow:0 0 8px rgba(255,77,94,.7); line-height:1; }
+  #jailPlate small { display:block; font-size:13px; font-weight:800; letter-spacing:.5em; text-indent:.5em; color:var(--je,#ff4d5e); text-shadow:0 0 8px rgba(255,77,94,.7); line-height:1; }
   #jailName { display:block; margin:5px 22px 0; font-size:32px; line-height:1.1; font-weight:800; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-shadow:0 2px 0 rgba(0,0,0,.7); }
   #jailBox.on #jailPlate { animation:jPlate .3s cubic-bezier(.2,1.2,.4,1) .55s both; }
   #jailLock { position:relative; z-index:2; width:190px; margin:8px auto 0; opacity:0; }
@@ -294,8 +294,8 @@
   #bfBars { display:flex; justify-content:space-between; gap:60px; margin-bottom:10px; }
   .bfBar { width:460px; font-weight:900; font-size:24px; letter-spacing:2px; text-shadow:0 2px 6px #000; }
   .bfBar div { height:22px; margin-top:6px; border-radius:12px; background:rgba(0,0,0,.65); border:2px solid rgba(255,255,255,.25); overflow:hidden; }
-  .bfBar i { display:block; height:100%; width:100%; transition:width .7s ease .6s; background:linear-gradient(#7dffb0,#16a85a); }
-  .bfBar.foe { text-align:right; } .bfBar.foe i { margin-left:auto; background:linear-gradient(#ff8a7a,#c01f3a); }
+  .bfBar i { display:block; height:100%; width:100%; transition:width .7s ease .6s; background:var(--tm,linear-gradient(#7dffb0,#16a85a)); }
+  .bfBar.foe { text-align:right; } .bfBar.foe i { margin-left:auto; background:var(--fo,linear-gradient(#ff8a7a,#c01f3a)); }
   #bfRound { align-self:flex-end; font-weight:900; font-size:22px; padding:4px 16px; border-radius:20px; background:rgba(0,0,0,.65); white-space:nowrap; }
   #bfStage { display:block; width:1280px; height:500px; border-radius:26px; box-shadow:0 18px 40px rgba(0,0,0,.5); border:3px solid rgba(255,255,255,.14); }
   #bfStage g, #bfStage path, #bfStage circle, #bfStage ellipse, #bfStage rect, #bfStage text { transform-box:fill-box; transform-origin:center; }
@@ -396,19 +396,49 @@
   .cb { overflow:hidden; } .cbDark { background:radial-gradient(ellipse at 50% 46%,rgba(8,16,20,.965),rgba(3,7,9,.99) 75%); }
   .cbBar { position:absolute; left:0; right:0; top:0; height:92px; background:#020405; } .cbBar.lo { top:auto; bottom:0; }
   #banLayer .cb > .cbCard { inset:auto; left:50%; bottom:122px; visibility:hidden; transform:translate(-50%,0) rotate(-2deg); display:flex; flex-direction:column; align-items:center; }
-  .cbCard span { padding:4px 62px 14px; border-radius:22px; background:#ff4a3d; box-shadow:0 14px 0 #8f1710,0 40px 70px rgba(0,0,0,.6); color:#1d0503; font:900 216px/1 Archivo,Arial,sans-serif; font-stretch:108%; letter-spacing:-.01em; }
-  .cbCard em { margin-top:-4px; padding:12px 34px 14px; border-radius:14px; background:#f6f1e4; color:#1b1512; font:800 52px/1.1 Archivo,Arial,sans-serif; font-style:normal; font-stretch:92%; white-space:nowrap; box-shadow:0 9px 0 #a89f8c; }
+  .cbCard span { padding:4px 62px 14px; border-radius:22px; background:var(--bm,#ff4a3d); box-shadow:0 14px 0 var(--bmd,#8f1710),0 40px 70px rgba(0,0,0,.6); color:var(--bmi,#1d0503); font:900 216px/1 Archivo,Arial,sans-serif; font-stretch:108%; letter-spacing:-.01em; }
+  .cbCard em { margin-top:-4px; padding:12px 34px 14px; border-radius:14px; background:var(--bn,#f6f1e4); color:var(--bni,#1b1512); font:800 52px/1.1 Archivo,Arial,sans-serif; font-style:normal; font-stretch:92%; white-space:nowrap; box-shadow:0 9px 0 var(--bnd,#a89f8c); }
   /* jail film */
   #jailBox { width:460px; } #jailCell { margin:0 auto; } #jcFilm { display:none; }
   #jailBox.film > * { display:none; } #jailBox.film #jcFilm { display:block; }
   #jailBox.film.on { animation:jFilm 5s linear both; }
   @keyframes jFilm { 0% { opacity:0; transform:translateY(16px) scale(.97); } 4% { opacity:1; transform:none; animation-timing-function:linear; } 93% { opacity:1; transform:none; } 100% { opacity:0; transform:none; } }
   #jcView { position:relative; width:460px; height:330px; border-radius:16px 16px 0 0; overflow:hidden; background:#0b0f14; box-shadow:0 0 0 5px #20262e,0 18px 34px rgba(0,0,0,.5); }
-  #jcPlate { position:relative; display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 -5px; padding:12px 20px 13px; border-radius:0 0 16px 16px; background:#f6f1e4; color:#1b1f24; text-align:left; box-shadow:0 11px 0 #ff6a4d,0 20px 34px rgba(0,0,0,.45); }
+  #jcPlate { position:relative; display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 -5px; padding:12px 20px 13px; border-radius:0 0 16px 16px; background:var(--jp,#f6f1e4); color:var(--jpi,#1b1f24); text-align:left; box-shadow:0 11px 0 var(--je,#ff6a4d),0 20px 34px rgba(0,0,0,.45); }
   #jailBox.film.on #jcPlate { animation:jcPlate .42s cubic-bezier(.23,1,.32,1) 1.08s both; } @keyframes jcPlate { from { opacity:0; transform:translateY(-26px); } }
   #jcName { flex:1; min-width:0; overflow:hidden; white-space:nowrap; font-size:33px; font-weight:850; font-stretch:90%; line-height:1.15; }
-  #jcPlate span { flex:none; text-align:right; } #jcPlate small { display:block; font-size:17px; font-weight:650; line-height:1; color:#6b5f52; } #jcTime { font-style:normal; font-size:35px; font-weight:900; font-stretch:88%; line-height:1.05; font-variant-numeric:tabular-nums; color:#c22a14; }
+  #jcPlate span { flex:none; text-align:right; } #jcPlate small { display:block; font-size:17px; font-weight:650; line-height:1; color:var(--jpi,#6b5f52); } #jcTime { font-style:normal; font-size:35px; font-weight:900; font-stretch:88%; line-height:1.05; font-variant-numeric:tabular-nums; color:var(--jt,#c22a14); }
   @media (prefers-reduced-motion:reduce) { #soon.on::before, #soon.on::after { animation:none; } }
+  /* ================= the classic look (looks.js) =================
+     Plain bold words with a black shadow, no cards. --w = words, --n = numbers, --sh = the shadow. */
+  .cls { --sh:0 2px 2px #000; font-family:Arial,Helvetica,sans-serif; font-stretch:normal; color:var(--w,#fff); text-shadow:var(--sh); }
+  #score.cls { height:auto; align-items:center; gap:26px; }
+  #score.cls .team { min-width:0; gap:20px; background:none; box-shadow:none; border-radius:0; }
+  #score.cls .name { padding:0; font-size:50px; font-weight:700; font-stretch:normal; } #score.cls .score { min-width:0; padding:0; background:none; color:var(--n,var(--w,#fff)); font-size:72px; font-weight:700; font-stretch:normal; text-shadow:var(--sh); }
+  #score.cls .b .score { color:var(--n2,var(--w,#fff)); } #score.cls .score.pop { animation:clsPop .5s cubic-bezier(.22,1,.36,1); } @keyframes clsPop { 0% { transform:scale(1.5); } }
+  #score.cls #mid { min-width:0; padding:0; background:none; box-shadow:none; color:inherit; font-size:38px; font-weight:700; font-stretch:normal; }
+  #timer.cls, #lower.cls, #sgBox.cls, #pollBox.cls, #gmBox.cls, #glBox.cls, #sgBox.cls.done, #sgBox.cls.fail, #gmBox.cls[data-st=won] { background:none; box-shadow:none; border-radius:0; }
+  #timer.cls .t { color:inherit; font-weight:700; font-stretch:normal; text-shadow:0 3px 3px #000; text-shadow:var(--sh); }
+  #soon.cls::before, #soon.cls::after { display:none; } #soon.cls .h, #soon.cls .t { font-weight:700; font-stretch:normal; letter-spacing:0; } #soon.cls .h { font-size:150px; line-height:1.05; } #soon.cls .t { color:var(--n,var(--w,#fff)); }
+  #lower.cls { padding:4px 0; } #lower.cls .n { font-weight:700; } #lower.cls .r { font-weight:700; color:var(--n,var(--w,#fff)); }
+  #sgBox.cls { padding:6px 10px; } .cls #sgTitle { font-weight:700; } .cls .sgNum b, .cls #sgClock { color:var(--n,var(--w,#fff)); font-weight:700; text-shadow:var(--sh); } .cls .sgNum i { opacity:1; }
+  .cls .sgTrack { height:14px; background:rgba(0,0,0,.55); box-shadow:0 0 0 2px rgba(0,0,0,.6); } .cls .sgTrack::after, .cls #sgFill u { display:none; } .cls #sgFill { background:var(--n,var(--w,#fff)); }
+  #pollBox.cls { padding:4px 10px; } .cls #plQ { font-weight:700; margin-bottom:6px; } .cls .plr { height:42px; margin:0; padding:0; background:none; border-radius:0; } .cls .plr .f, .cls #plBar { display:none; }
+  .cls .plr b { display:inline; width:auto; height:auto; background:none; color:inherit; font-size:28px; } .cls .plr b::after { content:"."; } .cls .plr em { color:inherit; font-weight:700; } .cls #plFoot { color:inherit; font-weight:700; }
+  .cls .plr.win { background:none; color:var(--n,#ffcf4a); } .cls .plr.win b { background:none; color:inherit; } #pollBox.cls[data-st=closed] .plr:not(.win) { opacity:.75; }
+  .cls #cwTag { color:inherit; font-weight:700; text-shadow:var(--sh); } .cls .cww { color:var(--w,#fff)!important; font-weight:700; font-stretch:normal; text-shadow:var(--sh); } .cls .cww.first { color:var(--n,var(--w,#fff))!important; } .cls #cwCount { color:inherit; }
+  .cls .gm-top, .cls .gm-hint, .cls .gm-word, .cls .gm-foot, #gmBox.cls[data-st=won] .gm-foot { color:inherit; font-weight:700; text-shadow:var(--sh); } .cls .gm-word i, #gmBox.cls[data-st] .gm-word i { text-shadow:var(--sh); } #gmBox.cls[data-st=timeup] .gm-word i { color:inherit; }
+  .cls .gm-word i.rv, #gmBox.cls[data-st=won] .gm-word i, #gmBox.cls[data-st=won] .gm-foot { color:var(--n,#ffcf4a); } .cls .gm-bar { background:rgba(0,0,0,.55); } .cls .gm-bar b { background:var(--w,#fff); }
+  .cls .gl-h, #glBox.cls li, #glBox.cls li b { color:inherit; font-weight:700; } #glBox.cls li { border:0; } #glBox.cls li span { font-weight:700; } #glBox.cls li em { color:var(--n,var(--w,#fff)); font-weight:700; } .cls .gl-empty { color:inherit; }
+  .cls #bfRound { background:none; } .cls .bfBar, .cls #bfRound, .cls #bfLine, .cls .bfOpt { font-weight:700; letter-spacing:0; text-shadow:var(--sh); } .cls #bfSay { background:none; border:0; box-shadow:none; padding:6px 0 0; } .cls #bfSub { opacity:1; }
+  .cls .bfOpt { background:none; border:0; border-radius:0; box-shadow:none; padding:4px 8px 10px; } .cls .bfOpt b { min-width:0; height:auto; line-height:inherit; background:none; color:inherit; } .cls .bfOpt b::after { content:"."; } .cls .bfOpt em { opacity:1; } .cls .bfOpt u { background:var(--n,#ffcf4a); } .cls .bfOpt.lead { box-shadow:none; color:var(--n,#ffcf4a); }
+  .cls #jcPlate { background:none; box-shadow:none; color:var(--w,#fff); } .cls #jcName, .cls #jcPlate small, .cls #jcTime { color:inherit; font-weight:700; font-stretch:normal; } .cls #jcTime { color:var(--n,var(--w,#fff)); }
+  .cls #jailTag { color:inherit; font-weight:700; text-shadow:var(--sh); } .cls #jailPlate { background:none; border:0; box-shadow:none; } .cls #jailPlate::before, .cls #jailPlate::after { display:none; } .cls #jailPlate small { visibility:hidden; } .cls #jailName { text-shadow:var(--sh); }
+  #banLayer.cls .cbCard span { padding:0; background:none; box-shadow:none; color:var(--n,#ff4a3d); font:700 190px/1.05 Arial,Helvetica,sans-serif; text-shadow:0 6px 6px #000; } #banLayer.cls .cbCard em { margin:0; padding:0; background:none; box-shadow:none; color:var(--w,#fff); font:700 60px/1.15 Arial,Helvetica,sans-serif; text-shadow:var(--sh); }
+  #banLayer.cls .bnPlate, #banLayer.cls .bnStamp rect, #banLayer.cls .bnStamp polygon { visibility:hidden; } #banLayer.cls .bnStamp text { fill:var(--n,#ff4a3d); stroke:none; font-family:Arial,Helvetica,sans-serif; font-weight:700; } #banLayer.cls .bnName { font-family:Arial,Helvetica,sans-serif; font-weight:700; color:var(--w,#fff); }
+  .cls #clipTag { padding:0; background:none; color:inherit; font:700 34px/1.2 Arial,Helvetica,sans-serif; }
+  /* the big moments, words only */
+  .old .shHead { font-weight:700; font-stretch:normal; padding:0; text-shadow:0 7px 9px #000; } .old .shCt, .old .shMsg, .old .shPoll > * { font-weight:700; font-stretch:normal; text-shadow:0 4px 5px #000; } .old .shPoll em { opacity:1; } .old .shW b:first-child { text-shadow:0 8px 12px rgba(0,0,0,.8); } .old .shRaid .nm { font-stretch:normal; }
 </style>
 </head>
 <body>
@@ -480,6 +510,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="sfx.js"></script>
 <script src="show.js"></script>
+<script src="looks.js"></script>
 <script src="night.js"></script>
 <script>
 firebase.initializeApp({
@@ -538,12 +569,13 @@ function showFor(ms) {
   holdT = setTimeout(() => { $('goal').classList.remove('inst'); popOn = false; updOn(); }, ms);
 }
 let swapped = false, hopNow = null;
-function numTxt(c, t) { return d.gStyle === 'classic' ? c + '/' + t : c + ' / ' + t; }
+const goalOld = () => Looks.old(d, 'goal');
+function numTxt(c, t) { return goalOld() ? c + '/' + t : c + ' / ' + t; }
 /* the coin lands: this is the moment the number and the bar change */
-function swapNum() { swapped = true; const c = curNow(), t = totNow(); if (d.gStyle === 'classic') Show.roll($('gNum'), numTxt(c, t), true, '#ffcf4a'); else $('gNum').textContent = numTxt(c, t); $('gFill').style.width = Math.min(100, c / t * 100) + '%'; const f = $('gFill'); f.classList.remove('surge'); void f.offsetWidth; f.classList.add('surge'); }
+function swapNum() { swapped = true; const c = curNow(), t = totNow(); if (goalOld()) Show.roll($('gNum'), numTxt(c, t), true, Looks.get(d, 'goal', 'p')); else $('gNum').textContent = numTxt(c, t); $('gFill').style.width = Math.min(100, c / t * 100) + '%'; const f = $('gFill'); f.classList.remove('surge'); void f.offsetWidth; f.classList.add('surge'); }
 function intro(delta, enter) {
   const k = (Math.min(10, Math.max(1, delta)) - 1) / 9, r = $('gCard').getBoundingClientRect(); swapped = false; if (hopNow) hopNow.stop();
-  if (d.gStyle === 'classic') { hopNow = Show.hopText({ text:$('gCard'), host:$('gHop'), num:$('gNum'), n:delta, k, enter, below:r.top < 150 && 1080 - r.bottom > r.top, land:swapNum }); snd('goalUp', k, Show.LAND); return; }
+  if (goalOld()) { hopNow = Show.hopText({ gold:Looks.own(d, 'goal', 'p') && Looks.get(d, 'goal', 'p'), text:$('gCard'), host:$('gHop'), num:$('gNum'), n:delta, k, enter, below:r.top < 150 && 1080 - r.bottom > r.top, land:swapNum }); snd('goalUp', k, Show.LAND); return; }
   hopNow = Show.hop({ card:$('gCard'), host:$('gFx'), num:$('gNum'), n:delta, k, enter, below:r.top < 210 && 1080 - r.bottom > r.top, cols:[d.cGF || '#ffc940', '#fffaf0', d.cB || '#ff7d66', d.cA || '#7ce3c6'], land:swapNum });
   $('gFx').style.top = r.top < 210 && 1080 - r.bottom > r.top ? '100%' : '0'; snd('goalUp', k, Show.LAND); snd('followFill', 0, Show.LAND);
 }
@@ -556,9 +588,9 @@ function pop(delta) {
   if (!always) showFor(hold);
 }
 function goal() {
-  const r = document.documentElement.style, g = $('goal'), cur = curNow(), tot = totNow(), gf = d.cGF || '#ffc940', gk = d.cGK || '#f6f1e4';
+  const r = document.documentElement.style, g = $('goal'), cur = curNow(), tot = totNow(), gf = Looks.get(d, 'goal', 'gf'), gk = Looks.get(d, 'goal', 'ink');
   r.setProperty('--gf', gf); r.setProperty('--gt', d.cGT || '#2a5058'); r.setProperty('--gk', gk); r.setProperty('--gg', rgba(d.cGB || '#0f2c33', .92));
-  const lab = d.gLabel || 'FOLLOWER GOAL', cls = d.gStyle === 'classic';
+  const lab = d.gLabel || 'FOLLOWER GOAL', cls = goalOld();
   $('gLabel').textContent = cls ? lab.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()) : lab;
   g.classList.toggle('classic', cls);
   const free = typeof d.gMx === 'number' && typeof d.gMy === 'number';
@@ -591,11 +623,11 @@ function timerSnd() {
 }
 let wFirst = true, wLast, winSoonT;
 function winSoon(ms, tot) { clearTimeout(winSoonT); winSoonT = setTimeout(() => win(tot), ms); }
-const onCol = h => { const n = parseInt(String(h).slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 92 ? '#10201c' : '#ffffff'; };   // readable text on any color
+const onCol = Looks.on;   // readable text on any color
 /* the bar (or the counter at the top) leaves its place, becomes the celebration, and goes back */
 function win(total) {
-  const old = d.cdOn || !!cdDemo || d.gStyle === 'classic', tot = total || totNow(), len = Math.min(20, Math.max(6, +d.wLen || 6)), c1 = d.cW1 || '#ffc940', seen = d.cdOn || cdDemo ? $('cdText') : $('gCard'), r = seen.getBoundingClientRect(), on = seen.closest('.pg').classList.contains('on') && r.width > 40;
-  (old ? Show.goalText : Show.goal)({ line:$(d.cdOn || cdDemo ? 'cdLab' : 'gLabel').textContent + ': ' + tot + '/' + tot, tot, len, k:(Math.min(10, Math.max(1, +d.wInt || 10)) - 1) / 9, c1, onc1:onCol(c1), c2:d.cW2 || '#ff7d66', c3:d.cA || '#7ce3c6', ink:d.cGK || '#f6f1e4', bg:d.cGB || '#0f2c33', label:d.gLabel || 'FOLLOWER GOAL', head:d.wHead || 'GOAL REACHED', sub:(d.wSub == null ? '{N} FOLLOWERS UNLOCKED' : d.wSub).replace(/\{N\}/g, tot),
+  const G = i => Looks.get(d, 'win', i), old = Looks.old(d, 'win') || (!!cdDemo && d.lk_win !== 'normal'), tot = total || totNow(), len = Math.min(20, Math.max(6, +d.wLen || 6)), c1 = G('c1'), seen = d.cdOn || cdDemo ? $('cdText') : $('gCard'), r = seen.getBoundingClientRect(), on = seen.closest('.pg').classList.contains('on') && r.width > 40;
+  (old ? Show.goalText : Show.goal)({ line:$(d.cdOn || cdDemo ? 'cdLab' : 'gLabel').textContent + ': ' + tot + '/' + tot, tot, len, wc:G('w'), gold:Looks.own(d, 'win', 'n') && G('n'), k:(Math.min(10, Math.max(1, +d.wInt || 10)) - 1) / 9, c1, onc1:onCol(c1), c2:G('c2'), c3:d.cA || '#7ce3c6', ink:G('ink'), bg:G('bg'), label:d.gLabel || 'FOLLOWER GOAL', head:d.wHead || 'GOAL REACHED', sub:(d.wSub == null ? '{N} FOLLOWERS UNLOCKED' : d.wSub).replace(/\{N\}/g, tot),
     from:on ? { x:r.left + r.width / 2, y:r.top + r.height / 2, w:r.width, h:r.height } : old ? { x:960, y:1130, w:520, h:56 } : { x:960, y:1150, w:590, h:150 }, go:() => snd('goalWin', len) });
 }
 function trigCheck() {
@@ -609,8 +641,8 @@ function raidCheck() {
   if (d.rTrig && d.rTrig !== rLast) { rLast = d.rTrig; raid(); }
 }
 function raid(who, cnt) {
-  const len = Math.min(30, Math.max(4, d.rDur || 8)), c1 = d.cR1 || '#ff7d66', c2 = d.cR2 || '#ffc940';
-  Show.raid({ len, n:cnt != null ? cnt : (+d.rCount || 0), name:who || d.rName || 'A FRIEND', head:d.rHead || 'INCOMING RAID', msg:d.rMsg || '', c1, onc1:onCol(c1), c2, c3:d.cA || '#7ce3c6', ink:d.cText || '#f6f1e4', bg:d.cBg || '#0f2c33', go:() => snd('raidIn', len) });
+  const len = Math.min(30, Math.max(4, d.rDur || 8)), G = i => Looks.get(d, 'raid', i), c1 = G('c1'), c2 = G('c2');
+  Show.raid({ old:Looks.old(d, 'raid'), wc:G('w'), gold:G('n'), len, n:cnt != null ? cnt : (+d.rCount || 0), name:who || d.rName || 'A FRIEND', head:d.rHead || 'INCOMING RAID', msg:d.rMsg || '', c1, onc1:onCol(c1), c2, c3:d.cA || '#7ce3c6', ink:G('ink'), bg:G('bg'), go:() => snd('raidIn', len) });
 }
 /* ---- word guessing game overlay (the word itself is never sent here, only blanks, hint and scores) ---- */
 const GP = { tc:['top:40px;left:50%', 'translateX(-50%)', 'top center'], tl:['top:40px;left:40px', '', 'top left'], tr:['top:40px;right:40px', '', 'top right'], bc:['bottom:40px;left:50%', 'translateX(-50%)', 'bottom center'], bl:['bottom:40px;left:40px', '', 'bottom left'], br:['bottom:40px;right:40px', '', 'bottom right'], c:['top:50%;left:50%', 'translate(-50%,-50%)', 'center'], cl:['top:50%;left:40px', 'translateY(-50%)', 'left center'], cr:['top:50%;right:40px', 'translateY(-50%)', 'right center'] };
@@ -670,7 +702,8 @@ function cloudRender() {
 /* ---- poll winner: the winning answer slams onto the screen with confetti ---- */
 let plPrevSt;
 function pollWinShow(names, pct, votes, q) {
-  Show.poll({ tag:names.length > 1 ? "IT'S A TIE" : 'POLL WINNER', name:names.join('  &  ').toUpperCase(), q:String(q || '').slice(0, 80), pct, votes, c1:d.cAcc || '#ffc940', c2:d.cB || '#ff7d66', c3:d.cA || '#7ce3c6', ink:d.cText || '#f6f1e4', bg:d.cBg || '#0f2c33', go:() => snd('gameWin', 0, .32) });
+  const G = i => Looks.get(d, 'poll', i);
+  Show.poll({ old:Looks.old(d, 'poll'), wc:G('w'), gold:G('n'), tag:names.length > 1 ? "IT'S A TIE" : 'POLL WINNER', name:names.join('  &  ').toUpperCase(), q:String(q || '').slice(0, 80), pct, votes, c1:G('acc'), c2:G('b'), c3:d.cA || '#7ce3c6', ink:G('ink'), bg:G('bg'), go:() => snd('gameWin', 0, .32) });
 }
 function pollBar() {
   const p = d.poll, bar = $('plBar'); if (!p || !p.on) return;
@@ -718,7 +751,7 @@ function chatRaid(id, name, n, force) {
 /* ---- viewer fun and jail. Only changes made while the overlay is open play, so a refresh never repeats old ones. ---- */
 let fxSeen = null, jailT = null, jailI = null, jailS = null;
 /* W and L are a small badge at the bottom, or wherever it was put in the panel */
-function fxShow(kind) { const f = (v, z) => typeof v === 'number' ? Math.min(1, Math.max(0, v)) : z; Show.letter(kind, () => snd(kind === 'w' ? 'fxWin' : 'fxLose', 0, .42), { x:f(d.fxMx, .5), y:f(d.fxMy, .78), k:Math.min(3, Math.max(.4, +d.zx_fx || 1)) }); }
+function fxShow(kind) { const f = (v, z) => typeof v === 'number' ? Math.min(1, Math.max(0, v)) : z; Show.letter(kind, () => snd(kind === 'w' ? 'fxWin' : 'fxLose', 0, .42), { x:f(d.fxMx, .5), y:f(d.fxMy, .78), k:Math.min(3, Math.max(.4, +d.zx_fx || 1)), old:Looks.old(d, 'fx'), wc:Looks.get(d, 'fx', 'w'), col:Looks.own(d, 'fx', kind === 'w' ? 'fw' : 'fl') && Looks.get(d, 'fx', kind === 'w' ? 'fw' : 'fl') }); }
 function fxConfetti() { fxShow('w'); }
 function fxLs() { fxShow('l'); }
 const SND_CREDIT = { jail:'Sound: "Prison Cell Door Slam" by BudgetPixel AI (CC BY 4.0)' };
@@ -810,7 +843,7 @@ if (!MEASURE) setInterval(() => SFX.fresh(), 5 * 60000);   // new sound files ar
 async function verCheck() {
   try {
     // compare the overlay's own files, so publishing some other file never reloads it
-    const all = await Promise.all([location.pathname, 'sfx.js', 'show.js'].map(u => fetch(u, { cache:'no-store' }).then(r => r.ok ? r.text() : null)));
+    const all = await Promise.all([location.pathname, 'sfx.js', 'show.js', 'looks.js'].map(u => fetch(u, { cache:'no-store' }).then(r => r.ok ? r.text() : null)));
     if (all.includes(null)) return; const v = all.join('');
     if (verSeen === null) { verSeen = v; return; }
     const busy = (d.clipOn && d.clip) || Show.busy || document.querySelector('#jailBox.on, #bfBox.on, #banLayer > *');   // never cut off a clip or a jail animation
@@ -977,7 +1010,7 @@ let cdHop = null, cdN = 0;
 function cdUp(n) {
   const T = $('cdText'), k = Math.min(1, (Math.abs(n) - 1) / 9), r = T.getBoundingClientRect();
   if (cdHop) { cdN += n; cdHop.more(cdN); return; } cdN = n;
-  cdHop = Show.hopText({ text:T, host:$('cdHop'), num:$('cdNum'), n, k, below:r.top < 150 && 1080 - r.bottom > r.top, land:() => { cdHop = null; if (cdPrev !== null) Show.roll($('cdNum'), String(cdPrev), true, '#ffcf4a'); } }); snd('goalUp', k, Show.LAND);
+  cdHop = Show.hopText({ gold:Looks.own(d, 'cd', 'p') && Looks.get(d, 'cd', 'p'), text:T, host:$('cdHop'), num:$('cdNum'), n, k, below:r.top < 150 && 1080 - r.bottom > r.top, land:() => { cdHop = null; if (cdPrev !== null) Show.roll($('cdNum'), String(cdPrev), true, Looks.get(d, 'cd', 'p')); } }); snd('goalUp', k, Show.LAND);
 }
 function cdDown(n) { if (cdHop) { cdHop.stop(); cdHop = null; } Show.dropText({ text:$('cdText'), host:$('cdHop'), num:$('cdNum'), n }); Show.roll($('cdNum'), String(cdPrev), false, '#ff6b74'); snd('scoreDown'); }
 function cdDraw(cur, t) {
@@ -1226,8 +1259,24 @@ const BFX = (() => {
 const DEFAULT_WORKER = 'https://follower-goal.clayton-fifer.workers.dev';
 const BID = (new URLSearchParams(location.search).get('id') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
 NB = Night.board({ id:BID, quiet:MEASURE, off:() => off, away:() => away, mute:sfxMute, snd });
-firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
-  d = snap.val() || {};
+/* colors and looks: a class on each piece in the classic look, and one small style sheet with the changed colors */
+const lookCss = document.head.appendChild(document.createElement('style')); let lookWas = '';
+function lookApply() {
+  Object.entries(Looks.items).forEach(([k, it]) => { if (it.el && k !== 'goal' && !it.always) $(it.el).classList.toggle('cls', Looks.old(d, k)); });
+  const t = Looks.css(d); if (t !== lookWas) lookCss.textContent = lookWas = t;
+}
+/* the panel's preview (only in the silent copy): one piece on its own, with pretend content. now = the panel's own values, so it doesn't wait for the internet. Big moments play once each time this is called. */
+let lookOne = '', lastSnap = null;
+window.lookShow = (k, play, now) => {
+  if (!MEASURE || !Looks.items[k]) return; const fresh = lookOne !== k; lookOne = k; if (now) { const v = JSON.parse(now); lastSnap = { val:() => v, exists:() => true }; } if (lastSnap) paint(lastSnap); if (!fresh && !play) return;
+  if (fresh || Looks.items[k].one) { Show.stop(); banHide(); jailHide(); if (k !== 'clip') clipStopB(); }
+  if (k === 'win') win(); else if (k === 'raid') raid('nova_k', 25); else if (k === 'fx') { clearTimeout(window.lookT); fxConfetti(); window.lookT = setTimeout(() => { if (lookOne === 'fx') fxLs(); }, 3500); }
+  else if (k === 'jail' || k === 'ban') { const go = () => { if (lookOne === k) k === 'jail' ? jailShow({ name:'test_viewer', secs:600 }) : banShow({ name:'test_viewer' }); }; d.lite || matchMedia('(prefers-reduced-motion: reduce)').matches ? (CINE = null, go()) : Promise.race([cineGet(k[0]), new Promise(r => setTimeout(r, 6000))]).then(go); }
+  else if (k === 'clip') { const L = clipLayer(), v = document.createElement('div'), t = document.createElement('div'); L.replaceChildren(); L.className = d.clipFrame || 'glow'; v.className = 'crop'; v.style.cssText = 'width:1120px;height:630px;background:#22313a'; t.id = 'clipTag'; t.textContent = 'Clip from nova_k'; L.append(v, t); lookApply(); }
+};
+firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => paint(snap));
+function paint(snap) {
+  lastSnap = snap; d = snap.val() || {}; if (lookOne) d = Looks.demo(d, lookOne, Date.now() + off); lookApply();
   const r = document.documentElement.style;
   r.setProperty('--a', d.cA || '#7ce3c6'); r.setProperty('--b', d.cB || '#ff7d66');
   const on = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 92 ? '#10201c' : '#ffffff'; };   // readable number on any team color
@@ -1263,7 +1312,8 @@ firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
   try { if (NB) NB.sync(d); } catch (e) { console.error(e); }
   tick(); boardDbg(snap.exists());
   const pk = [d.gAuto, d.gChan, d.gWorker].join('|'); if (pk !== pollKey) { pollKey = pk; autoN = null; poll(); }
-});
+  lookApply();   // again at the end: a clip that starts sets its own classes
+}
 </script>
 </body>
 </html>
