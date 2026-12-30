@@ -21,11 +21,11 @@ const Looks = (() => {
     cloud:{ name:'Word cloud', el:'cloudBox', n:[c('a', 'Words 1', 'cA', 'a'), c('b', 'Words 2', 'cB', 'b'), c('acc', 'Words 3 and title', 'cAcc', 'acc')], o:[w(), n('Top word')] },
     gm:{ name:'Word game', el:'gmBox', n:[c('acc', 'Letters and edge', 'cAcc', 'acc'), c('b', 'Winner', 'cB', 'b'), bg(), ink()], o:[w(), n('Found letters', GOLD)] },
     gl:{ name:'Leaderboard', el:'glBox', n:[c('acc', 'Title and points', 'cAcc', 'acc'), c('b', 'Edge and places', 'cB', 'b'), bg(), ink('Names')], o:[w(), n('Points')] },
-    bf:{ name:'Boss fight', el:'bfBox', n:[c('acc', 'Edges and votes', 'cAcc', 'acc'), c('tm', 'Your team', '#16a85a', 'tm'), c('fo', 'The dragon', '#c01f3a', 'fo'), bg(), ink()], o:[w(), n('Votes', GOLD), c('tm', 'Your team', '#16a85a', 'tm'), c('fo', 'The dragon', '#c01f3a', 'fo')] },
+    bf:{ name:'Boss fight', el:'bfBox', n:[c('acc', 'Edges and votes', 'cAcc', 'acc'), c('tm', 'Your team', '#16a85a', 'tm'), c('fo', 'The dragon', '#c01f3a', 'fo'), bg(), ink()], o:[w(), n('Votes', GOLD), c('tc', 'Your team', 'w', 'tm'), c('fc', 'The dragon', 'w', 'fo')] },
     fx:{ name:'W and L', one:true, n:[c('fw', 'W', '#8dffc6', ''), c('fl', 'L', '#ff6b74', '')], o:[c('fw', 'W', '#8dffc6', ''), c('fl', 'L', '#ff6b74', ''), w('Words under it')] },
     jail:{ name:'Jail', el:'jailBox', one:true, n:[c('je', 'Edge', '#ff6a4d', 'je'), c('jp', 'Name plate', '#f6f1e4', 'jp'), c('jt', 'Time', '#c22a14', 'jt')], o:[w('Name'), n('Time')] },
     ban:{ name:'Ban hammer', el:'banLayer', one:true, n:[c('bm', 'BANNED sign', '#ff4a3d', 'bm'), c('bn', 'Name plate', '#f6f1e4', 'bn')], o:[c('n', 'BANNED', '#ff4a3d', 'n'), w('Name')] },
-    clip:{ name:'Clips', el:'clipLayer', full:true, n:[c('acc', 'Frame', 'cAcc', 'acc'), bg('Name tag'), ink('Name')], o:[c('acc', 'Frame', 'cAcc', 'acc'), w('Name')] }
+    clip:{ name:'Clips', el:'clipLayer', full:true, n:[c('acc', 'Frame', 'cAcc', 'acc'), bg('Name tag'), ink('Name')], o:[w('Name')] }
   };
   const hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v), rgb = h => { const k = parseInt(h.slice(1), 16); return [k >> 16, k >> 8 & 255, k & 255]; }, lum = h => { const [r, g, b] = rgb(h); return r * .3 + g * .59 + b * .11; };
   /* black or white words: whichever reads better on this color */

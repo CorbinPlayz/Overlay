@@ -69,3 +69,4 @@ The GitHub Action **Build Windows app** builds it on GitHub's servers and publis
 
 - Saved on the board as `kc_PIECE_COLOR` (a hex color), `lk_PIECE` (`classic` or `normal`) and `lkAll` (`classic`). The goal keeps using `gStyle`. The goal, goal reached and raid keep the color names they always had. Nothing saved means the piece follows the shared colors.
 - To add a piece: add it to `items` and `demo` in `looks.js`, and give it `.cls` styles in `board.html`.
+- In the classic look the ban hammer and the jail are words only (the 3D scenes are not loaded), and the boss fight keeps its picture without the frame.
