@@ -63,3 +63,6 @@ The GitHub Action **Build Windows app** builds it on GitHub's servers and publis
 
 ## Move things
 `arrange.js` is the page where every piece is placed in one picture (Look & sound, Move things). It uses the same `MVK` list, saving and corner handles as the small "Move the ..." boxes. To make a new piece movable, add it to `MVK`, to the position list in `board.html`, and to `KEYS` and `LIVE` in `arrange.js`.
+
+## New Year ball drop
+`newyear.js` draws it all on one canvas (`#nyBox`) from one number: seconds since midnight, on the clock of the computer running OBS, corrected with the server time. It starts at 11:59:00 PM on December 31 and is gone 23 seconds after midnight. Board keys: `nyOff`, `nyTest`, `nySide`. It covers the whole 1920 by 1080 picture but is see-through, and the middle stays clear for the camera.

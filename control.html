@@ -260,6 +260,11 @@
       </section>
 
       <section class="pane needs" data-pane="night">
+        <div class="panel" id="nyPanel"><h2>New Year ball drop <small id="nySt"></small></h2>
+          <p class="hint" style="margin-top:0">A mirror ball comes down a tower at the side and lands at exactly 12:00 AM on January 1. Then it shatters over the whole screen, the pieces fly around you, and they spell the new year along the bottom. It starts by itself one minute before. Nobody has to press anything, but the overlay has to be open in OBS.</p>
+          <p class="hint" id="nyNow" role="status"></p>
+          <button type="button" id="nyOn" data-snd="toggle" onclick="save({nyOff:state.nyOff?null:true});nySync()">Play at midnight</button><button type="button" onclick="save({nyTest:Date.now()});toast('Playing the last 14 seconds on stream now','ok')">Test it on stream</button>
+          <div class="fld" style="margin-top:12px"><span>Side for the tower</span><div><button type="button" id="nyL" onclick="save({nySide:'left'});nySync()">Left</button><button type="button" id="nyR" onclick="save({nySide:null});nySync()">Right</button></div></div><p class="hint">In OBS, the overlay has to be above your camera in the list. It is see-through, so you stay visible behind it.</p></div>
         <div class="panel"><h2>Bit sounds <small id="bsSt">off</small></h2>
           <p class="hint" style="margin-top:0">When someone sends bits on Twitch, a sound plays through the stream overlay. More bits, worse sound. Sounds wait their turn.</p>
           <button type="button" class="bson big-btn" data-snd="toggle" onclick="save({bsOn:!state.bsOn});nightSync()">Turn bit sounds on</button><button type="button" class="danger" onclick="save({bsStop:Date.now()})">Stop the sound now</button>
@@ -368,6 +373,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="sfx.js"></script>
 <script src="night.js"></script>
+<script src="newyear.js"></script>
 <script>
 firebase.initializeApp({
   apiKey: "AIzaSyBKUIKlJFekXZBqGFDJPSbB26uyUc2erB4",
@@ -653,6 +659,7 @@ const HELP_IDX = [
   { t:'Twitch polls', sel:'card:poll|Twitch polls', say:'Connect Twitch once, and polls your mods start on Twitch show up on stream by themselves, with live bars and the result.' },
   { t:'Move things', tab:'move', sel:'card:move|Move things', say:'One picture of your stream with every piece on it. Drag to move, drag a corner to resize, and press Undo if you do not like it.' },
   { t:'Bit sounds', tab:'night', sel:'card:night|Bit sounds', say:'Plays a sound when someone sends bits on Twitch. More bits, worse sound. You can set the volume, turn single sounds off, and stop it at any time.' },
+  { t:'New Year ball drop', tab:'night', sel:'card:night|New Year ball drop', say:'A mirror ball drops at midnight on New Year, shatters over the whole screen, and spells the new year. It starts by itself. Test it plays the last 14 seconds right away.' },
   { t:'Countdown to a time', tab:'night', sel:'card:night|Countdown to a time', say:'Counts down to a clock time you pick, like 8:00 AM, in plain words at the top of the stream.' },
   { t:'Blackout', tab:'night', sel:'card:night|Blackout', say:'Turns the stream black at the time you pick, or right now. Follow the OBS steps once so the camera and mic turn off too.' },
   { t:'Word cloud', tab:'cloud', sel:'card:cloud|Chat word cloud', say:'A word cloud of what chat is saying. The most said words grow bigger. It counts words only, never who said them. You can skip little words, and choose how a repeat from the same person counts.' },
@@ -2264,6 +2271,14 @@ stkSync();
 })();
 </script>
 <script src="night-panel.js"></script>
+<script>
+/* New Year ball drop: what the panel on the Overnight page says */
+function nySync() {
+  const t = Date.now() + off, z = NewYear.midnight(t), m = z - t, on = !state.nyOff, b = $('nyOn'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); [['nyL', state.nySide === 'left'], ['nyR', state.nySide !== 'left']].forEach(([id, v]) => { $(id).classList.toggle('on', v); $(id).setAttribute('aria-pressed', v); }); b.textContent = on ? 'It plays at midnight' : 'It is off. Turn it on';
+  $('nySt').textContent = on ? 'on' : 'off'; $('nyNow').textContent = !on ? 'It will not play.' : m <= 0 ? 'Happy New Year!' : m < 6e4 ? 'Dropping now: ' + Math.ceil(m / 1000) + ' seconds.' : 'Lands on ' + new Date(z).toLocaleDateString([], { month:'long', day:'numeric', year:'numeric' }) + ' at 12:00 AM by the clock of the computer running OBS' + (m < 864e5 ? ', ' + Night.words(m) + ' from now.' : '.');
+}
+setInterval(() => { if (!document.hidden) nySync(); }, 500); nySync();
+</script>
 <script src="arrange.js"></script>
 </body>
 </html>

@@ -180,6 +180,9 @@
   #cdBox.done #cdText { color:#ffeab0; text-shadow:0 2px 2px #000,0 0 24px var(--cd); }
   #cdLab::after { content:": "; } #cdSl { margin:0 .04em; }
   #cdNum { display:inline-block; }
+  /* ---- New Year ball drop (newyear.js). 44 = over the small pieces, under the big moments and the blackout ---- */
+  #nyBox { position:absolute; z-index:44; left:0; top:0; width:1920px; height:1080px; display:none; pointer-events:none; } #nyBox.on { display:block; }
+  body.ny-year #goal, body.ny-year #lower { opacity:0!important; }
   /* ---- countdown to a clock time (night.js): the same plain words ---- */
   #ctBox { left:50%; top:18px; width:max-content; translate:-50% 0; z-index:44; transform:translateY(-30px) scale(.9); transition:opacity .5s, transform .6s cubic-bezier(.2,.9,.3,1.1); }
   #ctBox.on { transform:none; }
@@ -432,6 +435,7 @@
 <div id="cdText"><span id="cdLab"></span><span id="cdNum"></span><span id="cdSl">/</span><span id="cdTot"></span></div><div id="cdHop"></div>
 </div>
 <div id="ctBox" class="pg"><div id="ctText"><span id="ctLab"></span><span id="ctNum"></span></div></div>
+<canvas id="nyBox"></canvas>
 <div id="boBox"></div>
 <div id="bfBox" class="pg"><div id="bfBars"><div class="bfBar"><span>YOUR TEAM</span><div><i id="bfTeamFill"></i></div></div><span id="bfRound"></span><div class="bfBar foe"><span>THE DRAGON</span><div><i id="bfBossFill"></i></div></div></div>
 <svg id="bfStage" viewBox="0 0 1280 500"></svg><div id="bfSay"><div id="bfLine"></div><div id="bfSub"></div></div><div id="bfTime"><i id="bfTimeFill"></i></div><div id="bfOpts"></div><span id="bfBoxHit" hidden></span></div>
@@ -481,6 +485,7 @@
 <script src="sfx.js"></script>
 <script src="show.js"></script>
 <script src="night.js"></script>
+<script src="newyear.js"></script>
 <script>
 firebase.initializeApp({
   apiKey: "AIzaSyBKUIKlJFekXZBqGFDJPSbB26uyUc2erB4",
@@ -813,7 +818,7 @@ async function verCheck() {
     const all = await Promise.all([location.pathname, 'sfx.js', 'show.js'].map(u => fetch(u, { cache:'no-store' }).then(r => r.ok ? r.text() : null)));
     if (all.includes(null)) return; const v = all.join('');
     if (verSeen === null) { verSeen = v; return; }
-    const busy = (d.clipOn && d.clip) || Show.busy || document.querySelector('#jailBox.on, #bfBox.on, #banLayer > *');   // never cut off a clip or a jail animation
+    const busy = (d.clipOn && d.clip) || Show.busy || document.querySelector('#jailBox.on, #bfBox.on, #nyBox.on, #banLayer > *');   // never cut off a clip or a jail animation
     if (v !== verSeen && !busy) location.reload();
   } catch (e) {}
 }
@@ -1225,6 +1230,7 @@ const BFX = (() => {
 })();
 const DEFAULT_WORKER = 'https://follower-goal.clayton-fifer.workers.dev';
 const BID = (new URLSearchParams(location.search).get('id') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+const NY = NewYear.board({ canvas:$('nyBox'), quiet:MEASURE, off:() => off, snd, room:v => document.body.classList.toggle('ny-year', v) });
 NB = Night.board({ id:BID, quiet:MEASURE, off:() => off, away:() => away, mute:sfxMute, snd });
 firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
   d = snap.val() || {};
@@ -1260,6 +1266,7 @@ firebase.database().ref(BID ? 'boards/' + BID : 'board').on('value', snap => {
   try { if (!MEASURE) { clearTimeout(sndT); sndT = setTimeout(() => { if (!d.sMute) SFX.ready(d); }, 1500); } } catch (e) { console.error(e); }
   try { clipCheck(); } catch (e) { console.error(e); }
   try { cdTestCheck(); cdUpdate(); } catch (e) { console.error(e); }
+  try { NY.sync(d); } catch (e) { console.error(e); }
   try { if (NB) NB.sync(d); } catch (e) { console.error(e); }
   tick(); boardDbg(snap.exists());
   const pk = [d.gAuto, d.gChan, d.gWorker].join('|'); if (pk !== pollKey) { pollKey = pk; autoN = null; poll(); }
