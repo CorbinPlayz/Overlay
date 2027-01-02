@@ -66,3 +66,11 @@ The GitHub Action **Build Windows app** builds it on GitHub's servers and publis
 
 ## New Year ball drop
 `newyear.js` draws it all on one canvas (`#nyBox`) from one number: seconds since midnight, on the clock of the computer running OBS, corrected with the server time. It starts at 11:59:00 PM on December 31 and is gone 23 seconds after midnight. Board keys: `nyOff`, `nyTest`, `nySide`. It covers the whole 1920 by 1080 picture but is see-through, and the middle stays clear for the camera.
+
+## Photos and added sounds
+`media.js` (shared) stores and loads the files, `media-ui.js` and `media.css` are the Photos and My sounds boxes. They are on the control panel (Look & sound) and on `upload.html`, which opens in any browser for approved accounts.
+
+- Files: `media/BOARD/FILE` = `{ t, d }` (type, base64). They are not part of the board record, because every page loads that whole. Each device keeps a copy, so a file is downloaded once. Photos are shrunk to 1600 px, sounds can be 2 MB.
+- Board keys: `pics/ID/...`, `snds/ID/...`, `sndPlay`, `sndStop`. Always save single values (`pics/ID/x`), never the whole photo, so two people can edit at once.
+- A sound picked for an event is saved as `s_EVENT = 'u:ID'`. If it gets deleted, the event uses its normal sound.
+- The database needs the rule in `media-rules.json` (the page shows it to the admin when an upload is refused).

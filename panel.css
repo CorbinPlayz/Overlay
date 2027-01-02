@@ -86,7 +86,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 .hint+.fld,.hint+.grid2,.hint+.inl,.hint+button,.hint+div>button{margin-top:12px}.hint b{color:var(--ink)}.hint.ctr{max-width:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(min-width:1080px){
-  .pane.show:not([data-pane=live]):not([data-pane=admin]):not([data-pane=score]):not([data-pane=move]),.pane[data-pane=admin]>.sub.show{columns:2;column-gap:14px}
+  .pane.show:not([data-pane=live]):not([data-pane=admin]):not([data-pane=score]):not([data-pane=move]):not([data-pane=pics]),.pane[data-pane=admin]>.sub.show{columns:2;column-gap:14px}
   .pane .panel{break-inside:avoid}
   #cusPanel{column-span:all;margin-top:14px}
   .pane[data-pane=sound] #soundHost{display:contents}

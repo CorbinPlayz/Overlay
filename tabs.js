@@ -23,6 +23,7 @@ const Tabs = (() => {
     live(ps, d) { ps.forEach((p, i) => come(p, d * 26, 0, '', beat(i))); const w = document.querySelector('#stk .stk-w'); if (w) go(w, [{ rotate:'y ' + d * -20 + 'deg' }, { rotate:'y 0deg' }], 340); },   // the rack turns to face you
     score(ps) { ps.forEach((p, i) => { const s = side(p); come(p, s * 34, s ? 0 : 14, '', beat(i >> 1)); }); },                        // the two teams meet
     screens(ps) { ps.forEach((p, i) => { const s = side(p); come(p, s * -26, s ? 0 : 14, '', beat(i >> 1)); }); },                    // opens from the middle, like curtains
+    pics(ps) { ps.forEach((p, i) => come(p, 0, 22, '', beat(i))); },
     goal(ps, d) { ps.forEach((p, i) => come(p, -30, 0, '', beat(i))); },                                                             // fills from left to right
     raid(ps) { ps.forEach((p, i) => come(p, 46, 0, '', beat(i))); },                                                                 // charges in
     fight(ps) { ps.forEach((p, i) => come(p, 0, 0, ' scale(1.035)', beat(i) / 2, OUT, 230)); },                                      // lands with weight

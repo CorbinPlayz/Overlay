@@ -28,7 +28,7 @@ const Night = (() => {
 
   /* ---- playing ---- */
   let ac = null, out = null, now = null, raw = {}, last = {}, q = [], timer = null, conf = {};
-  const file = f => raw[f] || (raw[f] = fetch('sounds/bits/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => { delete raw[f]; return null; }));
+  const file = f => raw[f] || (raw[f] = f.startsWith('u:') ? Promise.resolve(typeof Media === 'undefined' ? null : Media.get(f.slice(2))).then(o => { if (!o) delete raw[f]; return o ? o.b : null; }) : fetch('sounds/bits/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => { delete raw[f]; return null; }));
   function wire() {
     if (ac) return; ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain();
     const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .12;
@@ -55,7 +55,7 @@ const Night = (() => {
   /* a random sound of the tier that is switched on and really there, not the same one twice in a row. An empty tier uses the one below. */
   async function pick(n) {
     for (; n > 0; n--) {
-      const ok = []; for (const [f] of NIGHT_TIERS[n - 1].files) if (!(conf.off && conf.off[f]) && await file(f)) ok.push(f);
+      const ok = []; for (const [f] of NIGHT_TIERS[n - 1].files.concat((conf.mine || []).filter(x => x.n === n).map(x => [x.f]))) if (!(conf.off && conf.off[f]) && await file(f)) ok.push(f);
       if (!ok.length) continue; const fresh = ok.filter(f => f !== last[n]), from = fresh.length ? fresh : ok, f = from[Math.floor(Math.random() * from.length)]; last[n] = f; return [f, n];
     }
     return null;
@@ -65,7 +65,7 @@ const Night = (() => {
     if (timer !== -1) return; timer = setTimeout(() => { timer = null; now = null; next(); }, len ? (len + conf.gap) * 1000 : 0);
   }
   const add = job => { if (q.length < 15) q.push(job); next(); };
-  const settings = s => { conf = { vol:s.sMute ? 0 : (s.bsVol == null ? 80 : +s.bsVol) / 100, gap:s.bsGap == null ? 3 : +s.bsGap, off:s.bsOff || null }; };
+  const settings = s => { conf = { vol:s.sMute ? 0 : (s.bsVol == null ? 80 : +s.bsVol) / 100, gap:s.bsGap == null ? 3 : +s.bsGap, off:s.bsOff || null, mine:Object.values(s.snds || {}).filter(x => x && x.f && +x.bit > 0).map(x => ({ f:'u:' + x.f, n:+x.bit })) }; };
 
   /* ---- times ---- */
   const two = x => String(x).padStart(2, '0');

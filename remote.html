@@ -69,6 +69,7 @@ body.widget header button,body.widget header select{-webkit-app-region:no-drag}
     <div class="sub" id="gtxt"></div></div>
   <div class="card"><h2>Blackout</h2><div class="row"><button id="bo" class="stop big">Blackout now</button></div><div class="row" style="margin-top:8px"><button id="bo15">Add 15 min</button></div><div class="sub" id="boT"></div></div>
   <div class="card"><h2>Stop</h2><div class="row"><button id="stopfx" class="stop big">Stop animations</button></div><div class="sub">Clears effects, jail, raids, clips, polls, word cloud and word game. Scoreboard, timer and goal stay.</div></div>
+  <div class="card"><h2>Photos and sounds</h2><div class="row c2"><button id="upl">Open</button><button id="phide" class="stop">Hide photos</button></div><div class="sub">Add photos or MP3s from this device, move photos, and play your sounds.</div></div>
   <button id="inst" class="on">Install this as an app</button>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -108,6 +109,8 @@ function bind() {
   $('tpa').onclick = () => { if (st.tRun) save({ tBase:cur(), tRun:false, tStart:null }); };
   $('trs').onclick = () => save({ tBase:st.tMode === 'up' ? 0 : (st.tInit || 0), tRun:false, tStart:null });
   $('stopfx').onclick = () => { if (!ref) return; buzz(); ref.update({ clip:null, jail:null, clearAt:Date.now(), 'cloud/on':false, 'game/on':false, run:null, fight:null, 'poll/on':false }).then(() => toast('Cleared'), e => toast('Failed: ' + e.message)); };
+  $('upl').onclick = () => { const u = 'upload.html' + (BID ? '?id=' + encodeURIComponent(BID) : ''); if (window.overlayApp || /[?&](mini|win|widget)=/.test(location.search)) window.open(u, '_blank'); else location.href = u; };
+  $('phide').onclick = () => { const up = {}; Object.keys(st.pics || {}).forEach(k => { if (st.pics[k] && st.pics[k].on) up['pics/' + k + '/on'] = false; }); if (!ref || !Object.keys(up).length) return toast('No photos are showing'); buzz(); ref.update(up).then(() => toast('Photos hidden'), e => toast('Failed: ' + e.message)); };
   $('low').onclick = () => save({ lowOn:!st.lowOn }); $('gl').onclick = () => save({ gOn:!st.gOn });
 }
 function open_(id) {
