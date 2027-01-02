@@ -10,7 +10,7 @@
   const clampC = (k, x, y) => { const z = MVK[k].size(), hx = Math.min(.5, z.w / 3840), hy = Math.min(.5, z.h / 2160); return [Math.min(1 - hx, Math.max(hx, x)), Math.min(1 - hy, Math.max(hy, y))]; };
 
   function pick(k) { sel = k; KEYS.forEach(j => { box[j].classList.toggle('sel', j === k); box[j].style.zIndex = j === k ? 5 : ''; chip[j].classList.toggle('cur', j === k); }); say(); }
-  function say() { const k = sel && vis(sel) ? sel : ''; $('arReset').disabled = !k; $('arReset').textContent = k ? 'Put the ' + low(k) + ' back' : 'Put it back'; I.textContent = k ? cap(low(k)) + ': ' + (mvFree(k) || mvLive[k] ? 'your own spot' : 'normal spot') : 'Drag anything in the picture.'; }
+  function say() { const k = sel && vis(sel) ? sel : ''; $('arReset').disabled = !k; $('arLook').disabled = !k; $('arReset').textContent = k ? 'Put the ' + low(k) + ' back' : 'Put it back'; I.textContent = k ? cap(low(k)) + ': ' + (mvFree(k) || mvLive[k] ? 'your own spot' : 'normal spot') : 'Drag anything in the picture.'; }
   function lines(x, y) { const v = $('arV'), h = $('arH'); v.hidden = x == null; h.hidden = y == null; if (x != null) v.style.left = x * 100 + '%'; if (y != null) h.style.top = y * 100 + '%'; }
   window.arDraw = k => {
     const b = box[k]; if (!b || !shown || !A.clientWidth) return; const v = vis(k); b.hidden = !v; if (!v) return;
@@ -47,6 +47,7 @@
   });
   const back = () => { let u; while ((u = undo.pop()) && same(u.was, snap(u.k))); if (u) { delete mvLive[u.k]; delete mvLiveZ[u.k]; save(u.was); if (!vis(u.k)) { hid.delete(u.k); extra.add(u.k); } pick(u.k); mvDraw(u.k); } all(); };
   $('arUndo').onclick = back; $('arReset').onclick = () => { if (!sel) return; keep(sel); mvReset(sel); mvDraw(sel); all(); };
+  $('arLook').onclick = () => { if (sel) lkOpen({ clipL:'clip', clipS:'clip' }[sel] || sel); };
   $('arStage').addEventListener('pointerdown', e => { if (e.target === A || e.target === frame) pick(''); });
   P.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); back(); } });
   /* the picture behind the boxes is the real overlay, silent. It only exists while this page is open. */

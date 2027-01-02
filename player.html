@@ -17,12 +17,13 @@ iframe.tall{width:min(var(--w),calc(var(--h) * 9 / 16));height:min(var(--h),calc
 #box iframe,.crop{box-sizing:border-box}
 .line>iframe,.line>.crop{outline:3px solid var(--acc)}
 .glow>iframe,.glow>.crop{outline:3px solid var(--acc);box-shadow:0 0 28px 6px var(--acc)}
-#tag{padding:.2em 1em;border-bottom:3px solid var(--acc);background:#0f2c33;font-weight:700}
+#tag{padding:.2em 1em;border-bottom:3px solid var(--acc);background:var(--tagb,#0f2c33);color:var(--tagc,#f6f1e4);font-weight:700}
 .zoom{animation:zoom .6s cubic-bezier(.2,1.4,.4,1) both}.slide{animation:slide .5s ease-out both}
 @keyframes zoom{from{opacity:0;transform:scale(.2)}}@keyframes slide{from{opacity:0;transform:translateY(60vh)}}
 .crop{position:relative;overflow:hidden;flex:none}
 .crop iframe,.crop iframe.tall{position:absolute;left:0;top:0;transform-origin:0 0}
 #note{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:#0f2c33;font-size:16px;text-align:center;z-index:3}#start{position:fixed;inset:0;z-index:2;border:0;background:#0f2c33;color:inherit;font:inherit;cursor:pointer}
+body.cls .line>iframe,body.cls .line>.crop,body.cls .glow>iframe,body.cls .glow>.crop{outline:0;box-shadow:none}body.cls #tag{padding:0;border:0;background:none!important;color:var(--tagw,#fff)!important;font-family:Arial,Helvetica,sans-serif;text-shadow:0 2px 2px #000}
 </style>
 </head>
 <body>
@@ -31,6 +32,7 @@ iframe.tall{width:min(var(--w),calc(var(--h) * 9 / 16));height:min(var(--h),calc
 <div id="note" hidden>Clips now play on your main overlay. To use this window instead, open Viewer clips in the control panel and set "Play clips on" to the clip player window.</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="looks.js"></script>
 <script>
 firebase.initializeApp({
   apiKey: "AIzaSyBKUIKlJFekXZBqGFDJPSbB26uyUc2erB4",
@@ -83,13 +85,14 @@ addEventListener('resize', fitCrop);
 if (BID) firebase.database().ref('boards/' + BID).on('value', snap => {
   const d = snap.val() || {}; document.getElementById('note').hidden = d.clipWhere === 'player';
   const c = d.clipOn && d.clip, at = c ? c.at : 0, first = clipAt === undefined;
+  const G = i => Looks.get(d, 'clip', i), V = document.documentElement.style; document.body.classList.toggle('cls', Looks.old(d, 'clip')); V.setProperty('--acc', G('acc')); V.setProperty('--tagw', G('w')); V.setProperty('--tagb', Looks.own(d, 'clip', 'bg') ? G('bg') : '#0f2c33'); V.setProperty('--tagc', Looks.own(d, 'clip', 'bg') || Looks.own(d, 'clip', 'ink') ? G('ink') : '#f6f1e4');
   placeBox(c, d);
   if (at === clipAt) return; clipAt = at;
   if (first && at) bc.postMessage('done:' + at);
   const ok = !first && ready && c && d.clipWhere === 'player' && (c.site === 'YouTube' ? /^[\w-]{11}$/ : c.site === 'TikTok' ? /^\d+$/ : c.site === 'Instagram' ? /^[\w-]{5,40}$/ : /^$/).test(c.id);
   clearTimeout(maxT); box.replaceChildren(); box.className = ''; if (!ok) return;
   const z = Math.min(100, Math.max(50, +d.clipSize || 100)) / 100, root = document.documentElement.style;
-  root.setProperty('--w', 94 * z + 'vw'); root.setProperty('--h', 86 * z + 'vh'); root.setProperty('--acc', d.cAcc || '#ffc940'); box.dataset.size = z * 100;
+  root.setProperty('--w', 94 * z + 'vw'); root.setProperty('--h', 86 * z + 'vh'); box.dataset.size = z * 100;
   void box.offsetWidth; box.className = (d.clipFrame || 'glow') + ' ' + (d.clipAnim || 'zoom'); placeBox(c, d);
   if (+d.clipMax > 0) maxT = setTimeout(finish, +d.clipMax * 1000);
   const f = document.createElement('iframe');

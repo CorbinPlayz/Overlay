@@ -74,3 +74,10 @@ The GitHub Action **Build Windows app** builds it on GitHub's servers and publis
 - Board keys: `pics/ID/...`, `snds/ID/...`, `sndPlay`, `sndStop`. Always save single values (`pics/ID/x`), never the whole photo, so two people can edit at once.
 - A sound picked for an event is saved as `s_EVENT = 'u:ID'`. If it gets deleted, the event uses its normal sound.
 - The database needs the rule in `media-rules.json` (the page shows it to the admin when an upload is refused).
+
+## Colors and looks
+`looks.js` lists every piece on stream with the colors it has in the normal look and in the classic look (plain bold words, black shadow, no cards). The overlay and the panel share it. `looks-panel.js` is the box on the Style page, with a preview made from the real overlay (`?measure=1` and `lookShow`).
+
+- Saved on the board as `kc_PIECE_COLOR` (a hex color), `lk_PIECE` (`classic` or `normal`) and `lkAll` (`classic`). The goal keeps using `gStyle`. The goal, goal reached and raid keep the color names they always had. Nothing saved means the piece follows the shared colors.
+- To add a piece: add it to `items` and `demo` in `looks.js`, and give it `.cls` styles in `board.html`.
+- In the classic look the ban hammer and the jail are words only (the 3D scenes are not loaded), and the boss fight keeps its picture without the frame.
