@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Photos and sounds</title>
+<meta name="theme-color" content="#0f2c33"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="sheets.css"><link rel="stylesheet" href="panel.css"><link rel="stylesheet" href="media.css">
+<style>
+body{padding:calc(12px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:1060px;margin:0 auto}header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}header h1{flex:1 1 200px;margin:0;font-size:24px;font-weight:800}header button,header select{margin:0}header select{width:auto;max-width:170px;font-size:16px}
+#net{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--dim)}#net::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--red)}#net.ok::before{background:var(--green)}
+#gate{text-align:center;padding:70px 12px}#gate p{font-size:18px;max-width:46ch;margin:0 auto 22px}#gate button{font-size:18px;min-height:56px;padding:12px 26px;background:var(--cyan);color:var(--onink)}
+#say{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:20;padding:11px 18px;border-radius:8px;background:var(--ink);color:#17323a;font-weight:700;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}#say.show{opacity:1;transform:translate(-50%,0)}
+input,select,textarea{font-size:16px}
+</style></head><body><main>
+<header><h1>Photos and sounds</h1><span id="net" role="status">Not connected</span><select id="brd" aria-label="Board" hidden></select><button type="button" id="out" hidden>Sign out</button></header>
+<div id="gate"><p id="gmsg">Loading…</p><button type="button" id="in" hidden>Sign in with Google</button></div>
+<div id="app" hidden><div class="panel" id="picPanel"></div><div class="panel" id="mySnd"></div></div>
+</main><div id="say" role="status"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="night.js"></script><script src="media.js"></script><script src="media-ui.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBKUIKlJFekXZBqGFDJPSbB26uyUc2erB4",authDomain:"scoreboard-64131.firebaseapp.com",databaseURL:"https://scoreboard-64131-default-rtdb.firebaseio.com",projectId:"scoreboard-64131",storageBucket:"scoreboard-64131.firebasestorage.app",messagingSenderId:"898885184342",appId:"1:898885184342:web:1434e53e5af35b18d4c4f7"});
+const db = firebase.database(), auth = firebase.auth(), $ = id => document.getElementById(id), ADMIN = 'f79YRm3DYdXp65GscuKB0MHJQvH2';
+let st = {}, ref = null, offRef = null, offMe = null, BID = '', me = null;
+function toast(t) { const e = $('say'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 2200); }
+function gate(msg, btn) { $('gate').hidden = false; $('app').hidden = true; $('gmsg').textContent = msg; $('in').hidden = !btn; }
+const ui = MediaUI({ bid:() => BID, state:() => st, toast, who:() => me && (me.displayName || '').split(' ')[0], admin:() => !!me && me.uid === ADMIN, link:'',
+  put:p => ref ? ref.update(p).catch(e => toast(/permission/i.test(e.message) ? 'This account is not allowed to change this board.' : 'Save failed: ' + e.message)) : Promise.resolve() });
+ui.photos($('picPanel')); ui.sounds($('mySnd'));
+function close_() { if (offRef) { offRef(); offRef = null; } ref = null; BID = ''; st = {}; }
+function open_(id) {
+  if (id === BID && ref) return; close_(); BID = id; Media.init(db, id); const r = ref = db.ref('boards/' + id), f = s => { if (ref !== r) return; st = s.val() || {}; ui.draw(); $('gate').hidden = true; $('app').hidden = false; };
+  r.on('value', f, e => gate('Could not open this board: ' + e.message)); offRef = () => r.off('value', f);
+}
+db.ref('.info/connected').on('value', s => { const on = !!s.val(); $('net').classList.toggle('ok', on); $('net').textContent = on ? 'Connected' : 'Not connected'; });
+auth.onAuthStateChanged(async u => {
+  me = u; if (offMe) { offMe(); offMe = null; } close_(); $('out').hidden = !u; $('brd').hidden = true; if (!u) return gate('Sign in with the same Google account you use for the Overlay.', true); gate('Connecting…');
+  try {
+    if (u.uid === ADMIN) {
+      const list = (await db.ref('boardList').once('value')).val() || {}, ids = Object.keys(list), sel = $('brd'); if (!ids.length) return gate('There are no boards yet.'); sel.textContent = ''; ids.forEach(i => sel.append(new Option((list[i] && list[i].label) || i, i))); sel.hidden = ids.length < 2;
+      let last = ''; try { last = localStorage.getItem('lastBoard') || ''; } catch (e) {} const want = new URLSearchParams(location.search).get('id') || last; sel.value = ids.includes(want) ? want : ids[0]; sel.onchange = () => { try { localStorage.setItem('lastBoard', sel.value); } catch (e) {} open_(sel.value); }; open_(sel.value);
+    } else {   // stays listening, so a paused account is closed at once
+      const r = db.ref('users/' + u.uid), f = s => { const v = s.val() || {}; if (v.status === 'approved' && v.board) open_(v.board); else { close_(); gate(v.status === 'paused' ? 'Your access is paused.' : v.status === 'denied' ? 'This account does not have access.' : 'This account is not approved yet. Open the Overlay once with it, then ask the admin to approve you.'); } };
+      r.on('value', f, e => gate('Could not connect: ' + e.message)); offMe = () => r.off('value', f);
+    }
+  } catch (e) { gate('Could not connect: ' + e.message); }
+});
+$('in').onclick = () => { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt:'select_account' }); auth.signInWithPopup(p).catch(e => toast('Sign-in failed: ' + e.message)); };
+$('out').onclick = () => auth.signOut();
+</script></body></html>

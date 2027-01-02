@@ -1,6 +1,7 @@
 /* Every stream sound, shared by the stream overlay (which plays them) and the control panel (which previews them). */
 const SFX = (() => {
   /* syn = sounds made in code, with a little room around them so they do not sound dry; bus = the one sound being started right now, at its own evened-out volume */
+  const mine = new Set(); let own = () => ({}), fetchOwn = null;   // sounds people added (media.js): the list, and how to get a file
   let c, out, syn, bus, muted = false, pv = 1, live = false, sleepT;
   const N = n => 440 * Math.pow(2, (n - 69) / 12);
   const wire = () => {
@@ -13,7 +14,7 @@ const SFX = (() => {
     if (!c) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; c = new C(); wire(); live = true; if (muted) out.gain.value = 0; }
     if (!live) return c;
     if (c.state === 'suspended') c.resume();
-    clearTimeout(sleepT); sleepT = setTimeout(() => { if (c.state === 'running') c.suspend(); }, 20000);   // nothing playing: let the sound card rest
+    clearTimeout(sleepT); const rest = () => { if (mine.size) sleepT = setTimeout(rest, 5000); else if (c.state === 'running') c.suspend(); }; sleepT = setTimeout(rest, 20000);   // nothing playing: let the sound card rest
     return c;
   };
   const T = (type, f0, f1, t, dur, vol, atk) => {
@@ -248,15 +249,23 @@ const SFX = (() => {
   const TRIM = {scoreUp:[1.98,1.15,0.64,1.23,1.99,1.8,0.5],scoreDown:[1.88,4.41,1.93,1.99,2.79,1.55,0.42],timerEnd:[1.7,2.82,2.37,2.07,0.78,0.95,0.35],timerTick:[5,5,3.01,5,0.5,4.28],pageChange:[5,2.04,1.06,0.59,5,5,1.54],lowerIn:[4.13,1.12,4.37,1.24,3.84,1.54,1.54],followFill:[0.82,1.0,0.63,0.59,1.55,1.52],goalWin:[0.47,0.8,0.43,0.89,0.58,0.92,0.76],raidIn:[1.36,0.94,1.41,1.94,1.18,3.01,0.44],goalUp:[5,5,4.84,5,5,5,5,5,1.4,4.57,5,5,3.95,5,3.0,0.69],gameStart:[0.86,3.47,1.14],gameLetter:[5,3.76,3.6],gameWin:[0.95,2.85,1.14,0.5],fxWin:[2.13,1.29],fxLose:[2.22,0.36]};
   const VARY = { scoreUp:1, scoreDown:1, goalUp:1, pageChange:1, lowerIn:1, gameLetter:1 };   // sounds heard often shift a hair each time, so they never drone
   const fire = (id, v, a, t) => { const e = D[id][2][v - 1], g = c.createGain(); g.gain.value = (TRIM[id] || [])[v - 1] || 1; g.connect(D[id][1] === 'Moderation' ? out : syn); bus = g; pv = VARY[id] ? 1 + (Math.random() - .5) * .05 : 1; e[1](t, a || 0); bus = syn; pv = 1; };
+  /* an added sound: 'u:' and its id */
+  const ownBuf = {}; const loadOwn = f => ownBuf[f] || (ownBuf[f] = Promise.resolve(fetchOwn(f)).then(o => o ? c.decodeAudioData(o.b.slice(0)) : null).catch(() => null).then(b => { if (!b) delete ownBuf[f]; return b; }));
+  const playOwn = (v, vol, at) => {
+    const m = (own() || {})[v.slice(2)]; if (!m || !m.f || !fetchOwn || !vol || !ctx()) return; out.gain.value = muted ? 0 : vol; const t = c.currentTime + .03 + (at || 0);
+    loadOwn(m.f).then(b => { if (!b) return; const s = c.createBufferSource(), g = c.createGain(), o = { s, g }; s.buffer = b; g.gain.value = Math.max(0, Math.min(6, (+m.g || 1) * (m.v == null ? 100 : +m.v) / 100)); s.connect(g); g.connect(out); mine.add(o); s.onended = () => mine.delete(o); s.start(Math.max(t, c.currentTime)); });
+  };
+  const hushMine = () => mine.forEach(o => { mine.delete(o); try { o.g.gain.setTargetAtTime(0, c.currentTime, .03); o.s.stop(c.currentTime + .2); } catch (e) {} });
   const play = (id, v, a, vol, at) => {   // at = seconds from now
+    if (typeof v === 'string') return playOwn(v, vol, at);
     const e = D[id]; if (!e || !v || !e[2][v - 1] || !vol || !ctx()) return;
     out.gain.value = muted ? 0 : vol; fire(id, v, a, c.currentTime + .03 + (at || 0));
   };
   const DEF = { timerTick:0, followFill:0, goalUp:16, goalWin:7, raidIn:7, timerEnd:7, scoreUp:7, scoreDown:7, pageChange:7, lowerIn:7, gameWin:4, fxWin:2, fxLose:2 }, dv = id => id in DEF ? DEF[id] : 1;
   /* which sound a board uses for something. Boards that only ever set the old "New follower pop-up" sound keep that choice. */
-  const pick = (s, id) => { const v = s['s_' + id]; if (v != null) return +v; const o = s.s_followPop; if (id === 'goalUp' && o != null) return +o === 0 ? 0 : +o > 6 ? +o - 6 : dv(id); return dv(id); };
+  const pick = (s, id) => { const v = s['s_' + id]; if (typeof v === 'string' && v.startsWith('u:')) { const m = (s.snds || {})[v.slice(2)]; return m && m.f ? v : dv(id); } if (v != null) return +v; const o = s.s_followPop; if (id === 'goalUp' && o != null) return +o === 0 ? 0 : +o > 6 ? +o - 6 : dv(id); return dv(id); };
   const files = s => Object.keys(D).filter(id => id.startsWith('ban') ? s.banOn : id.startsWith('jail') ? s.jailOn : true).flatMap(id => { const o = D[id][2][pick(s, id) - 1]; return o && o[1].files || []; });
-  return { D, play, dv, pick,
+  return { D, play, dv, pick, hushMine, mine:() => mine.size, setOwn:(list, get) => { own = list; fetchOwn = get; },
     mute(v) { muted = v; if (out) out.gain.value = v ? 0 : out.gain.value || .6; },
     /* get the chosen recordings ready, so the first one plays on time */
     ready(s) { const f = files(s).filter(n => !(n in bufs)); if (!f.length || !ctx()) return; f.forEach(get); },

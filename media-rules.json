@@ -1,0 +1,11 @@
+{
+  "media": {
+    "$board": {
+      "$file": {
+        ".read": true,
+        ".write": "auth != null && (auth.uid === 'f79YRm3DYdXp65GscuKB0MHJQvH2' || (root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('board').val() === $board))",
+        ".validate": "newData.hasChildren(['t', 'd']) && newData.child('t').isString() && newData.child('t').val().matches(/^(image|audio)\\//) && newData.child('d').isString() && newData.child('d').val().length < 3000000"
+      }
+    }
+  }
+}

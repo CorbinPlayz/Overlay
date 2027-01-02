@@ -6,6 +6,7 @@
 <title>Overlay Control</title>
 <meta name="theme-color" content="#0f2c33"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="sheets.css"><link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="media.css">
 <script src="season.js"></script><script src="stack.js"></script><script src="cursor.js"></script><script src="tabs.js"></script>
 </head>
 <body>
@@ -133,7 +134,7 @@
           <details class="adv"><summary>Advanced</summary><div class="advin"><div class="fld"><span>Custom Worker URL (leave empty to use the default)</span><input type="text" id="gWorker" placeholder="https://follower-goal.clayton-fifer.workers.dev"></div><button onclick="gTest()">Test connection</button></div></details></div>
         <div class="panel"><h2>Show it your way</h2>
           <div class="fld"><span>When to show</span><div><button data-gmode="pop" onclick="save({gMode:'pop'})">Pop up on new follower</button><button data-gmode="always" onclick="save({gMode:'always'})">Always visible</button></div></div>
-          <div class="fld"><span>Look</span><div><button data-gstyle="" onclick="save({gStyle:null})">Default</button><button data-gstyle="classic" onclick="save({gStyle:'classic'})">Classic</button></div></div>
+          <div class="fld"><span>Look</span><div><button type="button" data-gstyle="">Default</button><button type="button" data-gstyle="classic">Classic</button></div></div>
           <div class="fld"><span>Size</span><div><button data-gscale=".7" onclick="save({gScale:.7})">Small</button><button data-gscale="1" onclick="save({gScale:1})">Normal</button><button data-gscale="1.4" onclick="save({gScale:1.4})">Large</button><button data-gscale="1.8" onclick="save({gScale:1.8})">Huge</button></div></div>
           <div class="fld"><span>Position</span><div><button data-gpos="br" onclick="save({gPos:'br',gMx:null,gMy:null})">Bottom right</button><button data-gpos="bl" onclick="save({gPos:'bl',gMx:null,gMy:null})">Bottom left</button><button data-gpos="c" onclick="save({gPos:'c',gMx:null,gMy:null})">Center</button></div></div>
           <p class="hint">Bottom left shares a spot with the lower third, so don't show both at once.</p>
@@ -294,11 +295,13 @@
             <li>Press <b>Test it for 5 seconds</b> and talk. OBS should jump to Blackout and the sound bars should stop moving.</li></ol></div></details></div>
       </section>
 
+      <section class="pane needs" data-pane="pics"><div class="panel" id="picPanel"><h2>Photos</h2></div></section>
+
       <section class="pane needs" data-pane="move">
         <div class="panel" id="arPanel"><h2>Move things</h2>
           <p class="hint" style="margin-top:0">This is your stream. Drag a piece to move it, or drag a corner to resize it. It moves on the real stream at the same time.</p>
           <div class="mv" id="arStage"><i class="arG v" id="arV" hidden></i><i class="arG h" id="arH" hidden></i><p id="arNone" hidden>Nothing is on stream right now. Pick a piece below to place it.</p></div>
-          <div class="arBar"><p class="hint mvinfo" role="status"></p><button type="button" id="arUndo" disabled>Undo</button><button type="button" id="arReset" disabled>Put it back</button></div>
+          <div class="arBar"><p class="hint mvinfo" role="status"></p><button type="button" id="arUndo" disabled>Undo</button><button type="button" id="arReset" disabled>Put it back</button><button type="button" id="arLook" disabled>Colors and look</button></div>
           <div class="fld"><span>Show in the picture (a dot means it is on stream now)</span><div id="arChips"></div></div>
           <p class="hint">Pieces stick to the middle, the edges and each other. Hold Shift to move freely. Arrow keys work too. Raid, goal reached and the ban hammer always play in the middle.</p></div>
       </section>
@@ -321,9 +324,16 @@
       </section>
 
       <section class="pane needs" data-pane="style">
-        <div class="panel"><h2>One-tap themes</h2><p class="hint" style="margin:0 0 10px">Changes the scoreboard, goal, celebration and raid colors together.</p>
+        <div class="panel" id="lkPanel"><h2>Colors and looks</h2>
+          <p class="hint" style="margin-top:0">Pick a piece, then give it its own colors or the classic look: plain bold words with a black shadow. Changes show on the real stream right away.</p>
+          <div class="fld"><span>Everything at once</span><div class="lkBar"><button type="button" id="lkAllN">Normal for everything</button><button type="button" id="lkAllC">Classic for everything</button><p class="hint" id="lkSay" role="status"></p></div></div>
+          <div class="fld"><span>Pick a piece (a dot means it has its own colors)</span><div id="lkChips"></div></div>
+          <div class="lkTwo"><div id="lkView" aria-label="Preview"><button type="button" class="sm" id="lkPlay">Play again</button></div>
+            <div><h3 id="lkName"></h3><div class="lkBar" id="lkLook"><button type="button" id="lkN">Normal</button><button type="button" id="lkC">Classic</button></div><p class="hint" id="lkAlways" hidden>This one always has the classic look.</p><div id="lkRows"></div>
+              <div class="lkBar"><button type="button" id="lkUndo" disabled>Undo</button><button type="button" id="lkReset" disabled>Reset this piece</button><button type="button" id="lkResetAll" disabled>Reset all colors</button></div></div></div></div>
+        <div class="panel"><h2>One-tap themes</h2><p class="hint" style="margin:0 0 10px">Changes the shared colors together. A piece with its own colors keeps them.</p>
           <button onclick="theme('#7ce3c6','#ff7d66','#ffc940',1)">Clear sheets</button><button onclick="theme('#19e3ff','#ff2e88','#19e3ff')">Neon</button><button onclick="theme('#ff3b3b','#3b82ff','#ffd23b')">Red / Blue</button><button onclick="theme('#39ff88','#b84dff','#39ff88')">Toxic</button><button onclick="theme('#ffb020','#20c8ff','#ffb020')">Gold</button></div>
-        <div class="panel"><h2>Scoreboard colors</h2><div class="colors">
+        <div class="panel"><h2>Shared colors</h2><p class="hint" style="margin:0 0 10px">Every piece uses these until you give it its own color.</p><div class="colors">
           <label>Left team<input type="color" id="cA"></label><label>Right team<input type="color" id="cB"></label><label>Accent<input type="color" id="cAcc"></label><label>Panels<input type="color" id="cBg"></label><label>Text<input type="color" id="cText"></label></div></div>
         <div class="panel"><h2>Goal colors</h2><div class="colors">
           <label>Bar / numbers<input type="color" id="cGF"></label><label>Bar background<input type="color" id="cGT"></label><label>Panel<input type="color" id="cGB"></label><label>Text<input type="color" id="cGK"></label></div></div>
@@ -337,6 +347,7 @@
           <div class="inl"><label class="fld"><span>Volume <b id="sVolV">60%</b></span><input type="range" id="sVolR" min="0" max="100" value="60"></label><button class="mute" data-snd="toggle" onclick="save({sMute:!state.sMute})">Mute everything</button></div>
           <p class="hint">Stream sounds are made by the board page, so nothing to download. The play buttons preview on this computer. For sounds to reach the stream, the streamer must tick "Control audio via OBS" on the board browser source.</p>
           <div style="margin-top:8px"><button onclick="sndPreset('def')">Default set</button><button class="pink" onclick="sndPreset('hype')">Hype set</button><button onclick="sndPreset('off')">All off</button></div></div>
+        <div class="panel" id="mySnd"><h2>My sounds</h2></div>
         <div id="soundHost"></div>
       </section>
 
@@ -374,6 +385,9 @@
 <script src="sfx.js"></script>
 <script src="night.js"></script>
 <script src="newyear.js"></script>
+<script src="media.js"></script>
+<script src="media-ui.js"></script>
+<script src="looks.js"></script>
 <script>
 firebase.initializeApp({
   apiKey: "AIzaSyBKUIKlJFekXZBqGFDJPSbB26uyUc2erB4",
@@ -451,9 +465,9 @@ const ICON = {
   req:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>',
   admin:'<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>'
 };
-const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['fight','Boss fight'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['cloud','Word cloud'], ['fun','Viewer fun'], ['night','Overnight'], ['mod','Moderation'], ['style','Style'], ['sound','Sound'], ['move','Move things'], ['guide','Setup guide'], ['req','Requests']];
+const NAV = [['live','Live'], ['score','Scoreboard'], ['screens','Screens'], ['goal','Goal'], ['raid','Raid'], ['fight','Boss fight'], ['clips','Clips'], ['game','Word game'], ['poll','Poll'], ['cloud','Word cloud'], ['fun','Viewer fun'], ['night','Overnight'], ['mod','Moderation'], ['style','Style'], ['sound','Sound'], ['move','Move things'], ['pics','Photos'], ['guide','Setup guide'], ['req','Requests']];
 /* The menu: [icon, name, pages inside]. A group with more than one page gets a row of buttons above it. */
-const GROUPS = [['live','Live',['live']], ['score','Scoreboard',['score','screens']], ['goal','Alerts',['goal','raid']], ['game','Chat fun',['fight','clips','game','poll','cloud','fun','night']], ['mod','Moderation',['mod']], ['style','Look & sound',['style','sound','move']], ['guide','Help',['guide','req']], ['admin','Admin',['admin']]];
+const GROUPS = [['live','Live',['live']], ['score','Scoreboard',['score','screens']], ['goal','Alerts',['goal','raid']], ['game','Chat fun',['fight','clips','game','poll','cloud','fun','night']], ['mod','Moderation',['mod']], ['style','Look & sound',['style','sound','move','pics']], ['guide','Help',['guide','req']], ['admin','Admin',['admin']]];
 const groupOf = t => GROUPS.findIndex(g => g[2].includes(t));
 
 /* ---------- boot sequence, access scenes and the voice ---------- */
@@ -670,8 +684,11 @@ const HELP_IDX = [
   { t:'Recent timeouts', sel:'card:mod|Recent timeouts', say:'A list of the timeouts since you opened this page, so you can see who was timed out and for how long.' } ] },
  { n:'Look and sound', tab:'style', steps:[
   { t:'One tap themes', sel:'card:style|One-tap themes', say:'Change the scoreboard, goal, celebration and raid colors together with one tap.' },
-  { t:'Colors', sel:'card:style|Scoreboard colors', say:'Or fine tune each color yourself. Open any of these sections to change colors and see the preview.' },
+  { t:'Colors and looks', sel:'card:style|Colors and looks', say:'Give any piece its own colors, or switch it to the classic look: plain bold words with a black shadow. The preview shows the piece on its own. Classic for everything switches the whole stream at once, and Undo brings it back.' },
+  { t:'Shared colors', sel:'card:style|Shared colors', say:'Or fine tune each color yourself. Open any of these sections to change colors and see the preview.' },
   { t:'Make this panel yours', sel:'card:style|Make this panel yours', say:'Here you change the panel itself. Rename menu items, hide pages and boxes you never use, hide top bar buttons, choose your colors, text size, corners, and letters, or turn on calm mode. It is saved on this device only.' },
+  { t:'Photos', tab:'pics', sel:'card:pics|Photos', say:'Add photos from this computer, a phone or any other device, and show them on stream. Everyone on the board can move, resize, swap or hide them at the same time.' },
+  { t:'My sounds', tab:'sound', sel:'card:sound|My sounds', say:'Add your own MP3 files. Play them with a button, use them for bits, or pick them for any sound.' },
   { t:'Sounds', tab:'sound', sel:'card:sound|Master sound', say:'Every stream sound is here. Mute everything, pick the default or hype set, and choose a sound for each event, like the jail door or the W and L chime.' } ] },
  { n:'Help', tab:'guide', steps:[
   { t:'Setup guide', sel:'card:guide|Get live in 6 steps', say:'The written version of getting started. Copy your overlay link, add it to OBS, turn on sound, connect your goal, and test everything.' },
@@ -682,7 +699,7 @@ const HELP_IDX = [
   { t:'Boards and backups', sel:'card:admin|Boards', say:'Create and manage boards here. Further down you can save a backup of a board and restore it later.' } ] }
 ];
 
-const HELP_SYN = { stop:'clear screen hide pause', cancel:'clear', remove:'clear hide', panic:'clear', followers:'goal follower', follower:'goal', volume:'sound mute', loud:'sound', quiet:'sound', quieter:'sound', louder:'sound', audio:'sound', timeout:'jail timeouts', ban:'jail', mod:'jail moderation', colour:'color', colours:'colors', theme:'themes colors look', rename:'menu panel yours', hide:'panel yours clear', obs:'overlay link started', link:'overlay link started', url:'overlay link started', score:'scoreboard', points:'scoreboard', teams:'scoreboard', brb:'starting screens', intro:'starting screens', break:'starting screens brb', name:'lower third', tag:'lower third', desktop:'install app', install:'app', backup:'boards backups', vote:'poll', votes:'poll', w:'viewer fun', l:'viewer fun', hype:'viewer fun', confetti:'viewer fun', idea:'requests', feature:'requests', suggest:'requests', words:'word game cloud', hangman:'word game', guess:'word game', twitch:'channel', channel:'twitch', test:'try test', preview:'test try', raid:'raid raids', countdown:'timer', clock:'timer', phone:'remote', mobile:'remote', big:'size panel yours', font:'panel yours text', dark:'colors panel yours' };
+const HELP_SYN = { picture:'photos', pictures:'photos', image:'photos', images:'photos', upload:'photos sounds', mp3:'sounds', meme:'photos', stop:'clear screen hide pause', cancel:'clear', remove:'clear hide', panic:'clear', followers:'goal follower', follower:'goal', volume:'sound mute', loud:'sound', quiet:'sound', quieter:'sound', louder:'sound', audio:'sound', timeout:'jail timeouts', ban:'jail', mod:'jail moderation', colour:'color', colours:'colors', theme:'themes colors look', rename:'menu panel yours', hide:'panel yours clear', obs:'overlay link started', link:'overlay link started', url:'overlay link started', score:'scoreboard', points:'scoreboard', teams:'scoreboard', brb:'starting screens', intro:'starting screens', break:'starting screens brb', name:'lower third', tag:'lower third', desktop:'install app', install:'app', backup:'boards backups', vote:'poll', votes:'poll', w:'viewer fun', l:'viewer fun', hype:'viewer fun', confetti:'viewer fun', idea:'requests', feature:'requests', suggest:'requests', words:'word game cloud', hangman:'word game', guess:'word game', twitch:'channel', channel:'twitch', test:'try test', preview:'test try', raid:'raid raids', countdown:'timer', clock:'timer', phone:'remote', mobile:'remote', big:'size panel yours', font:'panel yours text', dark:'colors panel yours' };
 const HELP_STOP = new Set('a an the to do i how can my me of on in is it and or for with what where when want need make get show find put turn set up add use this that please'.split(' '));
 function helpFlat() { const out = []; HELP_IDX.forEach(c => { if (c.admin && role !== 'admin') return; c.steps.forEach((st, k) => out.push({ ch:c.n, t:st.t, say:st.say, tab:st.tab || c.tab, sel:st.sel, blob:(st.t + ' ' + c.n + ' ' + st.say).toLowerCase() })); }); return out; }
 const helpStem = w => w.replace(/(ing|ed|es|s)$/, '') || w;
@@ -801,7 +818,7 @@ auth.onAuthStateChanged(u => {
 
 /* ---------- board data ---------- */
 const FILL = { gLabel:'', gCur:'', gGoal:'', gHold:12, gChan:'', gWorker:'', rName:'', rCount:'', rHead:'', rMsg:'', rDur:8, wHead:'', wSub:'', wLen:6, wInt:10, rMin:1, gmEvery:30, gmPts:1, gmGap:12, gmTop:5 };
-const COLORDEF = { cA:'#7ce3c6', cB:'#ff7d66', cAcc:'#ffc940', cBg:'#0f2c33', cText:'#f6f1e4', cGF:'#ffc940', cGT:'#2a5058', cGB:'#0f2c33', cGK:'#f6f1e4', cR1:'#ff7d66', cR2:'#ffc940', cW1:'#ffc940', cW2:'#ff7d66' };
+const COLORDEF = Looks.base;
 const colorIds = Object.keys(COLORDEF);
 let seenFill = {};
 function save(p) {
@@ -838,11 +855,11 @@ function render() {
   $$('[data-gscale]').forEach(b => b.classList.toggle('on', Math.abs((s.gScale || 1) - +b.dataset.gscale) < .01));
   const gFree = typeof s.gMx === 'number' && typeof s.gMy === 'number';
   $$('[data-gpos]').forEach(b => b.classList.toggle('on', !gFree && b.dataset.gpos === (s.gPos || 'br')));
-  $$('[data-gstyle]').forEach(b => b.classList.toggle('on', b.dataset.gstyle === (s.gStyle || '')));
+  $$('[data-gstyle]').forEach(b => b.classList.toggle('on', b.dataset.gstyle === (Looks.old(s, 'goal') ? 'classic' : '')));
   if (window.mvDrawAll) mvDrawAll();
   $$('[data-gmode]').forEach(b => b.classList.toggle('on', b.dataset.gmode === (s.gMode === 'always' ? 'always' : 'pop')));
   if (window.stkSync) stkSync();
-  sndSync(); if (window.gmUI) gmUI(); if (window.clipSync) clipSync(); if (window.sgSync) sgSync();
+  sndSync(); if (window.mediaSync) mediaSync(); if (window.gmUI) gmUI(); if (window.clipSync) clipSync(); if (window.sgSync) sgSync();
 }
 
 /* ---------- scoreboard, timer, screens ---------- */
@@ -895,7 +912,7 @@ function gpCenter(pos, z) {
 }
 function gSize() {   // the goal's size in overlay pixels (an estimate for Classic, whose width follows its text)
   const sc = clampSc(state.gScale, .1, 2);
-  if (state.gStyle === 'classic') { const n = (state.gLabel || 'FOLLOWER GOAL').length + 2 + String(state.gCur || 0).length + String(state.gGoal || 100).length + 1; return { w:(n * 22 + 24) * sc, h:56 * sc }; }
+  if (Looks.old(state, 'goal')) { const n = (state.gLabel || 'FOLLOWER GOAL').length + 2 + String(state.gCur || 0).length + String(state.gGoal || 100).length + 1; return { w:(n * 22 + 24) * sc, h:56 * sc }; }
   return { w:708 * sc, h:(state.gNoBar ? 112 : 152) * sc };
 }
 const MVK = {
@@ -911,9 +928,9 @@ const MVK = {
     home() { return { x:(40 + 320) / 1920, y:(40 + 125) / 1080 }; }, label() { return 'Default position (top left)'; }, reset:{} },
   fx:{ name:'W and L', kx:'fxMx', ky:'fxMy', m:() => [40, 40, 40], size() { return { w:380, h:370 }; },
     home() { return { x:.5, y:.78 }; }, label() { return 'Default position (bottom middle)'; }, reset:{} },
-  jail:{ name:'jail', kx:'jMx', ky:'jMy', m:() => [40, 40, 40], size() { return { w:460, h:414 }; },
-    home() { return { x:(1920 - 40 - 180) / 1920, y:(200 + 165) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
-  goal:{ name:'follower goal', kx:'gMx', ky:'gMy', m:() => state.gStyle === 'classic' ? [0, 0, 0] : [80, 60, 90], size:gSize,
+  jail:{ name:'jail', kx:'jMx', ky:'jMy', m:() => [40, 40, 40], size() { return { w:460, h:Looks.old(state, 'jail') ? 106 : 414 }; },
+    home() { return Looks.old(state, 'jail') ? { x:(1920 - 40 - 230) / 1920, y:(198 + 53) / 1080 } : { x:(1920 - 40 - 180) / 1920, y:(200 + 165) / 1080 }; }, label() { return 'Default position'; }, reset:{} },
+  goal:{ name:'follower goal', kx:'gMx', ky:'gMy', m:() => Looks.old(state, 'goal') ? [0, 0, 0] : [80, 60, 90], size:gSize,
     home() { const z = MVK.goal.size(), p = state.gPos || 'br', y = (1080 - 90 - z.h / 2) / 1080; return p === 'c' ? { x:.5, y:.5 } : p === 'bl' ? { x:(80 + z.w / 2) / 1920, y } : { x:(1920 - 80 - z.w / 2) / 1920, y }; },
     label() { return 'Preset: ' + ({ br:'bottom right', bl:'bottom left', c:'center' }[state.gPos || 'br']); }, reset:{ gPos:'br' } },
   score:{ name:'scoreboard', kx:'sMx', ky:'sMy', m:() => [40, 48, 40],
@@ -1123,20 +1140,28 @@ const HYPE = { scoreUp:6, scoreDown:4, timerEnd:4, timerTick:0, pageChange:4, lo
   $('sVolR').addEventListener('input', e => $('sVolV').textContent = e.target.value + '%');
   $('sVolR').addEventListener('change', e => save({ sVol:+e.target.value }));
 })();
-function sndPrev(id) { const v = +$('s_' + id).value; if (v) SFX.play(id, v, SND_PREV[id], (+$('sVolR').value) / 100); }
-function sndPick(id) { save({ ['s_' + id]:+$('s_' + id).value }); sndPrev(id); }
+const sndVal = id => { const v = $('s_' + id).value; return v.startsWith('u:') ? v : +v; };   // 'u:...' = a sound people added
+function sndPrev(id) { const v = sndVal(id); if (v) SFX.play(id, v, SND_PREV[id], (+$('sVolR').value) / 100); }
+function sndPick(id) { save({ ['s_' + id]:sndVal(id) }); sndPrev(id); }
 function sndPreset(n) { const p = {}; Object.keys(SFX.D).forEach(id => p['s_' + id] = n === 'hype' ? (HYPE[id] != null ? HYPE[id] : SFX.dv(id)) : n === 'off' ? 0 : SFX.dv(id)); save(p); toast(n === 'hype' ? 'Hype set applied' : n === 'off' ? 'All sounds off' : 'Default set applied', 'ok'); }
+let sndMine = '';
+/* added sounds are at the end of every list */
+function sndOwnOpts() {
+  const L = Media.list(state.snds), k = L.map(s => s.id + s.n).join('|'); if (k === sndMine) return; sndMine = k;
+  Object.keys(SFX.D).forEach(id => { const S = $('s_' + id), was = S.querySelector('optgroup'); if (was) was.remove(); if (!L.length) return; const g = document.createElement('optgroup'); g.label = 'My sounds'; L.forEach(s => g.append(new Option(s.n, 'u:' + s.id))); S.append(g); });
+}
 function sndSync() {
+  sndOwnOpts();
   Object.keys(SFX.D).forEach(id => { $('s_' + id).value = SFX.pick(state, id); });
   $('sVolR').value = state.sVol == null ? 60 : state.sVol; $('sVolV').textContent = $('sVolR').value + '%';
 }
 
 /* ---------- foldable sections: less-used settings start closed, and your choice is remembered ---------- */
 (function () {
-  const shut = { goal:['Show it your way', 'Goal reached celebration'], clips:['Player look', 'Rules'], game:['Rules', 'Where it shows', 'Leaderboard'], style:['Scoreboard colors', 'Goal colors', 'Celebration and raid colors'], sound:null };
+  const shut = { goal:['Show it your way', 'Goal reached celebration'], clips:['Player look', 'Rules'], game:['Rules', 'Where it shows', 'Leaderboard'], style:['Shared colors', 'Goal colors', 'Celebration and raid colors'], sound:null };
   Object.keys(shut).forEach(pane => $$('.pane[data-pane="' + pane + '"] .panel').forEach(p => {
     const h = p.querySelector('h2'), name = h.firstChild.textContent.trim();
-    if (shut[pane] ? !shut[pane].includes(name) : name === 'Master sound') return;
+    if (shut[pane] ? !shut[pane].includes(name) : name === 'Master sound' || name === 'My sounds') return;
     const key = 'fold_' + pane + '_' + name, saved = store.get(key);
     p.classList.add('fold'); p.classList.toggle('shut', saved !== '0'); h.tabIndex = 0; h.setAttribute('role', 'button');
     const flip = () => { store.set(key, p.classList.toggle('shut') ? '1' : '0'); h.setAttribute('aria-expanded', !p.classList.contains('shut')); };
@@ -1182,7 +1207,7 @@ $('rqList').addEventListener('click', e => {
 async function sha(pin) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ADMIN_UID + ':' + pin)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 let pinTries = 0, pinLock = 0, NOTES = {}, bootDirty = false;
 const STATES = [['boot', 'Startup boot'], ['out', 'Sign-in screen'], ['granted', 'Access granted and start menu'], ['pending', 'Waiting for approval'], ['paused', 'Access paused'], ['maint', 'Maintenance'], ['denied', 'Access denied (red)'], ['restricted', 'Admin area restricted (red)']];
-const TPL_SKIP = ['ctOn', 'ctAt', 'boAt', 'boNow', 'boTest', 'boStop', 'bsOn', 'bsTry', 'bsStop', 'cdOn', 'cdTest', 'scoreA', 'scoreB', 'tRun', 'tStart', 'tBase', 'tInit', 'gTrig', 'gTrigN', 'gWinTrig', 'rTrig', 'rSimTrig', 'rSimName', 'rSimCount', 'gCur', 'gChan', 'gAuto', 'rAuto', 'rName', 'rCount', 'gOn', 'lowOn', 'page', 'clip', 'clipOn', 'clipAll', 'clipBlock'];
+const TPL_SKIP = ['pics', 'snds', 'sndPlay', 'sndStop', 'ctOn', 'ctAt', 'boAt', 'boNow', 'boTest', 'boStop', 'bsOn', 'bsTry', 'bsStop', 'cdOn', 'cdTest', 'scoreA', 'scoreB', 'tRun', 'tStart', 'tBase', 'tInit', 'gTrig', 'gTrigN', 'gWinTrig', 'rTrig', 'rSimTrig', 'rSimName', 'rSimCount', 'gCur', 'gChan', 'gAuto', 'rAuto', 'rName', 'rCount', 'gOn', 'lowOn', 'page', 'clip', 'clipOn', 'clipAll', 'clipBlock'];
 const newBoardData = () => Object.assign({}, TPL || {}, { page:'score', scoreA:0, scoreB:0 });
 function askPin(msg) {
   return new Promise(res => {
@@ -1403,7 +1428,7 @@ async function delBoard(id) {
   db.ref().update(up).then(() => toast('Board deleted.', 'ok'), er => toast(er.message, 'err'));
 }
 function saveTemplate() {
-  if (!BID) return toast('Pick a board first.', 'err'); const t = {}; Object.keys(state).forEach(k => { if (!TPL_SKIP.includes(k) && state[k] != null) t[k] = state[k]; });
+  if (!BID) return toast('Pick a board first.', 'err'); const t = {}; Object.keys(state).forEach(k => { if (!TPL_SKIP.includes(k) && state[k] != null && !String(state[k]).startsWith('u:')) t[k] = state[k]; });
   db.ref('config/template').set(t).then(() => toast('Saved. New boards start with this look.', 'ok'), er => toast(er.message, 'err'));
 }
 async function exportBoard() {
@@ -2280,5 +2305,14 @@ function nySync() {
 setInterval(() => { if (!document.hidden) nySync(); }, 500); nySync();
 </script>
 <script src="arrange.js"></script>
+<script>
+/* photos and added sounds */
+const MUI = MediaUI({ bid:() => BID, state:() => state, toast, who:() => me && (me.displayName || '').split(' ')[0], admin:() => role === 'admin', link:SITE + 'upload.html',
+  put:p => { if (!ref) { toast('Pick a board first (Admin tab).', 'err'); return Promise.resolve(); } return ref.update(p).catch(e => toast(/permission/i.test(e.message) ? 'This account is not allowed to change board "' + BID + '".' : 'Save failed: ' + e.message, 'err')); } });
+MUI.photos($('picPanel')); MUI.sounds($('mySnd')); SFX.setOwn(() => state.snds, Media.get);
+function mediaSync() { Media.init(db, BID); MUI.draw(); }
+mediaSync();
+</script>
+<script src="looks-panel.js"></script>
 </body>
 </html>
